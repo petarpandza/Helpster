@@ -1,0 +1,28 @@
+<header class="nav">
+  <div class="brand">
+    <span class="material-symbols-outlined brand__icon">support_agent</span>
+    <span class="brand__text">Helpster</span>
+  </div>
+
+  <div class="nav__right">
+    <nav class="nav__items">
+      <a
+        *ngFor="let item of items"
+        class="nav-btn"
+        [routerLink]="item.link"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="material-symbols-outlined nav-btn__icon">{{ item.icon }}</span>
+        <span class="nav-btn__label">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <button class="nav-btn nav-btn--logout" type="button" (click)="logout()">
+      <span class="material-symbols-outlined nav-btn__icon">logout</span>
+      <span class="nav-btn__label">Logout</span>
+    </button>
+  </div>
+</header>
+
+

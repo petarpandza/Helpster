@@ -1,0 +1,29 @@
+<section class="page project-admin">
+  <header class="page__header">
+    <h1>Project Administration</h1>
+    <p>Manage projects</p>
+  </header>
+
+  <div class="tabs">
+    <a
+      class="tab"
+      routerLink="list"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">folder</span>
+      Manage projects
+    </a>
+    <a
+      class="tab"
+      routerLink="projectFieldValues"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">tune</span>
+      Manage project field values
+    </a>
+  </div>
+
+  <router-outlet></router-outlet>
+</section>

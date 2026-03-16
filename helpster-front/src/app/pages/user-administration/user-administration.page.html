@@ -1,0 +1,29 @@
+<section class="page user-admin">
+  <header class="page__header">
+    <h1>User Administration</h1>
+    <p>Manage users</p>
+  </header>
+
+  <div class="tabs">
+    <a
+      class="tab"
+      routerLink="createUser"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">person_add</span>
+      Create user
+    </a>
+    <a
+      class="tab"
+      routerLink="userList"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">group</span>
+      User list
+    </a>
+  </div>
+
+  <router-outlet></router-outlet>
+</section>

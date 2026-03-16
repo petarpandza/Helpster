@@ -1,0 +1,53 @@
+<section class="tickets">
+  <header class="tickets__header">
+    <div>
+      <h2>Ticket list</h2>
+      <p class="tickets__subtitle">All tickets (wiring coming soon).</p>
+    </div>
+  </header>
+
+  <div class="table-wrap">
+    <table class="table" aria-label="Tickets table">
+      <thead>
+        <tr>
+          <th class="col-id">ID</th>
+          <th>Title</th>
+          <th>Project</th>
+          <th>Ticket author</th>
+          <th>Date of creation</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let t of pagedTickets; trackBy: trackById">
+          <td class="mono">{{ t.id }}</td>
+          <td class="truncate" [title]="t.title">
+            {{ shortTitle(t.title) }}
+          </td>
+          <td class="mono">{{ t.projectShortName }}</td>
+          <td class="mono">{{ t.authorUsername }}</td>
+          <td class="mono">{{ formatCreatedAt(t.createdAt) }}</td>
+          <td class="col-actions"></td>
+        </tr>
+
+        <tr *ngIf="tickets.length === 0">
+          <td class="empty" colspan="6">No tickets found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <mat-paginator
+    *ngIf="tickets.length > 0"
+    class="paginator"
+    [length]="tickets.length"
+    [pageIndex]="pageIndex"
+    [pageSize]="pageSize"
+    [hidePageSize]="true"
+    [showFirstLastButtons]="true"
+    (page)="onPage($event)"
+    aria-label="Tickets pagination"
+  >
+  </mat-paginator>
+</section>

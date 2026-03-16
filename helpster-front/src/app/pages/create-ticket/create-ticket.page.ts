@@ -1,0 +1,233 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+  FormControl,
+  FormGroup,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { TicketService } from '../../services/ticket.service';
+import {
+  ProjectFieldResponse,
+  ProjectService,
+} from '../../services/project.service';
+
+type TicketFieldDef = {
+  key: string;
+  label: string;
+  options: Array<{ id: string; name: string }>;
+};
+
+@Component({
+  selector: 'app-create-ticket-page',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './create-ticket.page.html',
+  styleUrl: './create-ticket.page.scss',
+})
+export class CreateTicketPageComponent implements OnInit {
+  ngOnInit(): void {
+    this.loadProjects();
+  }
+
+  constructor(
+    private projectService: ProjectService,
+    private ticketService: TicketService
+  ) {}
+  private readonly fb = inject(NonNullableFormBuilder);
+
+  projects: Array<{
+    id: number;
+    shortName: string;
+    longName: string;
+    fields: ProjectFieldResponse[];
+  }> = [];
+  selectedProjectId: number | null = null;
+  selectedProject: {
+    id: number;
+    shortName: string;
+    longName: string;
+    fields: ProjectFieldResponse[];
+  } | null = null;
+
+  showProjectDropdown = false;
+  isLoadingProjects = false;
+  isLoadingProjectConfig = false;
+  loadError: string | null = null;
+
+  fieldDefs: TicketFieldDef[] = [];
+
+  fieldsForm: FormGroup<Record<string, FormControl<string>>> = this.fb.group(
+    {} as Record<string, FormControl<string>>
+  );
+
+  form = this.fb.group({
+    title: this.fb.control('', [
+      Validators.required,
+      Validators.maxLength(200),
+    ]),
+    description: this.fb.control('', [
+      Validators.required,
+      Validators.maxLength(10000),
+    ]),
+    fields: this.fieldsForm,
+  });
+
+  isSubmitting = false;
+  submitError: string | null = null;
+  createdTicketId: string | null = null;
+
+  get titleCount(): number {
+    return this.form.controls.title.value.length;
+  }
+
+  get descriptionCount(): number {
+    return this.form.controls.description.value.length;
+  }
+
+  private loadProjects(): void {
+    this.isLoadingProjects = true;
+    this.loadError = null;
+
+    this.projectService.getAllocatedProjects().subscribe({
+      next: (projects) => {
+        this.projects = projects;
+        this.isLoadingProjects = false;
+        this.showProjectDropdown = projects.length >= 2;
+
+        if (projects.length === 1) {
+          this.selectProject(projects[0].id);
+        } else if (projects.length === 0) {
+          this.selectedProjectId = null;
+          this.selectedProject = null;
+        }
+      },
+      error: (err) => {
+        this.loadError = err?.message ?? 'Failed to load projects.';
+        this.isLoadingProjects = false;
+      },
+    });
+  }
+
+  onProjectChange(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement | null)?.value);
+    if (!Number.isFinite(value) || value <= 0) return;
+    this.selectProject(value);
+  }
+
+  private selectProject(projectId: number): void {
+    this.selectedProjectId = projectId;
+    this.selectedProject =
+      this.projects.find((p) => p.id === projectId) ?? null;
+
+    this.createdTicketId = null;
+    this.submitError = null;
+    this.isLoadingProjectConfig = true;
+
+    // Clear current dynamic fields while we load the new project config
+    this.setFieldDefs([]);
+
+    const fields = this.selectedProject?.fields ?? [];
+    const fieldsWithoutValues = fields.filter((f) => !f.hasValues);
+    if (fieldsWithoutValues.length > 0) {
+      this.submitError =
+        'This project has fields without configured values. Ask an admin to add field values before creating tickets.';
+      this.isLoadingProjectConfig = false;
+      return;
+    }
+
+    this.projectService.getFieldValues(projectId).subscribe({
+      next: (values) => {
+        const nextDefs: TicketFieldDef[] = fields.map((f) => {
+          const options = (values ?? [])
+            .filter((v) => v.fieldName === f.name)
+            .map((v) => ({ id: String(v.id), name: v.name }));
+          return {
+            key: f.name,
+            label: f.name,
+            options,
+          };
+        });
+
+        this.setFieldDefs(nextDefs);
+        this.resetForm();
+        this.isLoadingProjectConfig = false;
+      },
+      error: (err) => {
+        this.submitError =
+          err?.message ?? 'Failed to load project configuration.';
+        this.isLoadingProjectConfig = false;
+      },
+    });
+  }
+
+  private setFieldDefs(defs: TicketFieldDef[]): void {
+    this.fieldDefs = defs;
+
+    const controls: Record<string, FormControl<string>> = {};
+    for (const f of defs) {
+      const initial = f.options.length === 1 ? f.options[0].id : '';
+      controls[f.key] = this.fb.control(initial, [Validators.required]);
+    }
+
+    this.fieldsForm = this.fb.group(controls);
+    this.form.setControl('fields', this.fieldsForm);
+  }
+
+  trackByKey(_index: number, f: TicketFieldDef): string {
+    return f.key;
+  }
+
+  resetForm(): void {
+    this.createdTicketId = null;
+    this.submitError = null;
+    this.form.controls.title.setValue('');
+    this.form.controls.description.setValue('');
+    for (const f of this.fieldDefs) {
+      const initial = f.options.length === 1 ? f.options[0].id : '';
+      this.fieldsForm.controls[f.key]?.setValue(initial);
+    }
+    this.form.markAsPristine();
+    this.form.markAsUntouched();
+  }
+
+  createTicket(): void {
+    this.createdTicketId = null;
+    this.submitError = null;
+
+    if (!this.selectedProjectId) {
+      this.submitError = 'Please select a project.';
+      return;
+    }
+    if (this.isLoadingProjectConfig) {
+      return;
+    }
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const payload = {
+      projectId: this.selectedProjectId!,
+      title: this.form.controls.title.value,
+      description: this.form.controls.description.value,
+      fieldValueIds: this.fieldDefs.map((f) =>
+        Number(this.fieldsForm.controls[f.key].value)
+      ),
+    };
+
+    this.isSubmitting = true;
+    this.ticketService.createTicket(payload).subscribe({
+      next: (res) => {
+        this.createdTicketId = res.id;
+        this.isSubmitting = false;
+      },
+      error: (err) => {
+        this.submitError = err?.message ?? 'Failed to create ticket.';
+        this.isSubmitting = false;
+      },
+    });
+  }
+}

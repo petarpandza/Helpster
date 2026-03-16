@@ -1,0 +1,227 @@
+<section class="values">
+  <header class="values__header">
+    <div>
+      <h2>Project field values</h2>
+      <p class="values__subtitle">Manage values for project fields.</p>
+    </div>
+
+    <div class="values__controls">
+      <select
+        *ngIf="showProjectDropdown"
+        class="select"
+        [value]="filterSelectValue"
+        (change)="setFilter(($any($event.target)).value)"
+        aria-label="Project filter"
+      >
+        <option value="all">All projects</option>
+        <option *ngFor="let p of projects" [value]="p.id">
+          {{ p.shortName }}
+        </option>
+      </select>
+
+      <button type="button" class="primary" (click)="openCreateModal()">
+        <span class="material-symbols-outlined">add</span>
+        Create value
+      </button>
+    </div>
+  </header>
+
+  <app-modal
+    *ngIf="isModalOpen"
+    [title]="modalMode === 'edit' ? 'Edit field value' : 'Create field value'"
+    (closed)="closeModal()"
+  >
+    <!-- Create -->
+    <form
+      *ngIf="modalMode === 'create'"
+      class="create-form"
+      [formGroup]="createValueForm"
+      (ngSubmit)="submitCreateValue()"
+    >
+      <section class="modal-section">
+        <h3 class="modal-section__title">Value details</h3>
+
+        <div class="fields-grid">
+          <label class="field">
+            <span class="field__label">Project</span>
+            <select
+              class="field__control"
+              [disabled]="projects.length === 1"
+              [value]="createValueForm.controls.projectId.value ?? ''"
+              (change)="onModalProjectChange(($any($event.target)).value)"
+            >
+              <option value="" disabled>Select project</option>
+              <option *ngFor="let p of projects" [value]="p.id">
+                {{ p.shortName }}
+              </option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Field</span>
+            <select
+              class="field__control"
+              formControlName="fieldId"
+              [disabled]="isLoadingFields || fields.length === 0"
+            >
+              <option value="" disabled>
+                {{ isLoadingFields ? 'Loading fields…' : 'Select field' }}
+              </option>
+              <option *ngFor="let f of fields" [value]="f.id">
+                {{ f.name }}
+              </option>
+            </select>
+          </label>
+
+          <label class="field field--full">
+            <span class="field__header">
+              <span class="field__label">Value name</span>
+              <span class="field__counter">
+                {{ createValueForm.controls.name.value.length }}/100
+              </span>
+            </span>
+            <input
+              class="field__control"
+              type="text"
+              formControlName="name"
+              maxlength="100"
+              placeholder="E.g. Chrome"
+            />
+            <span
+              class="field__error"
+              *ngIf="createValueForm.controls.name.touched && createValueForm.controls.name.invalid"
+            >
+              Value name is required (max 100 characters).
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeModal()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="createValueForm.invalid || isCreating"
+        >
+          <span class="material-symbols-outlined">add</span>
+          {{ isCreating ? 'Creating…' : 'Create value' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Edit (only name) -->
+    <form
+      *ngIf="modalMode === 'edit'"
+      class="create-form"
+      [formGroup]="editValueForm"
+      (ngSubmit)="submitEditValue()"
+    >
+      <section class="modal-section">
+        <h3 class="modal-section__title">Value details</h3>
+
+        <div class="fields-grid">
+          <div class="field">
+            <span class="field__label">Project</span>
+            <div class="readonly">{{ editingProjectShortName }}</div>
+          </div>
+          <div class="field">
+            <span class="field__label">Field</span>
+            <div class="readonly">{{ editingFieldName }}</div>
+          </div>
+
+          <label class="field field--full">
+            <span class="field__header">
+              <span class="field__label">Value name</span>
+              <span class="field__counter">
+                {{ editValueForm.controls.name.value.length }}/100
+              </span>
+            </span>
+            <input
+              class="field__control"
+              type="text"
+              formControlName="name"
+              maxlength="100"
+            />
+            <span
+              class="field__error"
+              *ngIf="editValueForm.controls.name.touched && editValueForm.controls.name.invalid"
+            >
+              Value name is required (max 100 characters).
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeModal()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="editValueForm.invalid || isCreating"
+        >
+          <span class="material-symbols-outlined">save</span>
+          {{ isCreating ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+
+  <div class="values__status" *ngIf="isLoading || loadError || lastActionMsg">
+    <div class="status status--muted" *ngIf="isLoading">Loading values…</div>
+    <div class="status status--err" *ngIf="loadError">{{ loadError }}</div>
+    <div class="status status--ok" *ngIf="lastActionMsg">{{ lastActionMsg }}</div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" aria-label="Field values table">
+      <thead>
+        <tr>
+          <th class="col-id">ID</th>
+          <th>Name</th>
+          <th>Project</th>
+          <th>Field</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let v of (fieldValues$ | async); trackBy: trackById">
+          <td class="mono">{{ v.id }}</td>
+          <td>{{ v.name }}</td>
+          <td class="mono">{{ v.projectShortName }}</td>
+          <td>{{ v.fieldName }}</td>
+          <td class="col-actions">
+            <div class="actions">
+              <button type="button" class="secondary" (click)="editValue(v)">
+                <span class="material-symbols-outlined">edit</span>
+                Edit
+              </button>
+              <button
+                type="button"
+                class="danger"
+                [disabled]="deletingIds.has(v.id) || v.inUse"
+                (click)="deleteValue(v)"
+              >
+                <span class="material-symbols-outlined">delete</span>
+                {{ deletingIds.has(v.id) ? 'Deleting…' : 'Delete' }}
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr
+          *ngIf="!isLoading && !loadError && ((fieldValues$ | async)?.length ?? 0) === 0"
+        >
+          <td class="empty" colspan="5">No values found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+

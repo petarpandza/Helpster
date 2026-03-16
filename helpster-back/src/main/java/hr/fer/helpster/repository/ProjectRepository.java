@@ -1,0 +1,283 @@
+package hr.fer.helpster.repository;
+
+import hr.fer.helpster.models.ProjectResponse;
+import hr.fer.helpster.models.ProjectFieldResponse;
+import hr.fer.helpster.models.FieldValueAdminResponse;
+import hr.fer.helpster.models.mapper.ProjectResponseMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+@Repository
+public class ProjectRepository extends AbstractRepository {
+
+        private static final String GET_ALL_PROJECTS = """
+                        SELECT id, short_name, long_name
+                        FROM core.project
+                        ORDER BY id
+                        """;
+
+        private static final String DELETE_PROJECT = """
+                        DELETE FROM core.project
+                        WHERE id = :id
+                        """;
+
+        private static final String INSERT_PROJECT = """
+                        INSERT INTO core.project(short_name, long_name)
+                        VALUES (:short_name, :long_name)
+                        RETURNING id
+                        """;
+
+        private static final String INSERT_FIELD = """
+                        INSERT INTO core.field(name, project_id)
+                        VALUES (:name, :project_id)
+                        """;
+
+        private static final String GET_PROJECT_FIELDS = """
+                        SELECT
+                            f.id,
+                            f.name,
+                            EXISTS (
+                                SELECT 1
+                                FROM core.field_value fv
+                                WHERE fv.field_id = f.id
+                            ) AS has_values
+                        FROM core.field f
+                        WHERE f.project_id = :project_id
+                        ORDER BY f.id
+                        """;
+
+        private static final String GET_FIELDS_FOR_PROJECTS = """
+                        SELECT
+                            f.project_id,
+                            f.id,
+                            f.name,
+                            EXISTS (
+                                SELECT 1
+                                FROM core.field_value fv
+                                WHERE fv.field_id = f.id
+                            ) AS has_values
+                        FROM core.field f
+                        WHERE f.project_id IN (:project_ids)
+                        ORDER BY f.project_id, f.id
+                        """;
+
+        private static final String UPDATE_PROJECT = """
+                        UPDATE core.project
+                        SET short_name = :short_name,
+                            long_name  = :long_name
+                        WHERE id = :id
+                        """;
+
+        private static final String UPDATE_FIELD_NAME = """
+                        UPDATE core.field
+                        SET name = :name
+                        WHERE id = :id
+                        """;
+
+        private static final String DELETE_FIELD = """
+                        DELETE FROM core.field
+                        WHERE id = :id
+                        """;
+
+        private static final String GET_PROJECTS_FOR_USER = """
+                        SELECT p.id, p.short_name, p.long_name
+                        FROM core.user_x_project uxp
+                        JOIN core.project p ON p.id = uxp.project_id
+                        WHERE uxp.user_id = :user_id
+                        ORDER BY p.id
+                        """;
+
+        private static final String IS_USER_ALLOCATED_TO_PROJECT = """
+                        SELECT EXISTS(
+                            SELECT 1
+                            FROM core.user_x_project uxp
+                            WHERE uxp.user_id = :user_id
+                              AND uxp.project_id = :project_id
+                        )
+                        """;
+
+        private static final String GET_FIELD_VALUES = """
+                        SELECT
+                            fv.id          AS id,
+                            fv.name        AS name,
+                            p.short_name   AS project_short_name,
+                            f.name         AS field_name,
+                            EXISTS (
+                                SELECT 1
+                                FROM core.ticket_x_field_value txfv
+                                WHERE txfv.field_value_id = fv.id
+                            ) AS in_use
+                        FROM core.field_value fv
+                        JOIN core.field f ON f.id = fv.field_id
+                        JOIN core.project p ON p.id = f.project_id
+                        WHERE (:project_id IS NULL OR p.id = :project_id)
+                        ORDER BY fv.id
+                        """;
+
+        private static final String INSERT_FIELD_VALUE = """
+                        INSERT INTO core.field_value(name, field_id)
+                        VALUES (:name, :field_id)
+                        RETURNING id
+                        """;
+
+        private static final String FIELD_VALUE_IN_USE = """
+                        SELECT EXISTS(
+                            SELECT 1
+                            FROM core.ticket_x_field_value txfv
+                            WHERE txfv.field_value_id = :id
+                        )
+                        """;
+
+        private static final String DELETE_FIELD_VALUE = """
+                        DELETE FROM core.field_value
+                        WHERE id = :id
+                        """;
+
+        private static final String UPDATE_FIELD_VALUE_NAME = """
+                        UPDATE core.field_value
+                        SET name = :name
+                        WHERE id = :id
+                        """;
+
+        public ProjectRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
+                super(jdbcTemplate, namedParameterJdbcTemplate);
+        }
+
+        public List<ProjectResponse> getAllProjects() {
+                return getNamedParameterJdbcTemplate().query(GET_ALL_PROJECTS, new ProjectResponseMapper());
+        }
+
+        public int deleteProject(long projectId) {
+                return getNamedParameterJdbcTemplate().update(
+                                DELETE_PROJECT,
+                                new MapSqlParameterSource("id", projectId));
+        }
+
+        public long insertProject(String shortName, String longName) {
+                var params = new MapSqlParameterSource()
+                                .addValue("short_name", shortName)
+                                .addValue("long_name", longName);
+                Long id = getNamedParameterJdbcTemplate().queryForObject(INSERT_PROJECT, params, Long.class);
+                return Objects.requireNonNull(id);
+        }
+
+        public void insertProjectField(long projectId, String fieldName) {
+                var params = new MapSqlParameterSource()
+                                .addValue("project_id", projectId)
+                                .addValue("name", fieldName);
+                getNamedParameterJdbcTemplate().update(INSERT_FIELD, params);
+        }
+
+        public List<ProjectFieldResponse> getProjectFields(long projectId) {
+                var params = new MapSqlParameterSource("project_id", projectId);
+                return getNamedParameterJdbcTemplate().query(
+                                GET_PROJECT_FIELDS,
+                                params,
+                                (rs, _rowNum) -> new ProjectFieldResponse(
+                                                rs.getLong("id"),
+                                                rs.getString("name"),
+                                                rs.getBoolean("has_values")));
+        }
+
+        public Map<Long, List<ProjectFieldResponse>> getFieldsForProjects(List<Long> projectIds) {
+                if (projectIds == null || projectIds.isEmpty()) {
+                        return Map.of();
+                }
+                var params = new MapSqlParameterSource("project_ids", projectIds);
+                List<Map<String, Object>> rows = getNamedParameterJdbcTemplate().queryForList(GET_FIELDS_FOR_PROJECTS,
+                                params);
+
+                Map<Long, List<ProjectFieldResponse>> result = new HashMap<>();
+                for (Map<String, Object> r : rows) {
+                        long projectId = ((Number) r.get("project_id")).longValue();
+                        long fieldId = ((Number) r.get("id")).longValue();
+                        String name = (String) r.get("name");
+                        boolean hasValues = Boolean.TRUE.equals(r.get("has_values"));
+                        result.computeIfAbsent(projectId, _k -> new ArrayList<>())
+                                        .add(new ProjectFieldResponse(fieldId, name, hasValues));
+                }
+                return result;
+        }
+
+        public int updateProject(long projectId, String shortName, String longName) {
+                var params = new MapSqlParameterSource()
+                                .addValue("id", projectId)
+                                .addValue("short_name", shortName)
+                                .addValue("long_name", longName);
+                return getNamedParameterJdbcTemplate().update(UPDATE_PROJECT, params);
+        }
+
+        public int updateFieldName(long fieldId, String name) {
+                var params = new MapSqlParameterSource()
+                                .addValue("id", fieldId)
+                                .addValue("name", name);
+                return getNamedParameterJdbcTemplate().update(UPDATE_FIELD_NAME, params);
+        }
+
+        public int deleteField(long fieldId) {
+                return getNamedParameterJdbcTemplate().update(DELETE_FIELD, new MapSqlParameterSource("id", fieldId));
+        }
+
+        public List<ProjectResponse> getProjectsForUser(long userId) {
+                var params = new MapSqlParameterSource("user_id", userId);
+                return getNamedParameterJdbcTemplate().query(GET_PROJECTS_FOR_USER, params,
+                                new ProjectResponseMapper());
+        }
+
+        public boolean isUserAllocatedToProject(long userId, long projectId) {
+                var params = new MapSqlParameterSource()
+                                .addValue("user_id", userId)
+                                .addValue("project_id", projectId);
+                Boolean exists = getNamedParameterJdbcTemplate().queryForObject(IS_USER_ALLOCATED_TO_PROJECT, params,
+                                Boolean.class);
+                return Boolean.TRUE.equals(exists);
+        }
+
+        public List<FieldValueAdminResponse> getFieldValues(Long projectId) {
+                var params = new MapSqlParameterSource("project_id", projectId);
+                return getNamedParameterJdbcTemplate().query(
+                                GET_FIELD_VALUES,
+                                params,
+                                (rs, _rowNum) -> new FieldValueAdminResponse(
+                                                rs.getLong("id"),
+                                                rs.getString("name"),
+                                                rs.getString("project_short_name"),
+                                                rs.getString("field_name"),
+                                                rs.getBoolean("in_use")));
+        }
+
+        public long insertFieldValue(long fieldId, String name) {
+                var params = new MapSqlParameterSource()
+                                .addValue("field_id", fieldId)
+                                .addValue("name", name);
+                Long id = getNamedParameterJdbcTemplate().queryForObject(INSERT_FIELD_VALUE, params, Long.class);
+                return Objects.requireNonNull(id);
+        }
+
+        public boolean fieldValueInUse(long fieldValueId) {
+                var params = new MapSqlParameterSource("id", fieldValueId);
+                Boolean exists = getNamedParameterJdbcTemplate().queryForObject(FIELD_VALUE_IN_USE, params,
+                                Boolean.class);
+                return Boolean.TRUE.equals(exists);
+        }
+
+        public int deleteFieldValue(long fieldValueId) {
+                return getNamedParameterJdbcTemplate().update(DELETE_FIELD_VALUE,
+                                new MapSqlParameterSource("id", fieldValueId));
+        }
+
+        public int updateFieldValueName(long fieldValueId, String name) {
+                var params = new MapSqlParameterSource()
+                                .addValue("id", fieldValueId)
+                                .addValue("name", name);
+                return getNamedParameterJdbcTemplate().update(UPDATE_FIELD_VALUE_NAME, params);
+        }
+}

@@ -1,0 +1,88 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(14, 19, 40, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 10rem;
+}
+
+.brand__icon {
+  font-size: 22px;
+  color: #a7b0ff;
+}
+
+.brand__text {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.nav__items {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.nav__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  color: #d7dbff;
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.nav-btn--logout {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.nav-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.nav-btn:active {
+  transform: translateY(1px);
+}
+
+.nav-btn.active {
+  background: rgba(167, 176, 255, 0.12);
+  border-color: rgba(167, 176, 255, 0.35);
+  color: #ffffff;
+}
+
+.nav-btn__icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.nav-btn__label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+

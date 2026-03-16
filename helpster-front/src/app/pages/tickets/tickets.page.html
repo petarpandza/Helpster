@@ -1,0 +1,29 @@
+<section class="page tickets">
+  <header class="page__header">
+    <h1>Tickets</h1>
+    <p>Browse tickets.</p>
+  </header>
+
+  <div class="tabs">
+    <a
+      class="tab"
+      routerLink="list"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">list_alt</span>
+      Ticket list
+    </a>
+    <a
+      class="tab"
+      routerLink="overview"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">overview</span>
+      Ticket overview
+    </a>
+  </div>
+
+  <router-outlet></router-outlet>
+</section>

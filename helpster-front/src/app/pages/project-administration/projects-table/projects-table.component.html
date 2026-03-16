@@ -1,0 +1,222 @@
+<section class="projects">
+  <header class="projects__header">
+    <div>
+      <h2>All projects</h2>
+      <p class="projects__subtitle">Overview of available projects.</p>
+    </div>
+
+    <button type="button" class="primary" (click)="openCreateModal()">
+      <span class="material-symbols-outlined">add</span>
+      Create project
+    </button>
+  </header>
+
+  <app-modal
+    *ngIf="isCreateModalOpen"
+    [title]="modalMode === 'edit' ? 'Edit project' : 'Create project'"
+    (closed)="closeCreateModal()"
+  >
+    <form
+      class="create-form"
+      [formGroup]="createProjectForm"
+      (ngSubmit)="submitCreateProject()"
+    >
+      <div class="status status--muted" *ngIf="isLoadingEditFields">
+        Loading project fields…
+      </div>
+
+      <section class="modal-section">
+        <h3 class="modal-section__title">Project details</h3>
+
+        <div class="fields-grid">
+          <label class="field">
+            <span class="field__header">
+              <span class="field__label">Short name</span>
+              <span class="field__counter">{{ shortNameCount }}/15</span>
+            </span>
+            <input
+              class="field__control"
+              type="text"
+              formControlName="shortName"
+              maxlength="15"
+              placeholder="E.g. SHOP"
+            />
+            <span
+              class="field__error"
+              *ngIf="
+                createProjectForm.controls.shortName.touched &&
+                createProjectForm.controls.shortName.invalid
+              "
+            >
+              Short name is required (max 15 characters).
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field__header">
+              <span class="field__label">Long name</span>
+              <span class="field__counter">{{ longNameCount }}/100</span>
+            </span>
+            <input
+              class="field__control"
+              type="text"
+              formControlName="longName"
+              maxlength="100"
+              placeholder="E.g. Shoppy Webshop"
+            />
+            <span
+              class="field__error"
+              *ngIf="
+                createProjectForm.controls.longName.touched &&
+                createProjectForm.controls.longName.invalid
+              "
+            >
+              Long name is required (max 100 characters).
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section class="modal-section" formArrayName="fields">
+        <div class="modal-section__header">
+          <h3 class="modal-section__title">Project fields</h3>
+          <button
+            type="button"
+            class="secondary"
+            (click)="addProjectField()"
+            [disabled]="projectFields.length >= 6 || isLoadingEditFields"
+          >
+            <span class="material-symbols-outlined">add</span>
+            Add field
+          </button>
+        </div>
+
+        <div class="field-rows">
+          <div
+            class="field-row"
+            *ngFor="let c of projectFields.controls; let i = index"
+          >
+            <div class="field field--full">
+              <span class="field__header">
+                <span class="field__label">Field {{ i + 1 }}</span>
+                <span class="field__counter"
+                  >{{ c.value?.length ?? 0 }}/100</span
+                >
+              </span>
+              <div class="field-row__controls">
+                <input
+                  class="field__control"
+                  type="text"
+                  [formControlName]="i"
+                  maxlength="100"
+                  placeholder="E.g. Browser"
+                />
+                <button
+                  type="button"
+                  class="icon-danger"
+                  aria-label="Remove field"
+                  (click)="removeProjectField(i)"
+                  [disabled]="
+                    projectFields.length <= 1 ||
+                    (modalMode === 'edit' &&
+                      (editingFieldMeta[i].hasValues))
+                  "
+                >
+                  <span class="material-symbols-outlined">delete</span>
+                </button>
+              </div>
+              <span class="field__error" *ngIf="c.touched && c.invalid">
+                Field name is required (max 100 characters).
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <p class="hint">{{ projectFields.length }}/6 fields</p>
+        <p class="hint" *ngIf="hasLockedFields">
+          Some fields can’t be deleted because they already have values.
+        </p>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeCreateModal()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="
+            createProjectForm.invalid || isCreating || isLoadingEditFields
+          "
+        >
+          <span class="material-symbols-outlined">{{
+            modalMode === "edit" ? "save" : "add"
+          }}</span>
+          {{
+            isCreating
+              ? modalMode === "edit"
+                ? "Saving…"
+                : "Creating…"
+              : modalMode === "edit"
+              ? "Save changes"
+              : "Create project"
+          }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+
+  <div class="projects__status" *ngIf="isLoading || loadError || lastActionMsg">
+    <div class="status status--muted" *ngIf="isLoading">Loading projects…</div>
+    <div class="status status--err" *ngIf="loadError">{{ loadError }}</div>
+    <div class="status status--ok" *ngIf="lastActionMsg">
+      {{ lastActionMsg }}
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" aria-label="Projects table">
+      <thead>
+        <tr>
+          <th class="col-id">ID</th>
+          <th>Short name</th>
+          <th>Long name</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let p of projects$ | async; trackBy: trackById">
+          <td class="mono">{{ p.id }}</td>
+          <td class="mono">{{ p.shortName }}</td>
+          <td>{{ p.longName }}</td>
+          <td class="col-actions">
+            <div class="actions">
+              <button type="button" class="secondary" (click)="editProject(p)">
+                <span class="material-symbols-outlined">edit</span>
+                Edit
+              </button>
+              <button
+                type="button"
+                class="danger"
+                [disabled]="deletingIds.has(p.id)"
+                (click)="deleteProject(p)"
+              >
+                <span class="material-symbols-outlined">delete</span>
+                {{ deletingIds.has(p.id) ? "Deleting…" : "Delete" }}
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr
+          *ngIf="
+            !isLoading && !loadError && ((projects$ | async)?.length ?? 0) === 0
+          "
+        >
+          <td class="empty" colspan="4">No projects found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

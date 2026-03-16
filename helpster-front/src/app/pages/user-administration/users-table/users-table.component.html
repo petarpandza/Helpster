@@ -1,0 +1,54 @@
+<section class="users">
+  <header class="users__header">
+    <h2>All users</h2>
+    <p class="users__subtitle">Overview of available users and their allocated projects.</p>
+  </header>
+
+  <div class="users__status" *ngIf="isLoading || loadError || lastActionMsg">
+    <div class="status status--muted" *ngIf="isLoading">Loading users…</div>
+    <div class="status status--err" *ngIf="loadError">{{ loadError }}</div>
+    <div class="status status--ok" *ngIf="lastActionMsg">{{ lastActionMsg }}</div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" aria-label="Users table">
+      <thead>
+        <tr>
+          <th class="col-id">ID</th>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th class="col-num">Allocated projects</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let u of (users$ | async); trackBy: trackById">
+          <td class="mono">{{ u.id }}</td>
+          <td>{{ fullName(u) }}</td>
+          <td class="mono">{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td class="mono col-num">{{ allocatedProjectsCount(u) }}</td>
+          <td class="col-actions">
+            <button
+              type="button"
+              class="danger"
+              [disabled]="deletingIds.has(u.id)"
+              (click)="deleteUser(u)"
+            >
+              <span class="material-symbols-outlined">delete</span>
+              {{ deletingIds.has(u.id) ? 'Deleting…' : 'Delete' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="!isLoading && !loadError && ((users$ | async)?.length ?? 0) === 0">
+          <td class="empty" colspan="6">No users found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+

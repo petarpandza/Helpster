@@ -1,0 +1,145 @@
+<section class="page">
+  <header class="page__header">
+    <h1>Create Ticket</h1>
+    <p>All fields are required.</p>
+  </header>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="createTicket()">
+    <!-- Project -->
+    <label class="field field--full" *ngIf="showProjectDropdown">
+      <span class="field__label">Project</span>
+      <select
+        class="field__control"
+        [value]="selectedProjectId ?? ''"
+        (change)="onProjectChange($event)"
+      >
+        <option value="" disabled>Select project</option>
+        <option *ngFor="let p of projects" [value]="p.id">
+          {{ p.shortName }} — {{ p.longName }}
+        </option>
+      </select>
+    </label>
+
+    <div
+      class="field field--full"
+      *ngIf="!showProjectDropdown && selectedProject"
+    >
+      <span class="field__label">Project</span>
+      <div class="field__control">
+        {{ selectedProject.shortName }} — {{ selectedProject.longName }}
+      </div>
+    </div>
+
+    <div class="field__error" *ngIf="loadError">{{ loadError }}</div>
+    <div
+      class="field__error"
+      *ngIf="!isLoadingProjects && projects.length === 0"
+    >
+      You don’t have any projects allocated, so you can’t create a ticket.
+    </div>
+
+    <div class="field field--full" *ngIf="isLoadingProjects">
+      <span class="field__label">Loading projects…</span>
+    </div>
+
+    <div
+      class="field field--full"
+      *ngIf="selectedProjectId && isLoadingProjectConfig"
+    >
+      <span class="field__label">Loading project fields…</span>
+    </div>
+
+    <div
+      class="field__error"
+      *ngIf="showProjectDropdown && !selectedProjectId && !isLoadingProjects && projects.length >= 2"
+    >
+      Select a project to continue.
+    </div>
+
+    <ng-container
+      *ngIf="selectedProjectId && !isLoadingProjectConfig && projects.length > 0"
+    >
+      <!-- Title (full row) -->
+      <label class="field field--full">
+        <span class="field__header">
+          <span class="field__label">Title</span>
+          <span class="field__counter">{{ titleCount }}/200</span>
+        </span>
+        <input
+          class="field__control"
+          type="text"
+          formControlName="title"
+          maxlength="200"
+          placeholder="E.g. Can't log in"
+        />
+        <span
+          class="field__error"
+          *ngIf="form.controls.title.touched && form.controls.title.invalid"
+        >
+          Title is required (max 200 characters).
+        </span>
+      </label>
+
+      <!-- Description (full row, below title) -->
+      <label class="field field--full">
+        <span class="field__header">
+          <span class="field__label">Description</span>
+          <span class="field__counter">{{ descriptionCount }}/10000</span>
+        </span>
+        <textarea
+          class="field__control"
+          rows="6"
+          formControlName="description"
+          maxlength="10000"
+          placeholder="What happened? What did you expect?"
+        ></textarea>
+        <span
+          class="field__error"
+          *ngIf="form.controls.description.touched && form.controls.description.invalid"
+        >
+          Description is required (max 10000 characters).
+        </span>
+      </label>
+
+      <!-- Dynamic fields (1–6, each takes half row) -->
+      <div class="fields-grid field--full" formGroupName="fields">
+        <label class="field" *ngFor="let f of fieldDefs; trackBy: trackByKey">
+          <span class="field__label">{{ f.label }}</span>
+          <select class="field__control" [formControlName]="f.key">
+            <option value="" disabled>Select {{ f.label }}</option>
+            <option *ngFor="let opt of f.options" [value]="opt.id">
+              {{ opt.name }}
+            </option>
+          </select>
+          <span
+            class="field__error"
+            *ngIf="fieldsForm.controls[f.key].touched && fieldsForm.controls[f.key].invalid"
+          >
+            {{ f.label }} is required.
+          </span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button
+          class="primary"
+          type="submit"
+          [disabled]="form.invalid || isSubmitting"
+        >
+          <span class="material-symbols-outlined">send</span>
+          Create ticket
+        </button>
+        <button class="secondary" type="button" (click)="resetForm()">
+          Clear
+        </button>
+      </div>
+
+      <div class="status" *ngIf="createdTicketId || submitError">
+        <div class="status__ok" *ngIf="createdTicketId">
+          Created ticket: {{ createdTicketId }}
+        </div>
+        <div class="status__err" *ngIf="submitError">{{ submitError }}</div>
+      </div>
+    </ng-container>
+  </form>
+</section>

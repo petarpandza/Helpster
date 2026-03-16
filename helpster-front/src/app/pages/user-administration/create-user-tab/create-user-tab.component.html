@@ -1,0 +1,119 @@
+<div class="card">
+  <form
+    class="form"
+    [formGroup]="createUserForm"
+    (ngSubmit)="submitCreateUser()"
+  >
+    <label class="field">
+      <span class="field__label">First name</span>
+      <input
+        class="field__control"
+        type="text"
+        formControlName="firstName"
+        maxlength="30"
+      />
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.firstName.touched && createUserForm.controls.firstName.invalid"
+      >
+        Required (max 30)
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="field__label">Last name</span>
+      <input
+        class="field__control"
+        type="text"
+        formControlName="lastName"
+        maxlength="30"
+      />
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.lastName.touched && createUserForm.controls.lastName.invalid"
+      >
+        Required (max 30)
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="field__label">Email</span>
+      <input
+        class="field__control"
+        type="email"
+        formControlName="email"
+        maxlength="255"
+      />
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.email.touched && createUserForm.controls.email.hasError('required')"
+      >
+        Required
+      </span>
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.email.touched && createUserForm.controls.email.hasError('email')"
+      >
+        Enter a valid email
+      </span>
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.email.touched && createUserForm.controls.email.hasError('maxlength')"
+      >
+        Max 255 characters
+      </span>
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.email.touched && createUserForm.controls.email.hasError('taken')"
+      >
+        Email already exists
+      </span>
+    </label>
+
+    <label class="field">
+      <span class="field__label">Username</span>
+      <input
+        class="field__control"
+        type="text"
+        formControlName="username"
+        maxlength="255"
+      />
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.username.touched && createUserForm.controls.username.hasError('required')"
+      >
+        Required
+      </span>
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.username.touched && createUserForm.controls.username.hasError('maxlength')"
+      >
+        Max 255 characters
+      </span>
+      <span
+        class="field__error"
+        *ngIf="createUserForm.controls.username.touched && createUserForm.controls.username.hasError('taken')"
+      >
+        Username already exists
+      </span>
+    </label>
+
+    <div class="actions">
+      <button
+        class="primary"
+        type="submit"
+        [disabled]="createUserForm.invalid || isSubmitting"
+      >
+        <span class="material-symbols-outlined">add</span>
+        {{ isSubmitting ? 'Creating...' : 'Create user' }}
+      </button>
+    </div>
+  </form>
+
+  <div class="status" *ngIf="submitOk || submitError">
+    <div class="status__ok" *ngIf="submitOk">{{ submitOk }}</div>
+    <div class="status__err" *ngIf="submitError">{{ submitError }}</div>
+  </div>
+</div>
+
+

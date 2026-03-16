@@ -1,0 +1,116 @@
+package hr.fer.helpster.service;
+
+import hr.fer.helpster.models.CheckUserUniqueResponse;
+import hr.fer.helpster.models.CreateUserRequest;
+import hr.fer.helpster.models.CreateUserResponse;
+import hr.fer.helpster.models.UserResponse;
+import hr.fer.helpster.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class UserService extends AbstractService {
+
+    private final UserRepository userRepository;
+    private final KeycloakAdminService keycloakAdminService;
+
+    public CheckUserUniqueResponse checkUnique(String email, String username) {
+        String bearer = getBearerToken();
+        boolean emailTaken = false;
+        boolean usernameTaken = false;
+
+        if (email != null && !email.isBlank()) {
+            emailTaken = userRepository.emailExists(email) || keycloakAdminService.emailExists(email, bearer);
+        }
+        if (username != null && !username.isBlank()) {
+            usernameTaken = userRepository.usernameExists(username)
+                    || keycloakAdminService.usernameExists(username, bearer);
+        }
+
+        return new CheckUserUniqueResponse(emailTaken, usernameTaken);
+    }
+
+    public CreateUserResponse createUser(CreateUserRequest request) {
+        validate(request);
+        String bearer = getBearerToken();
+
+        var unique = checkUnique(request.email(), request.username());
+        if (unique.emailTaken() || unique.usernameTaken()) {
+            throw new UserAlreadyExistsException(unique.emailTaken(), unique.usernameTaken());
+        }
+
+        String keycloakId = null;
+        try {
+            keycloakId = keycloakAdminService.createUser(request, bearer);
+            long dbId = userRepository.insertUser(request);
+            return new CreateUserResponse(dbId, keycloakId);
+        } catch (RuntimeException e) {
+            // best-effort rollback to avoid dangling Keycloak users when DB insert fails
+            if (keycloakId != null) {
+                try {
+                    keycloakAdminService.deleteUserById(keycloakId, bearer);
+                } catch (Exception ignored) {
+                    // ignore cleanup failures
+                }
+            }
+            // if DB unique constraint hit in a race
+            if (e instanceof DataIntegrityViolationException) {
+                throw new UserAlreadyExistsException(true, true);
+            }
+            throw e;
+        }
+    }
+
+    public List<UserResponse> getAllUsers() {
+        return userRepository.getAllUsers();
+    }
+
+    @Transactional
+    public void deleteUser(long userId) {
+        UserResponse foundUser;
+        try {
+            foundUser = userRepository.getUserById(userId);
+        } catch (EmptyResultDataAccessException e) {
+            throw new IllegalArgumentException("User not found");
+        }
+
+        String bearer = getBearerToken();
+
+        // delete in Keycloak first; if caller lacks permissions we don't touch DB
+        keycloakAdminService.deleteUserByUsernameOrEmail(foundUser.username(), foundUser.email(), bearer);
+
+        // DB delete (FK constraints handle cleanup via ON DELETE clauses)
+        int deleted = userRepository.deleteUser(userId);
+        if (deleted != 1) {
+            throw new IllegalArgumentException("User not found");
+        }
+    }
+
+    private void validate(CreateUserRequest r) {
+        if (r == null)
+            throw new IllegalArgumentException("Request is required");
+
+        if (isBlank(r.firstName()) || r.firstName().length() > 30) {
+            throw new IllegalArgumentException("firstName is required (max 30)");
+        }
+        if (isBlank(r.lastName()) || r.lastName().length() > 30) {
+            throw new IllegalArgumentException("lastName is required (max 30)");
+        }
+        if (isBlank(r.email()) || r.email().length() > 255) {
+            throw new IllegalArgumentException("email is required (max 255)");
+        }
+        if (isBlank(r.username()) || r.username().length() > 255) {
+            throw new IllegalArgumentException("username is required (max 255)");
+        }
+    }
+
+    private boolean isBlank(String s) {
+        return s == null || s.isBlank();
+    }
+}
