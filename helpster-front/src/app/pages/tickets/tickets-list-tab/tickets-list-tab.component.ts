@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { TicketListTableComponent } from '../ticket-list-table/ticket-list-table.component';
-import { TicketResponse, TicketService } from '../../../services/ticket.service';
+import {  TicketService } from '../../../services/ticket.service';
+import { TicketResponse } from '../../../core/api/v1/model/ticketResponse';
 
 @Component({
   selector: 'app-tickets-list-tab',

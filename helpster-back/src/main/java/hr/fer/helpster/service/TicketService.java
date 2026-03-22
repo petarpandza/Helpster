@@ -38,22 +38,19 @@ public class TicketService extends AbstractService {
         validateRequest(request);
 
         long authorId = getCurrentUserIdFromDb();
-        ensureCurrentUserAllocatedToProject(authorId, request.projectId());
+        ensureCurrentUserAllocatedToProject(authorId, request.getProjectId());
 
-        // Validate fieldValueIds belong to this project and cover all fields exactly
-        // once
-        List<ProjectFieldResponse> projectFields = projectRepository.getProjectFields(request.projectId());
+        List<ProjectFieldResponse> projectFields = projectRepository.getProjectFields(request.getProjectId());
         if (projectFields.isEmpty()) {
             throw new IllegalArgumentException("Project has no fields configured.");
         }
 
-        List<Long> ids = request.fieldValueIds();
+        List<Long> ids = request.getFieldValueIds();
         if (ids.size() != projectFields.size()) {
             throw new IllegalArgumentException("fieldValueIds must include exactly one value per project field.");
         }
 
-        // Map each fieldValueId -> fieldId (only if the value belongs to the project)
-        List<Map<String, Object>> rows = ticketRepository.getFieldValueToFieldIdForProject(request.projectId(), ids);
+        List<Map<String, Object>> rows = ticketRepository.getFieldValueToFieldIdForProject(request.getProjectId(), ids);
         if (rows.size() != ids.size()) {
             throw new IllegalArgumentException("Some fieldValueIds do not belong to the selected project.");
         }
@@ -67,7 +64,7 @@ public class TicketService extends AbstractService {
             throw new IllegalArgumentException("fieldValueIds must not contain multiple values for the same field.");
         }
 
-        Set<Long> requiredFieldIds = projectFields.stream().map(ProjectFieldResponse::id)
+        Set<Long> requiredFieldIds = projectFields.stream().map(ProjectFieldResponse::getId)
                 .collect(java.util.stream.Collectors.toSet());
         if (!requiredFieldIds.equals(fieldIdsSelected)) {
             throw new IllegalArgumentException("fieldValueIds must cover all fields for the selected project.");
@@ -77,49 +74,47 @@ public class TicketService extends AbstractService {
         long ticketId = ticketRepository.insertTicket(request, authorId, initialStatus);
         ticketRepository.insertTicketFieldValues(ticketId, ids);
 
-        return new CreateTicketResponse(String.valueOf(ticketId));
+        return new CreateTicketResponse().id(String.valueOf(ticketId));
     }
 
     public List<TicketResponse> getTickets(GetTicketsRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Request is required.");
         }
-        if (request.projectId() < 0) {
+        if (request.getProjectId() < 0) {
             throw new IllegalArgumentException("Invalid projectId.");
         }
 
         long userId = getCurrentUserIdFromDb();
 
-        // projectId == 0 => all projects user has access to
-        if (request.projectId() == 0) {
+        if (request.getProjectId() == 0) {
             List<ProjectResponse> projects = projectRepository.getProjectsForUser(userId);
-            List<Long> projectIds = projects.stream().map(ProjectResponse::id).toList();
+            List<Long> projectIds = projects.stream().map(ProjectResponse::getId).toList();
             if (projectIds.isEmpty()) {
                 return List.of();
             }
             return ticketRepository.getTicketsForProjects(projectIds);
         }
 
-        // specific project => ensure allocation
-        ensureCurrentUserAllocatedToProject(userId, request.projectId());
-        return ticketRepository.getTicketsForProjects(List.of(request.projectId()));
+        ensureCurrentUserAllocatedToProject(userId, request.getProjectId());
+        return ticketRepository.getTicketsForProjects(List.of(request.getProjectId()));
     }
 
     private void validateRequest(CreateTicketRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required.");
-        if (r.projectId() <= 0)
+        if (r.getProjectId() <= 0)
             throw new IllegalArgumentException("projectId is required.");
-        if (r.title() == null || r.title().isBlank() || r.title().trim().length() > 200) {
+        if (r.getTitle() == null || r.getTitle().isBlank() || r.getTitle().trim().length() > 200) {
             throw new IllegalArgumentException("title is required (max 200).");
         }
-        if (r.description() == null || r.description().isBlank() || r.description().trim().length() > 10000) {
+        if (r.getDescription() == null || r.getDescription().isBlank() || r.getDescription().trim().length() > 10000) {
             throw new IllegalArgumentException("description is required (max 10000).");
         }
-        if (r.fieldValueIds() == null || r.fieldValueIds().isEmpty() || r.fieldValueIds().size() > 6) {
+        if (r.getFieldValueIds() == null || r.getFieldValueIds().isEmpty() || r.getFieldValueIds().size() > 6) {
             throw new IllegalArgumentException("fieldValueIds must contain between 1 and 6 items.");
         }
-        for (Long id : r.fieldValueIds()) {
+        for (Long id : r.getFieldValueIds()) {
             if (id == null || id <= 0)
                 throw new IllegalArgumentException("fieldValueIds contains an invalid id.");
         }

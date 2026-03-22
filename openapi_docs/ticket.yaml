@@ -1,0 +1,90 @@
+openapi: 3.0.3
+info:
+  title: Helpster Ticket API
+  version: 1.0.0
+tags:
+  - name: ticket
+
+paths:
+  /api/ticket/createTicket:
+    post:
+      tags: [ticket]
+      operationId: createTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTicketRequest"
+      responses:
+        "200":
+          description: Created ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateTicketResponse"
+
+  /api/ticket/getTickets:
+    post:
+      tags: [ticket]
+      operationId: getTickets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GetTicketsRequest"
+      responses:
+        "200":
+          description: List of tickets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TicketResponse"
+
+components:
+  schemas:
+    CreateTicketRequest:
+      type: object
+      properties:
+        projectId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        fieldValueIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+
+    CreateTicketResponse:
+      type: object
+      properties:
+        id:
+          type: string
+
+    GetTicketsRequest:
+      type: object
+      properties:
+        projectId:
+          type: integer
+          format: int64
+
+    TicketResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        projectShortName:
+          type: string
+        authorUsername:
+          type: string
+        createdAt:
+          type: string

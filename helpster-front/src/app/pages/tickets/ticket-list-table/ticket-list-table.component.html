@@ -23,7 +23,7 @@
         <tr *ngFor="let t of pagedTickets; trackBy: trackById">
           <td class="mono">{{ t.id }}</td>
           <td class="truncate" [title]="t.title">
-            {{ shortTitle(t.title) }}
+            {{ shortTitle(t.title!) }}
           </td>
           <td class="mono">{{ t.projectShortName }}</td>
           <td class="mono">{{ t.authorUsername }}</td>

@@ -108,10 +108,10 @@ public class UserRepository extends AbstractRepository {
 
     public long insertUser(CreateUserRequest req) {
         var params = new MapSqlParameterSource()
-                .addValue("email", req.email())
-                .addValue("username", req.username())
-                .addValue("first_name", req.firstName())
-                .addValue("last_name", req.lastName());
+                .addValue("email", req.getEmail())
+                .addValue("username", req.getUsername())
+                .addValue("first_name", req.getFirstName())
+                .addValue("last_name", req.getLastName());
 
         Long id = getNamedParameterJdbcTemplate().queryForObject(INSERT_USER, params, Long.class);
         return Objects.requireNonNull(id);

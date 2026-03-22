@@ -3,10 +3,14 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "prestart": "npm run generate:env",
     "start": "ng serve",
+    "prebuild": "npm run generate:env",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "generate:api": "del-cli --force src/app/core/api/v1/api src/app/core/api/v1/model && openapi-generator-cli generate -i ../openapi_docs/openapi.yaml -g typescript-angular -o src/app/core/api/v1 --additional-properties=serviceFileSuffix=.client.service,serviceSuffix=ClientService && del-cli src/app/core/api/v1/*.sh",
+    "generate:env": "node scripts/generate-env.js"
   },
   "private": true,
   "dependencies": {
@@ -26,6 +30,8 @@
     "zone.js": "~0.14.2"
   },
   "devDependencies": {
+    "del-cli": "^5.1.0",
+    "@openapitools/openapi-generator-cli": "^2.7.0",
     "@angular-devkit/build-angular": "^17.0.1",
     "@angular/cli": "^17.0.1",
     "@angular/compiler-cli": "^17.0.0",

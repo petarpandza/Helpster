@@ -10,10 +10,10 @@ import java.util.List;
 public class ProjectResponseMapper implements RowMapper<ProjectResponse> {
     @Override
     public ProjectResponse mapRow(ResultSet rs, int rowNum) throws SQLException {
-        return new ProjectResponse(
-                rs.getLong("id"),
-                rs.getString("short_name"),
-                rs.getString("long_name"),
-                List.of());
+        return new ProjectResponse()
+                .id(rs.getLong("id"))
+                .shortName(rs.getString("short_name"))
+                .longName(rs.getString("long_name"))
+                .fields(List.of());
     }
 }

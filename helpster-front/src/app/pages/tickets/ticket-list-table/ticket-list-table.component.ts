@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { TicketResponse } from '../../../services/ticket.service';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { TicketResponse } from '../../../core/api/v1';
 
 @Component({
   selector: 'app-ticket-list-table',
@@ -36,7 +36,7 @@ export class TicketListTableComponent {
   }
 
   trackById(_index: number, t: TicketResponse): string {
-    return t.id;
+    return t.id!;
   }
 
   shortTitle(title: string, maxLen = 60): string {

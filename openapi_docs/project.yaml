@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: Helpster Project API
+  version: 1.0.0
+tags:
+  - name: project
+
+paths:
+  /api/project/getAllProjects:
+    get:
+      tags: [project]
+      operationId: getAllProjects
+      responses:
+        "200":
+          description: List of all projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponse"
+
+  /api/project/getAllocatedProjects:
+    get:
+      tags: [project]
+      operationId: getAllocatedProjects
+      responses:
+        "200":
+          description: Projects allocated to the current user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  /api/project/createProject:
+    post:
+      tags: [project]
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "200":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateProjectResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  /api/project/updateProject/{id}:
+    post:
+      tags: [project]
+      operationId: updateProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "200":
+          description: Project updated
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  /api/project/deleteProject/{id}:
+    post:
+      tags: [project]
+      operationId: deleteProject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Project deleted
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  /api/project/getProjectFields/{id}:
+    get:
+      tags: [project]
+      operationId: getProjectFields
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of project fields
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProjectFieldResponse"
+
+  /api/project/getFieldValues:
+    get:
+      tags: [project]
+      operationId: getFieldValues
+      parameters:
+        - name: projectId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of field values
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FieldValueAdminResponse"
+
+  /api/project/createFieldValue:
+    post:
+      tags: [project]
+      operationId: createFieldValue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFieldValueRequest"
+      responses:
+        "200":
+          description: Created field value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateFieldValueResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  /api/project/updateFieldValue/{id}:
+    post:
+      tags: [project]
+      operationId: updateFieldValue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFieldValueRequest"
+      responses:
+        "200":
+          description: Field value updated
+        "400":
+          description: Validation error
+          content:  
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  /api/project/deleteFieldValue/{id}:
+    post:
+      tags: [project]
+      operationId: deleteFieldValue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Field value deleted
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    ProjectResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        shortName:
+          type: string
+        longName:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectFieldResponse"
+
+    ProjectFieldResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        hasValues:
+          type: boolean
+
+    CreateProjectRequest:
+      type: object
+      properties:
+        shortName:
+          type: string
+        longName:
+          type: string
+        fields:
+          type: array
+          items:
+            type: string
+
+    CreateProjectResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+
+    FieldValueAdminResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        projectShortName:
+          type: string
+        fieldName:
+          type: string
+        inUse:
+          type: boolean
+
+    CreateFieldValueRequest:
+      type: object
+      properties:
+        fieldId:
+          type: integer
+          format: int64
+        name:
+          type: string
+
+    CreateFieldValueResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+
+    UpdateFieldValueRequest:
+      type: object
+      properties:
+        name:
+          type: string

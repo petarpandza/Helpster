@@ -10,6 +10,8 @@ import {
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { backendAuthRetryInterceptor } from './interceptors/backend-auth-retry.interceptor';
 import { HelpsterConstants } from './helpster.constants';
+import { BASE_PATH } from './core/api/v1';
+import { environment } from '../environments/environment';
 
 export const authCodeFlowConfig: AuthConfig = {
   issuer: HelpsterConstants.KEYCLOAK_ISSUER_URI,
@@ -34,6 +36,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimations(),
     provideHttpClient(withInterceptors([backendAuthRetryInterceptor])),
+    {
+      provide: BASE_PATH,
+      useValue: environment.backendUrl + environment.apiPrefix
+    },
     provideOAuthClient(),
     {
       provide: APP_INITIALIZER,

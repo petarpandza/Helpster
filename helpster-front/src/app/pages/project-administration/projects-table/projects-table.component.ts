@@ -9,12 +9,10 @@ import {
 import { Observable, of } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import {
-  CreateProjectRequest,
-  ProjectFieldResponse,
-  ProjectResponse,
   ProjectService,
 } from '../../../services/project.service';
 import { ModalComponent } from '../../../ui/modal/modal.component';
+import { ProjectResponse, ProjectFieldResponse, CreateProjectRequest } from '../../../core/api/v1';
 
 type ProjectModalMode = 'create' | 'edit';
 
@@ -79,7 +77,7 @@ export class ProjectsTableComponent implements OnInit {
   }
 
   trackById(_index: number, p: ProjectResponse): number {
-    return p.id;
+    return p.id!;
   }
 
   editProject(p: ProjectResponse): void {
@@ -102,14 +100,14 @@ export class ProjectsTableComponent implements OnInit {
   openEditModal(p: ProjectResponse): void {
     this.isCreateModalOpen = true;
     this.modalMode = 'edit';
-    this.editingProjectId = p.id;
+    this.editingProjectId = p.id!;
     this.isLoadingEditFields = true;
     this.editingFieldMeta = [];
 
     this.createProjectForm.controls.shortName.setValue(p.shortName ?? '');
     this.createProjectForm.controls.longName.setValue(p.longName ?? '');
 
-    this.projectService.getProjectFields(p.id).subscribe({
+    this.projectService.getProjectFields(p.id!).subscribe({
       next: (fields) => {
         this.editingFieldMeta = fields;
         this.projectFields.clear();
@@ -237,12 +235,12 @@ export class ProjectsTableComponent implements OnInit {
     );
     if (!ok) return;
 
-    this.deletingIds.add(p.id);
+    this.deletingIds.add(p.id!);
     this.projectService
-      .deleteProject(p.id)
+      .deleteProject(p.id!)
       .pipe(
         finalize(() => {
-          this.deletingIds.delete(p.id);
+          this.deletingIds.delete(p.id!);
         })
       )
       .subscribe({

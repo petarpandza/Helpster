@@ -19,16 +19,12 @@ public class UserResponseMapper implements RowMapper<UserResponse> {
         } else {
             projectsIds = new Long[0];
         }
-        return new UserResponse(
-                rs.getLong("user_id"),
-                rs.getString("email"),
-                rs.getString("username"),
-                rs.getString("first_name"),
-                rs.getString("last_name"),
-                Arrays.stream(projectsIds).filter(Objects::nonNull).toList()
-        );
+        return new UserResponse()
+                .id(rs.getLong("user_id"))
+                .email(rs.getString("email"))
+                .username(rs.getString("username"))
+                .firstName(rs.getString("first_name"))
+                .lastName(rs.getString("last_name"))
+                .projectsIds(Arrays.stream(projectsIds).filter(Objects::nonNull).toList());
     }
-
 }
-
-

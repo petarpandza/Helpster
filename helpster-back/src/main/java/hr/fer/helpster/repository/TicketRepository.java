@@ -54,9 +54,9 @@ public class TicketRepository extends AbstractRepository {
 
     public long insertTicket(CreateTicketRequest request, long authorId, int status) {
         var params = new MapSqlParameterSource()
-                .addValue("title", request.title())
-                .addValue("description", request.description())
-                .addValue("project_id", request.projectId())
+                .addValue("title", request.getTitle())
+                .addValue("description", request.getDescription())
+                .addValue("project_id", request.getProjectId())
                 .addValue("author_id", authorId)
                 .addValue("status", status);
 
@@ -101,12 +101,12 @@ public class TicketRepository extends AbstractRepository {
                 (rs, _rowNum) -> {
                     Timestamp ts = rs.getTimestamp("created_at");
                     String createdAt = ts == null ? "" : Instant.ofEpochMilli(ts.getTime()).toString();
-                    return new TicketResponse(
-                            String.valueOf(rs.getLong("id")),
-                            rs.getString("title"),
-                            rs.getString("project_short_name"),
-                            rs.getString("author_username"),
-                            createdAt);
+                    return new TicketResponse()
+                            .id(String.valueOf(rs.getLong("id")))
+                            .title(rs.getString("title"))
+                            .projectShortName(rs.getString("project_short_name"))
+                            .authorUsername(rs.getString("author_username"))
+                            .createdAt(createdAt);
                 });
     }
 }

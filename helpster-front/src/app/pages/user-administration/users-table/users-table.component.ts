@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
-import { UserResponse, UserService } from '../../../services/user.service';
+import { UserService } from '../../../services/user.service';
+import { UserResponse } from '../../../core/api/v1';
 
 @Component({
   selector: 'app-users-table',
@@ -49,7 +50,7 @@ export class UsersTableComponent implements OnInit {
   }
 
   trackById(_index: number, u: UserResponse): number {
-    return u.id;
+    return u.id!;
   }
 
   deleteUser(u: UserResponse): void {
@@ -60,12 +61,12 @@ export class UsersTableComponent implements OnInit {
     );
     if (!ok) return;
 
-    this.deletingIds.add(u.id);
+    this.deletingIds.add(u.id!);
     this.userService
-      .deleteUser(u.id)
+      .deleteUser(u.id!)
       .pipe(
         finalize(() => {
-          this.deletingIds.delete(u.id);
+          this.deletingIds.delete(u.id!);
         })
       )
       .subscribe({

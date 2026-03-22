@@ -48,11 +48,11 @@ public class KeycloakAdminService {
         URI uri = URI.create(keycloakBaseUrl + "/admin/realms/" + realm + "/users");
 
         Map<String, Object> body = Map.of(
-                "username", req.username(),
-                "email", req.email(),
+                "username", req.getUsername(),
+                "email", req.getEmail(),
                 "emailVerified", true,
-                "firstName", req.firstName(),
-                "lastName", req.lastName(),
+                "firstName", req.getFirstName(),
+                "lastName", req.getLastName(),
                 "enabled", true,
                 // create with a temporary password so the account can log in
                 "credentials", List.of(Map.of(

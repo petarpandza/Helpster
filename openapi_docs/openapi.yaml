@@ -1,0 +1,95 @@
+openapi: 3.0.3
+info:
+  title: Helpster API
+  version: 1.0.0
+
+paths:
+  # ── Project ──
+  /project/getAllProjects:
+    $ref: "project.yaml#/paths/~1api~1project~1getAllProjects"
+  /project/getAllocatedProjects:
+    $ref: "project.yaml#/paths/~1api~1project~1getAllocatedProjects"
+  /project/createProject:
+    $ref: "project.yaml#/paths/~1api~1project~1createProject"
+  /project/updateProject/{id}:
+    $ref: "project.yaml#/paths/~1api~1project~1updateProject~1{id}"
+  /project/deleteProject/{id}:
+    $ref: "project.yaml#/paths/~1api~1project~1deleteProject~1{id}"
+  /project/getProjectFields/{id}:
+    $ref: "project.yaml#/paths/~1api~1project~1getProjectFields~1{id}"
+  /project/getFieldValues:
+    $ref: "project.yaml#/paths/~1api~1project~1getFieldValues"
+  /project/createFieldValue:
+    $ref: "project.yaml#/paths/~1api~1project~1createFieldValue"
+  /project/updateFieldValue/{id}:
+    $ref: "project.yaml#/paths/~1api~1project~1updateFieldValue~1{id}"
+  /project/deleteFieldValue/{id}:
+    $ref: "project.yaml#/paths/~1api~1project~1deleteFieldValue~1{id}"
+
+  # ── Ticket ──
+  /ticket/createTicket:
+    $ref: "ticket.yaml#/paths/~1api~1ticket~1createTicket"
+  /ticket/getTickets:
+    $ref: "ticket.yaml#/paths/~1api~1ticket~1getTickets"
+
+  # ── User ──
+  /user/checkUnique:
+    $ref: "user.yaml#/paths/checkUnique"
+  /user/createUser:
+    $ref: "user.yaml#/paths/createUser"
+  /user/getAllUsers:
+    $ref: "user.yaml#/paths/getAllUsers"
+  /user/deleteUser/{id}:
+    $ref: "user.yaml#/paths/deleteUser~1{id}"
+
+components:
+  schemas:
+    # # ── Project schemas ──
+    # ProjectResponse:
+    #   $ref: "project.yaml#/components/schemas/ProjectResponse"
+    # ProjectFieldResponse:
+    #   $ref: "project.yaml#/components/schemas/ProjectFieldResponse"
+    # CreateProjectRequest:
+    #   $ref: "project.yaml#/components/schemas/CreateProjectRequest"
+    # CreateProjectResponse:
+    #   $ref: "project.yaml#/components/schemas/CreateProjectResponse"
+    # FieldValueAdminResponse:
+    #   $ref: "project.yaml#/components/schemas/FieldValueAdminResponse"
+    # CreateFieldValueRequest:
+    #   $ref: "project.yaml#/components/schemas/CreateFieldValueRequest"
+    # CreateFieldValueResponse:
+    #   $ref: "project.yaml#/components/schemas/CreateFieldValueResponse"
+    # UpdateFieldValueRequest:
+    #   $ref: "project.yaml#/components/schemas/UpdateFieldValueRequest"
+
+    # # ── Ticket schemas ──
+    # CreateTicketRequest:
+    #   $ref: "ticket.yaml#/components/schemas/CreateTicketRequest"
+    # CreateTicketResponse:
+    #   $ref: "ticket.yaml#/components/schemas/CreateTicketResponse"
+    # GetTicketsRequest:
+    #   $ref: "ticket.yaml#/components/schemas/GetTicketsRequest"
+    # TicketResponse:
+    #   $ref: "ticket.yaml#/components/schemas/TicketResponse"
+
+    # # ── User schemas ──
+    # CheckUserUniqueResponse:
+    #   $ref: "user.yaml#/components/schemas/CheckUserUniqueResponse"
+    # CreateUserRequest:
+    #   $ref: "user.yaml#/components/schemas/CreateUserRequest"
+    # CreateUserResponse:
+    #   $ref: "user.yaml#/components/schemas/CreateUserResponse"
+    # UserResponse:
+    #   $ref: "user.yaml#/components/schemas/UserResponse"
+    ErrorResponse:
+      type: object
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        status:
+          type: integer
+        statusText:
+          type: string
+      

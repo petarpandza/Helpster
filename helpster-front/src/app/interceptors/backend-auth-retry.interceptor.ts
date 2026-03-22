@@ -15,6 +15,7 @@ const RETRY_HEADER = 'X-Auth-Retry';
 function isBackendRequest(req: HttpRequest<unknown>): boolean {
   // Supports both absolute and relative API calls.
   return (
+    // TODO replace with env
     req.url.startsWith(HelpsterConstants.API_BASE_URL) ||
     req.url.startsWith(HelpsterConstants.API_PREFIX)
   );

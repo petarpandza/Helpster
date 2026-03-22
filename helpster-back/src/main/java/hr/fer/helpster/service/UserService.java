@@ -33,23 +33,23 @@ public class UserService extends AbstractService {
                     || keycloakAdminService.usernameExists(username, bearer);
         }
 
-        return new CheckUserUniqueResponse(emailTaken, usernameTaken);
+        return new CheckUserUniqueResponse().emailTaken(emailTaken).usernameTaken(usernameTaken);
     }
 
     public CreateUserResponse createUser(CreateUserRequest request) {
         validate(request);
         String bearer = getBearerToken();
 
-        var unique = checkUnique(request.email(), request.username());
-        if (unique.emailTaken() || unique.usernameTaken()) {
-            throw new UserAlreadyExistsException(unique.emailTaken(), unique.usernameTaken());
+        var unique = checkUnique(request.getEmail(), request.getUsername());
+        if (unique.getEmailTaken() || unique.getUsernameTaken()) {
+            throw new UserAlreadyExistsException(unique.getEmailTaken(), unique.getUsernameTaken());
         }
 
         String keycloakId = null;
         try {
             keycloakId = keycloakAdminService.createUser(request, bearer);
             long dbId = userRepository.insertUser(request);
-            return new CreateUserResponse(dbId, keycloakId);
+            return new CreateUserResponse().id(dbId).keycloakId(keycloakId);
         } catch (RuntimeException e) {
             // best-effort rollback to avoid dangling Keycloak users when DB insert fails
             if (keycloakId != null) {
@@ -83,7 +83,7 @@ public class UserService extends AbstractService {
         String bearer = getBearerToken();
 
         // delete in Keycloak first; if caller lacks permissions we don't touch DB
-        keycloakAdminService.deleteUserByUsernameOrEmail(foundUser.username(), foundUser.email(), bearer);
+        keycloakAdminService.deleteUserByUsernameOrEmail(foundUser.getUsername(), foundUser.getEmail(), bearer);
 
         // DB delete (FK constraints handle cleanup via ON DELETE clauses)
         int deleted = userRepository.deleteUser(userId);
@@ -96,16 +96,16 @@ public class UserService extends AbstractService {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
 
-        if (isBlank(r.firstName()) || r.firstName().length() > 30) {
+        if (isBlank(r.getFirstName()) || r.getFirstName().length() > 30) {
             throw new IllegalArgumentException("firstName is required (max 30)");
         }
-        if (isBlank(r.lastName()) || r.lastName().length() > 30) {
+        if (isBlank(r.getLastName()) || r.getLastName().length() > 30) {
             throw new IllegalArgumentException("lastName is required (max 30)");
         }
-        if (isBlank(r.email()) || r.email().length() > 255) {
+        if (isBlank(r.getEmail()) || r.getEmail().length() > 255) {
             throw new IllegalArgumentException("email is required (max 255)");
         }
-        if (isBlank(r.username()) || r.username().length() > 255) {
+        if (isBlank(r.getUsername()) || r.getUsername().length() > 255) {
             throw new IllegalArgumentException("username is required (max 255)");
         }
     }

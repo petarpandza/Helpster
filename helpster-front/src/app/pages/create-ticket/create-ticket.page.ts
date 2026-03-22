@@ -9,14 +9,15 @@ import {
 } from '@angular/forms';
 import { TicketService } from '../../services/ticket.service';
 import {
-  ProjectFieldResponse,
   ProjectService,
 } from '../../services/project.service';
+import { ProjectFieldResponse } from '../../core/api/v1/model/projectFieldResponse';
+import { ProjectResponse } from '../../core/api/v1';
 
 type TicketFieldDef = {
-  key: string;
-  label: string;
-  options: Array<{ id: string; name: string }>;
+  key?: string;
+  label?: string;
+  options: Array<{ id?: string; name?: string }>;
 };
 
 @Component({
@@ -37,19 +38,9 @@ export class CreateTicketPageComponent implements OnInit {
   ) {}
   private readonly fb = inject(NonNullableFormBuilder);
 
-  projects: Array<{
-    id: number;
-    shortName: string;
-    longName: string;
-    fields: ProjectFieldResponse[];
-  }> = [];
+  projects: ProjectResponse[] = [];
   selectedProjectId: number | null = null;
-  selectedProject: {
-    id: number;
-    shortName: string;
-    longName: string;
-    fields: ProjectFieldResponse[];
-  } | null = null;
+  selectedProject?: ProjectResponse;
 
   showProjectDropdown = false;
   isLoadingProjects = false;
@@ -75,8 +66,8 @@ export class CreateTicketPageComponent implements OnInit {
   });
 
   isSubmitting = false;
-  submitError: string | null = null;
-  createdTicketId: string | null = null;
+  submitError?: string;
+  createdTicketId?: string;
 
   get titleCount(): number {
     return this.form.controls.title.value.length;
@@ -97,10 +88,10 @@ export class CreateTicketPageComponent implements OnInit {
         this.showProjectDropdown = projects.length >= 2;
 
         if (projects.length === 1) {
-          this.selectProject(projects[0].id);
+          this.selectProject(projects[0].id!);
         } else if (projects.length === 0) {
           this.selectedProjectId = null;
-          this.selectedProject = null;
+          this.selectedProject = undefined;
         }
       },
       error: (err) => {
@@ -119,10 +110,10 @@ export class CreateTicketPageComponent implements OnInit {
   private selectProject(projectId: number): void {
     this.selectedProjectId = projectId;
     this.selectedProject =
-      this.projects.find((p) => p.id === projectId) ?? null;
+      this.projects.find((p) => p.id === projectId) ?? undefined;
 
-    this.createdTicketId = null;
-    this.submitError = null;
+    this.createdTicketId = undefined;
+    this.submitError = undefined;
     this.isLoadingProjectConfig = true;
 
     // Clear current dynamic fields while we load the new project config
@@ -168,7 +159,7 @@ export class CreateTicketPageComponent implements OnInit {
     const controls: Record<string, FormControl<string>> = {};
     for (const f of defs) {
       const initial = f.options.length === 1 ? f.options[0].id : '';
-      controls[f.key] = this.fb.control(initial, [Validators.required]);
+      controls[f.key!] = this.fb.control(initial!, [Validators.required]);
     }
 
     this.fieldsForm = this.fb.group(controls);
@@ -176,25 +167,25 @@ export class CreateTicketPageComponent implements OnInit {
   }
 
   trackByKey(_index: number, f: TicketFieldDef): string {
-    return f.key;
+    return f.key!;
   }
 
   resetForm(): void {
-    this.createdTicketId = null;
-    this.submitError = null;
+    this.createdTicketId = undefined;
+    this.submitError = undefined;
     this.form.controls.title.setValue('');
     this.form.controls.description.setValue('');
     for (const f of this.fieldDefs) {
       const initial = f.options.length === 1 ? f.options[0].id : '';
-      this.fieldsForm.controls[f.key]?.setValue(initial);
+      this.fieldsForm.controls[f.key!]?.setValue(initial!);
     }
     this.form.markAsPristine();
     this.form.markAsUntouched();
   }
 
   createTicket(): void {
-    this.createdTicketId = null;
-    this.submitError = null;
+    this.createdTicketId = undefined;
+    this.submitError = undefined;
 
     if (!this.selectedProjectId) {
       this.submitError = 'Please select a project.';
@@ -214,7 +205,7 @@ export class CreateTicketPageComponent implements OnInit {
       title: this.form.controls.title.value,
       description: this.form.controls.description.value,
       fieldValueIds: this.fieldDefs.map((f) =>
-        Number(this.fieldsForm.controls[f.key].value)
+        Number(this.fieldsForm.controls[f.key!].value)
       ),
     };
 

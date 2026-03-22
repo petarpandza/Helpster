@@ -1,0 +1,4 @@
+{
+  "input": "../openapi_docs/openapi.yaml",
+  "output": "src/app/core/api/v1"
+}

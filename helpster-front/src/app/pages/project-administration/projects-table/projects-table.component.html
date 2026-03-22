@@ -199,11 +199,11 @@
               <button
                 type="button"
                 class="danger"
-                [disabled]="deletingIds.has(p.id)"
+                [disabled]="deletingIds.has(p.id!)"
                 (click)="deleteProject(p)"
               >
                 <span class="material-symbols-outlined">delete</span>
-                {{ deletingIds.has(p.id) ? "Deleting…" : "Delete" }}
+                {{ deletingIds.has(p.id!) ? "Deleting…" : "Delete" }}
               </button>
             </div>
           </td>

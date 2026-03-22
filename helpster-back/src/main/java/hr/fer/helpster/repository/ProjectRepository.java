@@ -181,10 +181,10 @@ public class ProjectRepository extends AbstractRepository {
                 return getNamedParameterJdbcTemplate().query(
                                 GET_PROJECT_FIELDS,
                                 params,
-                                (rs, _rowNum) -> new ProjectFieldResponse(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getBoolean("has_values")));
+                                (rs, _rowNum) -> new ProjectFieldResponse()
+                                                .id(rs.getLong("id"))
+                                                .name(rs.getString("name"))
+                                                .hasValues(rs.getBoolean("has_values")));
         }
 
         public Map<Long, List<ProjectFieldResponse>> getFieldsForProjects(List<Long> projectIds) {
@@ -202,7 +202,7 @@ public class ProjectRepository extends AbstractRepository {
                         String name = (String) r.get("name");
                         boolean hasValues = Boolean.TRUE.equals(r.get("has_values"));
                         result.computeIfAbsent(projectId, _k -> new ArrayList<>())
-                                        .add(new ProjectFieldResponse(fieldId, name, hasValues));
+                                        .add(new ProjectFieldResponse().id(fieldId).name(name).hasValues(hasValues));
                 }
                 return result;
         }
@@ -246,12 +246,12 @@ public class ProjectRepository extends AbstractRepository {
                 return getNamedParameterJdbcTemplate().query(
                                 GET_FIELD_VALUES,
                                 params,
-                                (rs, _rowNum) -> new FieldValueAdminResponse(
-                                                rs.getLong("id"),
-                                                rs.getString("name"),
-                                                rs.getString("project_short_name"),
-                                                rs.getString("field_name"),
-                                                rs.getBoolean("in_use")));
+                                (rs, _rowNum) -> new FieldValueAdminResponse()
+                                                .id(rs.getLong("id"))
+                                                .name(rs.getString("name"))
+                                                .projectShortName(rs.getString("project_short_name"))
+                                                .fieldName(rs.getString("field_name"))
+                                                .inUse(rs.getBoolean("in_use")));
         }
 
         public long insertFieldValue(long fieldId, String name) {

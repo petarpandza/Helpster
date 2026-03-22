@@ -105,7 +105,7 @@
       <div class="fields-grid field--full" formGroupName="fields">
         <label class="field" *ngFor="let f of fieldDefs; trackBy: trackByKey">
           <span class="field__label">{{ f.label }}</span>
-          <select class="field__control" [formControlName]="f.key">
+          <select class="field__control" [formControlName]="f.key!">
             <option value="" disabled>Select {{ f.label }}</option>
             <option *ngFor="let opt of f.options" [value]="opt.id">
               {{ opt.name }}
@@ -113,7 +113,7 @@
           </select>
           <span
             class="field__error"
-            *ngIf="fieldsForm.controls[f.key].touched && fieldsForm.controls[f.key].invalid"
+            *ngIf="fieldsForm.controls[f.key!].touched && fieldsForm.controls[f.key!].invalid"
           >
             {{ f.label }} is required.
           </span>

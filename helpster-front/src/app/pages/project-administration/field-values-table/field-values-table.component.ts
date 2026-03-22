@@ -9,11 +9,10 @@ import { Observable, of } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
 import {
   AllocatedProjectResponse,
-  FieldValueAdminResponse,
-  ProjectFieldResponse,
   ProjectService,
 } from '../../../services/project.service';
 import { ModalComponent } from '../../../ui/modal/modal.component';
+import { FieldValueAdminResponse, ProjectFieldResponse } from '../../../core/api/v1';
 
 type ProjectFilter = { kind: 'all' } | { kind: 'project'; projectId: number };
 type ModalMode = 'create' | 'edit';
@@ -107,7 +106,7 @@ export class FieldValuesTableComponent implements OnInit {
   }
 
   trackById(_index: number, v: FieldValueAdminResponse): number {
-    return v.id;
+    return v.id!;
   }
 
   openCreateModal(): void {
@@ -141,9 +140,9 @@ export class FieldValuesTableComponent implements OnInit {
     this.isModalOpen = true;
     this.lastActionMsg = null;
 
-    this.editingValueId = v.id;
-    this.editingProjectShortName = v.projectShortName;
-    this.editingFieldName = v.fieldName;
+    this.editingValueId = v.id!;
+    this.editingProjectShortName = v.projectShortName!;
+    this.editingFieldName = v.fieldName!;
 
     this.editValueForm.controls.name.setValue(v.name ?? '');
     this.editValueForm.markAsPristine();
@@ -234,12 +233,12 @@ export class FieldValuesTableComponent implements OnInit {
     const ok = window.confirm(`Delete value "${v.name}" (id: ${v.id})?`);
     if (!ok) return;
 
-    this.deletingIds.add(v.id);
+    this.deletingIds.add(v.id!);
     this.projectService
-      .deleteFieldValue(v.id)
+      .deleteFieldValue(v.id!)
       .pipe(
         finalize(() => {
-          this.deletingIds.delete(v.id);
+          this.deletingIds.delete(v.id!);
         })
       )
       .subscribe({
@@ -266,7 +265,7 @@ export class FieldValuesTableComponent implements OnInit {
 
         // decide initial filter
         if (this.projects.length === 1) {
-          this.filter = { kind: 'project', projectId: this.projects[0].id };
+          this.filter = { kind: 'project', projectId: this.projects[0].id! };
         } else {
           this.filter = { kind: 'all' };
         }
@@ -287,7 +286,7 @@ export class FieldValuesTableComponent implements OnInit {
         this.fields = fields ?? [];
         // auto-select if exactly one field
         if (this.fields.length === 1) {
-          this.createValueForm.controls.fieldId.setValue(this.fields[0].id);
+          this.createValueForm.controls.fieldId.setValue(this.fields[0].id!);
         }
         this.isLoadingFields = false;
       },

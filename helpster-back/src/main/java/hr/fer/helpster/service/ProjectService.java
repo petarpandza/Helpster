@@ -63,8 +63,8 @@ public class ProjectService extends AbstractService {
 
     public CreateFieldValueResponse createFieldValue(CreateFieldValueRequest request) {
         validateCreateFieldValue(request);
-        long id = projectRepository.insertFieldValue(request.fieldId(), request.name().trim());
-        return new CreateFieldValueResponse(id);
+        long id = projectRepository.insertFieldValue(request.getFieldId(), request.getName().trim());
+        return new CreateFieldValueResponse().id(id);
     }
 
     public void deleteFieldValue(long fieldValueId) {
@@ -82,7 +82,7 @@ public class ProjectService extends AbstractService {
         if (fieldValueId <= 0)
             throw new IllegalArgumentException("Invalid field value id.");
         validateUpdateFieldValue(request);
-        int updated = projectRepository.updateFieldValueName(fieldValueId, request.name().trim());
+        int updated = projectRepository.updateFieldValueName(fieldValueId, request.getName().trim());
         if (updated == 0)
             throw new IllegalArgumentException("Field value not found.");
     }
@@ -100,14 +100,14 @@ public class ProjectService extends AbstractService {
         validateCreateProject(request);
 
         long projectId = projectRepository.insertProject(
-                request.shortName().trim(),
-                request.longName().trim());
+                request.getShortName().trim(),
+                request.getLongName().trim());
 
-        for (String f : request.fields()) {
+        for (String f : request.getFields()) {
             projectRepository.insertProjectField(projectId, f.trim());
         }
 
-        return new CreateProjectResponse(projectId);
+        return new CreateProjectResponse().id(projectId);
     }
 
     public List<ProjectFieldResponse> getProjectFields(long projectId) {
@@ -124,30 +124,30 @@ public class ProjectService extends AbstractService {
 
         int updated = projectRepository.updateProject(
                 projectId,
-                request.shortName().trim(),
-                request.longName().trim());
+                request.getShortName().trim(),
+                request.getLongName().trim());
         if (updated == 0)
             throw new IllegalArgumentException("Project not found.");
 
         List<ProjectFieldResponse> existing = projectRepository.getProjectFields(projectId);
 
-        int common = Math.min(existing.size(), request.fields().size());
+        int common = Math.min(existing.size(), request.getFields().size());
         for (int i = 0; i < common; i++) {
-            long fieldId = existing.get(i).id();
-            String newName = request.fields().get(i).trim();
+            long fieldId = existing.get(i).getId();
+            String newName = request.getFields().get(i).trim();
             projectRepository.updateFieldName(fieldId, newName);
         }
 
-        for (int i = existing.size(); i < request.fields().size(); i++) {
-            projectRepository.insertProjectField(projectId, request.fields().get(i).trim());
+        for (int i = existing.size(); i < request.getFields().size(); i++) {
+            projectRepository.insertProjectField(projectId, request.getFields().get(i).trim());
         }
 
-        for (int i = request.fields().size(); i < existing.size(); i++) {
+        for (int i = request.getFields().size(); i < existing.size(); i++) {
             ProjectFieldResponse f = existing.get(i);
-            if (f.hasValues()) {
-                throw new IllegalArgumentException("Cannot delete field '" + f.name() + "' because it has values.");
+            if (f.getHasValues()) {
+                throw new IllegalArgumentException("Cannot delete field '" + f.getName() + "' because it has values.");
             }
-            projectRepository.deleteField(f.id());
+            projectRepository.deleteField(f.getId());
         }
     }
 
@@ -155,16 +155,16 @@ public class ProjectService extends AbstractService {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
 
-        if (isBlank(r.shortName()) || r.shortName().trim().length() > 15) {
+        if (isBlank(r.getShortName()) || r.getShortName().trim().length() > 15) {
             throw new IllegalArgumentException("shortName is required (max 15)");
         }
-        if (isBlank(r.longName()) || r.longName().trim().length() > 100) {
+        if (isBlank(r.getLongName()) || r.getLongName().trim().length() > 100) {
             throw new IllegalArgumentException("longName is required (max 100)");
         }
-        if (r.fields() == null || r.fields().size() < 1 || r.fields().size() > 6) {
+        if (r.getFields() == null || r.getFields().size() < 1 || r.getFields().size() > 6) {
             throw new IllegalArgumentException("fields must contain between 1 and 6 items");
         }
-        for (String f : r.fields()) {
+        for (String f : r.getFields()) {
             if (isBlank(f) || f.trim().length() > 100) {
                 throw new IllegalArgumentException("field name is required (max 100)");
             }
@@ -178,9 +178,9 @@ public class ProjectService extends AbstractService {
     private void validateCreateFieldValue(CreateFieldValueRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
-        if (r.fieldId() <= 0)
+        if (r.getFieldId() <= 0)
             throw new IllegalArgumentException("fieldId is required");
-        if (isBlank(r.name()) || r.name().trim().length() > 100) {
+        if (isBlank(r.getName()) || r.getName().trim().length() > 100) {
             throw new IllegalArgumentException("name is required (max 100)");
         }
     }
@@ -188,7 +188,7 @@ public class ProjectService extends AbstractService {
     private void validateUpdateFieldValue(UpdateFieldValueRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
-        if (isBlank(r.name()) || r.name().trim().length() > 100) {
+        if (isBlank(r.getName()) || r.getName().trim().length() > 100) {
             throw new IllegalArgumentException("name is required (max 100)");
         }
     }
@@ -213,15 +213,15 @@ public class ProjectService extends AbstractService {
         if (projects == null || projects.isEmpty())
             return List.of();
 
-        List<Long> ids = projects.stream().map(ProjectResponse::id).toList();
+        List<Long> ids = projects.stream().map(ProjectResponse::getId).toList();
         var byProject = projectRepository.getFieldsForProjects(ids);
 
         return projects.stream()
-                .map(p -> new ProjectResponse(
-                        p.id(),
-                        p.shortName(),
-                        p.longName(),
-                        byProject.getOrDefault(p.id(), List.of())))
+                .map(p -> new ProjectResponse()
+                        .id(p.getId())
+                        .shortName(p.getShortName())
+                        .longName(p.getLongName())
+                        .fields(byProject.getOrDefault(p.getId(), List.of())))
                 .toList();
     }
 }

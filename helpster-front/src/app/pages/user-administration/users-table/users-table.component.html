@@ -34,11 +34,11 @@
             <button
               type="button"
               class="danger"
-              [disabled]="deletingIds.has(u.id)"
+              [disabled]="deletingIds.has(u.id!)"
               (click)="deleteUser(u)"
             >
               <span class="material-symbols-outlined">delete</span>
-              {{ deletingIds.has(u.id) ? 'Deleting…' : 'Delete' }}
+              {{ deletingIds.has(u.id!) ? 'Deleting…' : 'Delete' }}
             </button>
           </td>
         </tr>
