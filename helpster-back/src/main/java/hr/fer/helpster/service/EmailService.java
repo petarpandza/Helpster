@@ -1,0 +1,31 @@
+package hr.fer.helpster.service;
+
+import hr.fer.helpster.models.MailDTO;
+import lombok.RequiredArgsConstructor;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class EmailService {
+
+    private KafkaTemplate<String, MailDTO> emailTemplate;
+
+    private static final String EMAIL_TOPIC = "emails";
+
+    public void sendEmail(String senderAddress, String receiverAddress, String subject, String body) {
+        sendEmail(senderAddress, List.of(receiverAddress), subject, body);
+    }
+
+    public void sendEmail(String senderAddress, List<String> receiverAddresses, String subject, String body) {
+        MailDTO mailDTO = new MailDTO(senderAddress, receiverAddresses, subject, body);
+        sendEmail(mailDTO);
+    }
+
+    public void sendEmail(MailDTO mailDTO) {
+        emailTemplate.send(EMAIL_TOPIC, mailDTO);
+    }
+
+}

@@ -117,7 +117,7 @@ public class KeycloakAdminService {
     @SuppressWarnings("rawtypes")
     private List<?> searchUsers(Map<String, String> queryParams, String bearerToken) {
         UriComponentsBuilder b = UriComponentsBuilder
-                .fromHttpUrl(keycloakBaseUrl + "/admin/realms/" + realm + "/users")
+                .fromUri(URI.create(keycloakBaseUrl + "/admin/realms/" + realm + "/users"))
                 .queryParam("max", "1");
         for (Map.Entry<String, String> e : queryParams.entrySet()) {
             b.queryParam(e.getKey(), e.getValue());
