@@ -9,6 +9,7 @@ import hr.fer.helpster.models.TicketResponse;
 import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.TicketRepository;
 import hr.fer.helpster.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,20 +19,13 @@ import java.util.Map;
 import java.util.Set;
 
 @Service
+@RequiredArgsConstructor
 public class TicketService extends AbstractService {
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
-
-    public TicketService(
-            TicketRepository ticketRepository,
-            UserRepository userRepository,
-            ProjectRepository projectRepository) {
-        this.ticketRepository = ticketRepository;
-        this.userRepository = userRepository;
-        this.projectRepository = projectRepository;
-    }
+    private final EmailService emailService;
 
     @Transactional
     public CreateTicketResponse createTicket(CreateTicketRequest request) {

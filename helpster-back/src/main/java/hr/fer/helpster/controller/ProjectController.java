@@ -30,29 +30,29 @@ public class ProjectController implements ProjectApi {
     private final ProjectService projectService;
     private static final String PROJECT_MANAGEMENT_AUTHORITY = "hasAuthority('role_project_admin')";
 
-    @GetMapping("/getAllProjects")
+    @Override
     public ResponseEntity<List<ProjectResponse>> getAllProjects() {
         return ResponseEntity.ok(projectService.getAllProjects());
     }
 
-    @GetMapping("/getAllocatedProjects")
+    @Override
     public ResponseEntity<List<ProjectResponse>> getAllocatedProjects() {
         return ResponseEntity.ok(projectService.getAllocatedProjectsForCurrentUser());
     }
 
-    @PostMapping("/createProject")
     @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
+    @Override
     public ResponseEntity<CreateProjectResponse> createProject(@RequestBody CreateProjectRequest request) {
         CreateProjectResponse created = projectService.createProject(request);
         return ResponseEntity.ok(created);
     }
 
-    @GetMapping("/getFieldValues")
+    @Override
     public ResponseEntity<List<FieldValueAdminResponse>> getFieldValues(@RequestParam(required = false) Long projectId) {
         return ResponseEntity.ok(projectService.getFieldValuesForCurrentUser(projectId));
     }
 
-    @PostMapping("/createFieldValue")
+    @Override
     @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     public ResponseEntity<CreateFieldValueResponse> createFieldValue(@RequestBody CreateFieldValueRequest request) {
         CreateFieldValueResponse created = projectService.createFieldValue(request);

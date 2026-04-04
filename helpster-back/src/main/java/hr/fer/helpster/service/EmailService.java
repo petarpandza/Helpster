@@ -5,13 +5,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class EmailService {
 
-    private KafkaTemplate<String, MailDTO> emailTemplate;
+    private final KafkaTemplate<String, MailDTO> emailTemplate;
 
     private static final String EMAIL_TOPIC = "emails";
 
@@ -20,7 +21,11 @@ public class EmailService {
     }
 
     public void sendEmail(String senderAddress, List<String> receiverAddresses, String subject, String body) {
-        MailDTO mailDTO = new MailDTO(senderAddress, receiverAddresses, subject, body);
+        sendEmail(senderAddress, receiverAddresses, new ArrayList<>(), new ArrayList<>(), subject, body);
+    }
+
+    public void sendEmail(String senderAddress, List<String> receiverAddresses, List<String> ccAddresses, List<String> bccAddresses, String subject, String body) {
+        MailDTO mailDTO = new MailDTO(senderAddress, receiverAddresses, ccAddresses, bccAddresses, subject, body);
         sendEmail(mailDTO);
     }
 

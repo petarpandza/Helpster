@@ -14,6 +14,8 @@ import java.util.List;
 public class MailDTO {
     String senderAddress;
     List<String> receiverAddresses;
+    List<String> ccAddresses;
+    List<String> bccAddresses;
     String subject;
     String body;
 }

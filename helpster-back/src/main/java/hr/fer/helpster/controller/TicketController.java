@@ -20,7 +20,7 @@ public class TicketController implements TicketApi {
 
     private final TicketService ticketService;
 
-    @PreAuthorize("hasAuthority('role_create_ticket')")
+//    @PreAuthorize("hasAuthority('role_create_ticket')")
     public ResponseEntity<CreateTicketResponse> createTicket(@RequestBody CreateTicketRequest request) {
         return ResponseEntity.ok(ticketService.createTicket(request));
     }
