@@ -50,7 +50,7 @@ public class KeycloakAdminService {
         Map<String, Object> body = Map.of(
                 "username", req.getUsername(),
                 "email", req.getEmail(),
-                "emailVerified", true,
+                "emailVerified", false,
                 "firstName", req.getFirstName(),
                 "lastName", req.getLastName(),
                 "enabled", true,
