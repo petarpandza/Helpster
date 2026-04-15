@@ -1,14 +1,17 @@
 package hr.fer.helpster.repository;
 
+import hr.fer.helpster.models.FieldValueResponse;
 import hr.fer.helpster.models.ProjectResponse;
 import hr.fer.helpster.models.ProjectFieldResponse;
-import hr.fer.helpster.models.FieldValueAdminResponse;
 import hr.fer.helpster.models.mapper.ProjectResponseMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,7 +22,7 @@ import java.util.Objects;
 public class ProjectRepository extends AbstractRepository {
 
         private static final String GET_ALL_PROJECTS = """
-                        SELECT id, short_name, long_name
+                        SELECT id, short_name, long_name, created_at, modified_at
                         FROM core.project
                         ORDER BY id
                         """;
@@ -44,6 +47,8 @@ public class ProjectRepository extends AbstractRepository {
                         SELECT
                             f.id,
                             f.name,
+                            f.created_at,
+                            f.modified_at,
                             EXISTS (
                                 SELECT 1
                                 FROM core.field_value fv
@@ -59,6 +64,8 @@ public class ProjectRepository extends AbstractRepository {
                             f.project_id,
                             f.id,
                             f.name,
+                            f.created_at,
+                            f.modified_at,
                             EXISTS (
                                 SELECT 1
                                 FROM core.field_value fv
@@ -72,13 +79,15 @@ public class ProjectRepository extends AbstractRepository {
         private static final String UPDATE_PROJECT = """
                         UPDATE core.project
                         SET short_name = :short_name,
-                            long_name  = :long_name
+                            long_name  = :long_name,
+                            modified_at = NOW()
                         WHERE id = :id
                         """;
 
         private static final String UPDATE_FIELD_NAME = """
                         UPDATE core.field
-                        SET name = :name
+                        SET name = :name,
+                            modified_at = NOW()
                         WHERE id = :id
                         """;
 
@@ -88,7 +97,7 @@ public class ProjectRepository extends AbstractRepository {
                         """;
 
         private static final String GET_PROJECTS_FOR_USER = """
-                        SELECT p.id, p.short_name, p.long_name
+                        SELECT p.id, p.short_name, p.long_name, p.created_at, p.modified_at
                         FROM core.user_x_project uxp
                         JOIN core.project p ON p.id = uxp.project_id
                         WHERE uxp.user_id = :user_id
@@ -110,6 +119,8 @@ public class ProjectRepository extends AbstractRepository {
                             fv.name        AS name,
                             p.short_name   AS project_short_name,
                             f.name         AS field_name,
+                            fv.created_at  AS created_at,
+                            fv.modified_at AS modified_at,
                             EXISTS (
                                 SELECT 1
                                 FROM core.ticket_x_field_value txfv
@@ -143,7 +154,33 @@ public class ProjectRepository extends AbstractRepository {
 
         private static final String UPDATE_FIELD_VALUE_NAME = """
                         UPDATE core.field_value
-                        SET name = :name
+                        SET name = :name,
+                            modified_at = NOW()
+                        WHERE id = :id
+                        """;
+
+        private static final String GET_FIELD_VALUE_BY_ID = """
+                        SELECT
+                            fv.id          AS id,
+                            fv.name        AS name,
+                            p.short_name   AS project_short_name,
+                            f.name         AS field_name,
+                            fv.created_at  AS created_at,
+                            fv.modified_at AS modified_at,
+                            EXISTS (
+                                SELECT 1
+                                FROM core.ticket_x_field_value txfv
+                                WHERE txfv.field_value_id = fv.id
+                            ) AS in_use
+                        FROM core.field_value fv
+                        JOIN core.field f ON f.id = fv.field_id
+                        JOIN core.project p ON p.id = f.project_id
+                        WHERE fv.id = :id
+                        """;
+
+        private static final String GET_PROJECT_BY_ID = """
+                        SELECT id, short_name, long_name, created_at, modified_at
+                        FROM core.project
                         WHERE id = :id
                         """;
 
@@ -153,6 +190,12 @@ public class ProjectRepository extends AbstractRepository {
 
         public List<ProjectResponse> getAllProjects() {
                 return getNamedParameterJdbcTemplate().query(GET_ALL_PROJECTS, new ProjectResponseMapper());
+        }
+
+        public ProjectResponse getProjectById(long projectId) {
+                var params = new MapSqlParameterSource("id", projectId);
+                return getNamedParameterJdbcTemplate().queryForObject(GET_PROJECT_BY_ID, params,
+                                new ProjectResponseMapper());
         }
 
         public int deleteProject(long projectId) {
@@ -184,7 +227,9 @@ public class ProjectRepository extends AbstractRepository {
                                 (rs, _rowNum) -> new ProjectFieldResponse()
                                                 .id(rs.getLong("id"))
                                                 .name(rs.getString("name"))
-                                                .hasValues(rs.getBoolean("has_values")));
+                                                .hasValues(rs.getBoolean("has_values"))
+                                                .createdAt(toOffsetDateTime(rs.getTimestamp("created_at")))
+                                                .modifiedAt(toOffsetDateTime(rs.getTimestamp("modified_at"))));
         }
 
         public Map<Long, List<ProjectFieldResponse>> getFieldsForProjects(List<Long> projectIds) {
@@ -201,8 +246,12 @@ public class ProjectRepository extends AbstractRepository {
                         long fieldId = ((Number) r.get("id")).longValue();
                         String name = (String) r.get("name");
                         boolean hasValues = Boolean.TRUE.equals(r.get("has_values"));
+                        OffsetDateTime createdAt = toOffsetDateTime((Timestamp) r.get("created_at"));
+                        OffsetDateTime modifiedAt = toOffsetDateTime((Timestamp) r.get("modified_at"));
                         result.computeIfAbsent(projectId, _k -> new ArrayList<>())
-                                        .add(new ProjectFieldResponse().id(fieldId).name(name).hasValues(hasValues));
+                                        .add(new ProjectFieldResponse()
+                                                        .id(fieldId).name(name).hasValues(hasValues)
+                                                        .createdAt(createdAt).modifiedAt(modifiedAt));
                 }
                 return result;
         }
@@ -241,17 +290,20 @@ public class ProjectRepository extends AbstractRepository {
                 return Boolean.TRUE.equals(exists);
         }
 
-        public List<FieldValueAdminResponse> getFieldValues(Long projectId) {
+        public List<FieldValueResponse> getFieldValues(Long projectId) {
                 var params = new MapSqlParameterSource("project_id", projectId);
                 return getNamedParameterJdbcTemplate().query(
                                 GET_FIELD_VALUES,
                                 params,
-                                (rs, _rowNum) -> new FieldValueAdminResponse()
-                                                .id(rs.getLong("id"))
-                                                .name(rs.getString("name"))
-                                                .projectShortName(rs.getString("project_short_name"))
-                                                .fieldName(rs.getString("field_name"))
-                                                .inUse(rs.getBoolean("in_use")));
+                                (rs, _rowNum) -> mapFieldValueResponse(rs));
+        }
+
+        public FieldValueResponse getFieldValueById(long id) {
+                var params = new MapSqlParameterSource("id", id);
+                return getNamedParameterJdbcTemplate().queryForObject(
+                                GET_FIELD_VALUE_BY_ID,
+                                params,
+                                (rs, _rowNum) -> mapFieldValueResponse(rs));
         }
 
         public long insertFieldValue(long fieldId, String name) {
@@ -279,5 +331,20 @@ public class ProjectRepository extends AbstractRepository {
                                 .addValue("id", fieldValueId)
                                 .addValue("name", name);
                 return getNamedParameterJdbcTemplate().update(UPDATE_FIELD_VALUE_NAME, params);
+        }
+
+        private FieldValueResponse mapFieldValueResponse(java.sql.ResultSet rs) throws java.sql.SQLException {
+                return new FieldValueResponse()
+                                .id(rs.getLong("id"))
+                                .name(rs.getString("name"))
+                                .projectShortName(rs.getString("project_short_name"))
+                                .fieldName(rs.getString("field_name"))
+                                .inUse(rs.getBoolean("in_use"))
+                                .createdAt(toOffsetDateTime(rs.getTimestamp("created_at")))
+                                .modifiedAt(toOffsetDateTime(rs.getTimestamp("modified_at")));
+        }
+
+        private OffsetDateTime toOffsetDateTime(Timestamp ts) {
+                return ts != null ? ts.toInstant().atOffset(ZoneOffset.UTC) : null;
         }
 }

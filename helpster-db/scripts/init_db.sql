@@ -8,13 +8,43 @@ CREATE TABLE "user" (
     email VARCHAR(255) NOT NULL UNIQUE,
     username VARCHAR(255) NOT NULL,
     first_name VARCHAR(30) NOT NULL,
-    last_name VARCHAR(30) NOT NULL
+    last_name VARCHAR(30) NOT NULL,
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE project (
     id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
     short_name VARCHAR(15) NOT NULL,
-    long_name VARCHAR(100) NOT NULL
+    long_name VARCHAR(100) NOT NULL,
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE field (
+    id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
+    name VARCHAR(100),
+    project_id BIGINT NOT NULL REFERENCES project(id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE field_value (
+    id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
+    name VARCHAR(100),
+    field_id BIGINT NOT NULL REFERENCES field(id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE ticket_status (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE,
+    icon VARCHAR(50) NOT NULL
 );
 
 CREATE TABLE ticket (
@@ -24,9 +54,15 @@ CREATE TABLE ticket (
     project_id BIGINT NOT NULL REFERENCES project(id),
     author_id BIGINT REFERENCES "user"(id) ON DELETE SET NULL,
     agent_id BIGINT REFERENCES "user"(id) ON DELETE SET NULL,
-    status INTEGER NOT NULL,
-    created_at TIMESTAMP,
-    modified_at TIMESTAMP
+    status_id BIGINT NOT NULL REFERENCES ticket_status(id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE article_type (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL UNIQUE
 );
 
 CREATE TABLE article (
@@ -34,59 +70,100 @@ CREATE TABLE article (
     title VARCHAR(200),
     description VARCHAR(10000) NOT NULL,
     ticket_id BIGINT NOT NULL REFERENCES ticket(id),
-    type INTEGER NOT NULL,
-    creator_id BIGINT REFERENCES "user"(id) ON DELETE SET NULL,
-    created_at TIMESTAMP,
-    modified_at TIMESTAMP
+    article_type_id BIGINT NOT NULL REFERENCES article_type(id),
+    creator_id BIGINT REFERENCES "user"(id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE field (
-    id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
-    name VARCHAR(100),
-    project_id BIGINT NOT NULL REFERENCES project(id)
+CREATE TABLE user_function (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description VARCHAR(500)
 );
 
-CREATE TABLE field_value (
-    id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
-    name VARCHAR(100),
-    field_id BIGINT NOT NULL REFERENCES field(id)
+CREATE TABLE user_function_on_project (
+    project_id BIGINT NOT NULL REFERENCES project(id),
+    user_function_id BIGINT NOT NULL REFERENCES user_function(id),
+    user_id BIGINT NOT NULL REFERENCES "user"(id),
+    PRIMARY KEY (project_id, user_function_id, user_id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE TABLE ticket_x_field_value (
+CREATE TABLE worklog (
     id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
+    minutes INTEGER NOT NULL,
     ticket_id BIGINT NOT NULL REFERENCES ticket(id),
-    field_value_id BIGINT NOT NULL REFERENCES field_value(id)
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE email_template (
+    id BIGINT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    subject VARCHAR(500) NOT NULL,
+    body VARCHAR(10000) NOT NULL
+);
+
+CREATE TABLE answer_template (
+    id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    content VARCHAR(10000) NOT NULL,
+    project_id BIGINT NOT NULL REFERENCES project(id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE user_x_project (
-    id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
-    user_id BIGINT NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
-    project_id BIGINT NOT NULL REFERENCES project(id)
+    user_id BIGINT NOT NULL REFERENCES "user"(id),
+    project_id BIGINT NOT NULL REFERENCES project(id),
+    PRIMARY KEY (user_id, project_id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
 );
 
+CREATE TABLE ticket_x_field_value (
+    ticket_id BIGINT NOT NULL REFERENCES ticket(id),
+    field_value_id BIGINT NOT NULL REFERENCES field_value(id),
+    PRIMARY KEY (ticket_id, field_value_id),
+    active INTEGER DEFAULT 1,
+    created_at TIMESTAMP DEFAULT NOW(),
+    modified_at TIMESTAMP DEFAULT NOW()
+);
+
+-- ============================================================
+-- SEED DATA
+-- ============================================================
+
+-- 1. Users
 INSERT INTO "user" (id, email, username, first_name, last_name)
 OVERRIDING SYSTEM VALUE VALUES
 (1, 'marko@helpster.com', 'shoppy_agent', 'Marko', 'Marulic'),
 (2, 'pero@mail.com', 'shoppy_client', 'Pero', 'Peric');
 
--- 2. Create Project
+-- 2. Project
 INSERT INTO project (id, short_name, long_name)
 OVERRIDING SYSTEM VALUE VALUES
 (1, 'SHOP', 'Shoppy Webshop');
 
 -- 3. Link Users to Project
-INSERT INTO user_x_project (id, user_id, project_id)
-OVERRIDING SYSTEM VALUE VALUES
-(1, 1, 1), -- Agent linked to Shop
-(2, 2, 1); -- Client linked to Shop
+INSERT INTO user_x_project (user_id, project_id) VALUES
+(1, 1), -- Agent linked to Shop
+(2, 1); -- Client linked to Shop
 
--- 4. Create Fields
+-- 4. Fields
 INSERT INTO field (id, name, project_id)
 OVERRIDING SYSTEM VALUE VALUES
 (1, 'Browser', 1),
 (2, 'Category', 1);
 
--- 5. Create Field Values
+-- 5. Field Values
 INSERT INTO field_value (id, name, field_id)
 OVERRIDING SYSTEM VALUE VALUES
 (1, 'Chrome',  1), -- Browser
@@ -94,39 +171,62 @@ OVERRIDING SYSTEM VALUE VALUES
 (3, 'Billing', 2), -- Category
 (4, 'Bug',     2); -- Category
 
--- 6. Create 5 Tickets
-INSERT INTO ticket (id, title, description, project_id, author_id, status, created_at, modified_at)
-OVERRIDING SYSTEM VALUE VALUES
-(1, 'Login page 404', 'I cannot access the login page.', 1, 2, 1, NOW(), NOW()),
-(2, 'Cart item delete fails', 'Clicking the trash icon does nothing.', 1, 2, 1, NOW(), NOW()),
-(3, 'Wrong currency displayed', 'I see USD instead of EUR.', 1, 2, 1, NOW(), NOW()),
-(4, 'Checkout freezes', 'The spinner keeps loading forever.', 1, 2, 1, NOW(), NOW()),
-(5, 'Forgot password email invalid', 'The link in the email is broken.', 1, 2, 1, NOW(), NOW());
+-- 6. Ticket Statuses
+INSERT INTO ticket_status (id, name, icon) VALUES
+(1, 'Open', 'icon1'),
+(2, 'In Progress', 'icon2'),
+(3, 'Resolved', 'icon3'),
+(4, 'Closed', 'icon4');
 
--- 7. Create 1 Article per Ticket (Type 1)
-INSERT INTO article (id, title, description, ticket_id, type, creator_id, created_at, modified_at)
+-- 7. Tickets
+INSERT INTO ticket (id, title, description, project_id, author_id, status_id)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 'Login page 404', 'I cannot access the login page.', 1, 1, 2, NOW(), NOW()),
-(2, 'Cart item delete fails', 'Clicking the trash icon does nothing.', 2, 1, 2, NOW(), NOW()),
-(3, 'Wrong currency displayed', 'I see USD instead of EUR.', 3, 1, 2, NOW(), NOW()),
-(4, 'Checkout freezes', 'The spinner keeps loading forever.', 4, 1, 2, NOW(), NOW()),
-(5, 'Forgot password email invalid', 'The link in the email is broken.', 5, 1, 2, NOW(), NOW());
+(1, 'Login page 404',               'I cannot access the login page.',        1, 2, 1),
+(2, 'Cart item delete fails',       'Clicking the trash icon does nothing.',  1, 2, 1),
+(3, 'Wrong currency displayed',     'I see USD instead of EUR.',              1, 2, 1),
+(4, 'Checkout freezes',             'The spinner keeps loading forever.',     1, 2, 1),
+(5, 'Forgot password email invalid','The link in the email is broken.',       1, 2, 1);
 
--- 8. Populate Ticket Fields (All tickets have both Browser and Category filled)
-INSERT INTO ticket_x_field_value (id, ticket_id, field_value_id)
+-- 8. Article Types
+INSERT INTO article_type (id, name) VALUES
+(1, 'Comment'),
+(2, 'Internal Note'),
+(3, 'Resolution');
+
+-- 9. Articles (one per ticket)
+INSERT INTO article (id, title, description, ticket_id, article_type_id, creator_id, created_at, modified_at)
 OVERRIDING SYSTEM VALUE VALUES
+(1, 'Login page 404',                'I cannot access the login page.',       1, 1, 2, NOW(), NOW()),
+(2, 'Cart item delete fails',        'Clicking the trash icon does nothing.', 2, 1, 2, NOW(), NOW()),
+(3, 'Wrong currency displayed',      'I see USD instead of EUR.',             3, 1, 2, NOW(), NOW()),
+(4, 'Checkout freezes',              'The spinner keeps loading forever.',    4, 1, 2, NOW(), NOW()),
+(5, 'Forgot password email invalid', 'The link in the email is broken.',     5, 1, 2, NOW(), NOW());
+
+-- 10. Ticket Field Values
+INSERT INTO ticket_x_field_value (ticket_id, field_value_id) VALUES
 -- Ticket 1: Chrome, Bug
-(1, 1, 1), 
-(2, 1, 4),
+(1, 1),
+(1, 4),
 -- Ticket 2: Firefox, Bug
-(3, 2, 2),
-(4, 2, 4),
+(2, 2),
+(2, 4),
 -- Ticket 3: Chrome, Billing
-(5, 3, 1),
-(6, 3, 3),
+(3, 1),
+(3, 3),
 -- Ticket 4: Chrome, Bug
-(7, 4, 1),
-(8, 4, 4),
+(4, 1),
+(4, 4),
 -- Ticket 5: Firefox, Bug
-(9, 5, 2),
-(10, 5, 4);
+(5, 2),
+(5, 4);
+
+-- 11. User Functions
+INSERT INTO user_function (id, name, description) VALUES
+(1, 'Agent', ''),
+(2, 'Manager', ''),
+(3, 'Client', '');
+
+-- 12. User Functions on Project
+INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VALUES
+(1, 1, 1),
+(1, 3, 2);

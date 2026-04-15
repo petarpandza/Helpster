@@ -9,7 +9,8 @@
  */
 
 
-export interface UpdateFieldValueRequest { 
+export interface FieldValueRequest { 
+    fieldId?: number;
     name?: string;
 }
 

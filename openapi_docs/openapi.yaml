@@ -6,31 +6,57 @@ info:
 paths:
   # ── Project ──
   /project/getAllProjects:
-    $ref: "project.yaml#/paths/~1api~1project~1getAllProjects"
+    $ref: "project.yaml#/paths/getAllProjects"
   /project/getAllocatedProjects:
-    $ref: "project.yaml#/paths/~1api~1project~1getAllocatedProjects"
+    $ref: "project.yaml#/paths/getAllocatedProjects"
   /project/createProject:
-    $ref: "project.yaml#/paths/~1api~1project~1createProject"
+    $ref: "project.yaml#/paths/createProject"
   /project/updateProject/{id}:
-    $ref: "project.yaml#/paths/~1api~1project~1updateProject~1{id}"
+    $ref: "project.yaml#/paths/updateProject~1{id}"
   /project/deleteProject/{id}:
-    $ref: "project.yaml#/paths/~1api~1project~1deleteProject~1{id}"
+    $ref: "project.yaml#/paths/deleteProject~1{id}"
   /project/getProjectFields/{id}:
-    $ref: "project.yaml#/paths/~1api~1project~1getProjectFields~1{id}"
+    $ref: "project.yaml#/paths/getProjectFields~1{id}"
   /project/getFieldValues:
-    $ref: "project.yaml#/paths/~1api~1project~1getFieldValues"
+    $ref: "project.yaml#/paths/getFieldValues"
   /project/createFieldValue:
-    $ref: "project.yaml#/paths/~1api~1project~1createFieldValue"
+    $ref: "project.yaml#/paths/createFieldValue"
   /project/updateFieldValue/{id}:
-    $ref: "project.yaml#/paths/~1api~1project~1updateFieldValue~1{id}"
+    $ref: "project.yaml#/paths/updateFieldValue~1{id}"
   /project/deleteFieldValue/{id}:
-    $ref: "project.yaml#/paths/~1api~1project~1deleteFieldValue~1{id}"
+    $ref: "project.yaml#/paths/deleteFieldValue~1{id}"
 
   # ── Ticket ──
   /ticket/createTicket:
-    $ref: "ticket.yaml#/paths/~1api~1ticket~1createTicket"
+    $ref: "ticket.yaml#/paths/createTicket"
   /ticket/getTickets:
-    $ref: "ticket.yaml#/paths/~1api~1ticket~1getTickets"
+    $ref: "ticket.yaml#/paths/getTickets"
+
+  # ── Article ──
+  /article/getArticlesForTicket/{ticketId}:
+    $ref: "article.yaml#/paths/getArticlesForTicket~1{ticketId}"
+  /article/createArticle:
+    $ref: "article.yaml#/paths/createArticle"
+  /article/editArticle:
+    $ref: "article.yaml#/paths/editArticle"
+  /article/deleteArticle/{id}:
+    $ref: "article.yaml#/paths/deleteArticle~1{id}"
+
+  # ── Worklog ──
+  /worklog/getWorklogByTicket/{ticketId}:
+    $ref: "worklog.yaml#/paths/getWorklogByTicket~1{ticketId}"
+
+  # ── Codebook ──
+  /codebook/getTicketStatuses:
+    $ref: "codebook.yaml#/paths/getTicketStatuses"
+  /codebook/getArticleTypes:
+    $ref: "codebook.yaml#/paths/getArticleTypes"
+  /codebook/getUserFunctions:
+    $ref: "codebook.yaml#/paths/getUserFunctions"
+
+  # ── Answer Template ──
+  /answerTemplate/getTemplatesForProject/{projectId}:
+    $ref: "answer-template.yaml#/paths/getTemplatesForProject~1{projectId}"
 
   # ── User ──
   /user/checkUnique:
@@ -41,46 +67,13 @@ paths:
     $ref: "user.yaml#/paths/getAllUsers"
   /user/deleteUser/{id}:
     $ref: "user.yaml#/paths/deleteUser~1{id}"
+  /user/getUserFunctionsOnProjects:
+    $ref: "user.yaml#/paths/getUserFunctionsOnProjects"
+  /user/setUserFunctionsOnProjects:
+    $ref: "user.yaml#/paths/setUserFunctionsOnProjects"
 
 components:
   schemas:
-    # # ── Project schemas ──
-    # ProjectResponse:
-    #   $ref: "project.yaml#/components/schemas/ProjectResponse"
-    # ProjectFieldResponse:
-    #   $ref: "project.yaml#/components/schemas/ProjectFieldResponse"
-    # CreateProjectRequest:
-    #   $ref: "project.yaml#/components/schemas/CreateProjectRequest"
-    # CreateProjectResponse:
-    #   $ref: "project.yaml#/components/schemas/CreateProjectResponse"
-    # FieldValueAdminResponse:
-    #   $ref: "project.yaml#/components/schemas/FieldValueAdminResponse"
-    # CreateFieldValueRequest:
-    #   $ref: "project.yaml#/components/schemas/CreateFieldValueRequest"
-    # CreateFieldValueResponse:
-    #   $ref: "project.yaml#/components/schemas/CreateFieldValueResponse"
-    # UpdateFieldValueRequest:
-    #   $ref: "project.yaml#/components/schemas/UpdateFieldValueRequest"
-
-    # # ── Ticket schemas ──
-    # CreateTicketRequest:
-    #   $ref: "ticket.yaml#/components/schemas/CreateTicketRequest"
-    # CreateTicketResponse:
-    #   $ref: "ticket.yaml#/components/schemas/CreateTicketResponse"
-    # GetTicketsRequest:
-    #   $ref: "ticket.yaml#/components/schemas/GetTicketsRequest"
-    # TicketResponse:
-    #   $ref: "ticket.yaml#/components/schemas/TicketResponse"
-
-    # # ── User schemas ──
-    # CheckUserUniqueResponse:
-    #   $ref: "user.yaml#/components/schemas/CheckUserUniqueResponse"
-    # CreateUserRequest:
-    #   $ref: "user.yaml#/components/schemas/CreateUserRequest"
-    # CreateUserResponse:
-    #   $ref: "user.yaml#/components/schemas/CreateUserResponse"
-    # UserResponse:
-    #   $ref: "user.yaml#/components/schemas/UserResponse"
     ErrorResponse:
       type: object
       properties:
@@ -92,4 +85,3 @@ components:
           type: integer
         statusText:
           type: string
-      

@@ -9,7 +9,11 @@
  */
 
 
-export interface CreateTicketResponse { 
-    id?: string;
+export interface WorklogResponse { 
+    userId?: number;
+    username?: string;
+    minutes?: number;
+    createdAt?: string;
+    modifiedAt?: string;
 }
 

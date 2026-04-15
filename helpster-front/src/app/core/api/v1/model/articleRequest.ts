@@ -9,10 +9,11 @@
  */
 
 
-export interface CreateUserRequest { 
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-    username?: string;
+export interface ArticleRequest { 
+    id?: number;
+    title?: string;
+    description?: string;
+    ticketId?: number;
+    articleTypeId?: number;
 }
 

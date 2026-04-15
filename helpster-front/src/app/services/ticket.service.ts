@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CreateTicketRequest, CreateTicketResponse, GetTicketsRequest, TicketClientService, TicketResponse } from '../core/api/v1';
+import { CreateTicketRequest, GetTicketsRequest, TicketClientService, TicketResponse } from '../core/api/v1';
 
 
 @Injectable({ providedIn: 'root' })
 export class TicketService {
   private readonly api = inject(TicketClientService);
 
-  createTicket(request: CreateTicketRequest): Observable<CreateTicketResponse> {
+  createTicket(request: CreateTicketRequest): Observable<void> {
     return this.api.createTicket(request);
   }
 

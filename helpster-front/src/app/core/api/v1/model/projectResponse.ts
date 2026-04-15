@@ -15,5 +15,7 @@ export interface ProjectResponse {
     shortName?: string;
     longName?: string;
     fields?: Array<ProjectFieldResponse>;
+    createdAt?: string;
+    modifiedAt?: string;
 }
 

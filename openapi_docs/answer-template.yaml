@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: Helpster Answer Template API
+  version: 1.0.0
+tags:
+  - name: answer-template
+
+paths:
+  getTemplatesForProject/{projectId}:
+    get:
+      tags: [answer-template]
+      operationId: getTemplatesForProject
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of answer templates for the project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnswerTemplateResponse"
+
+components:
+  schemas:
+    AnswerTemplateResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        content:
+          type: string
+        projectId:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time

@@ -13,5 +13,7 @@ export interface ProjectFieldResponse {
     id?: number;
     name?: string;
     hasValues?: boolean;
+    createdAt?: string;
+    modifiedAt?: string;
 }
 

@@ -6,7 +6,7 @@ tags:
   - name: project
 
 paths:
-  /api/project/getAllProjects:
+  getAllProjects:
     get:
       tags: [project]
       operationId: getAllProjects
@@ -20,7 +20,7 @@ paths:
                 items:
                   $ref: "#/components/schemas/ProjectResponse"
 
-  /api/project/getAllocatedProjects:
+  getAllocatedProjects:
     get:
       tags: [project]
       operationId: getAllocatedProjects
@@ -40,7 +40,7 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  /api/project/createProject:
+  createProject:
     post:
       tags: [project]
       operationId: createProject
@@ -49,14 +49,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateProjectRequest"
+              $ref: "#/components/schemas/ProjectRequest"
       responses:
         "200":
           description: Created project
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateProjectResponse"
+                $ref: "#/components/schemas/ProjectResponse"
         "400":
           description: Validation error
           content:
@@ -64,7 +64,7 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  /api/project/updateProject/{id}:
+  updateProject/{id}:
     post:
       tags: [project]
       operationId: updateProject
@@ -80,10 +80,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateProjectRequest"
+              $ref: "#/components/schemas/ProjectRequest"
       responses:
         "200":
           description: Project updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectResponse"
         "400":
           description: Validation error
           content:
@@ -91,7 +95,7 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  /api/project/deleteProject/{id}:
+  deleteProject/{id}:
     post:
       tags: [project]
       operationId: deleteProject
@@ -112,7 +116,7 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  /api/project/getProjectFields/{id}:
+  getProjectFields/{id}:
     get:
       tags: [project]
       operationId: getProjectFields
@@ -133,7 +137,7 @@ paths:
                 items:
                   $ref: "#/components/schemas/ProjectFieldResponse"
 
-  /api/project/getFieldValues:
+  getFieldValues:
     get:
       tags: [project]
       operationId: getFieldValues
@@ -152,9 +156,9 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/FieldValueAdminResponse"
+                  $ref: "#/components/schemas/FieldValueResponse"
 
-  /api/project/createFieldValue:
+  createFieldValue:
     post:
       tags: [project]
       operationId: createFieldValue
@@ -163,14 +167,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateFieldValueRequest"
+              $ref: "#/components/schemas/FieldValueRequest"
       responses:
         "200":
           description: Created field value
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateFieldValueResponse"
+                $ref: "#/components/schemas/FieldValueResponse"
         "400":
           description: Validation error
           content:
@@ -178,7 +182,7 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  /api/project/updateFieldValue/{id}:
+  updateFieldValue/{id}:
     post:
       tags: [project]
       operationId: updateFieldValue
@@ -194,18 +198,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UpdateFieldValueRequest"
+              $ref: "#/components/schemas/FieldValueRequest"
       responses:
         "200":
           description: Field value updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FieldValueResponse"
         "400":
           description: Validation error
-          content:  
+          content:
             application/json:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  /api/project/deleteFieldValue/{id}:
+  deleteFieldValue/{id}:
     post:
       tags: [project]
       operationId: deleteFieldValue
@@ -228,6 +236,18 @@ paths:
 
 components:
   schemas:
+    ProjectRequest:
+      type: object
+      properties:
+        shortName:
+          type: string
+        longName:
+          type: string
+        fields:
+          type: array
+          items:
+            type: string
+
     ProjectResponse:
       type: object
       properties:
@@ -242,6 +262,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProjectFieldResponse"
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time
 
     ProjectFieldResponse:
       type: object
@@ -253,27 +279,23 @@ components:
           type: string
         hasValues:
           type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time
 
-    CreateProjectRequest:
+    FieldValueRequest:
       type: object
       properties:
-        shortName:
-          type: string
-        longName:
-          type: string
-        fields:
-          type: array
-          items:
-            type: string
-
-    CreateProjectResponse:
-      type: object
-      properties:
-        id:
+        fieldId:
           type: integer
           format: int64
+        name:
+          type: string
 
-    FieldValueAdminResponse:
+    FieldValueResponse:
       type: object
       properties:
         id:
@@ -287,25 +309,9 @@ components:
           type: string
         inUse:
           type: boolean
-
-    CreateFieldValueRequest:
-      type: object
-      properties:
-        fieldId:
-          type: integer
-          format: int64
-        name:
+        createdAt:
           type: string
-
-    CreateFieldValueResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-
-    UpdateFieldValueRequest:
-      type: object
-      properties:
-        name:
+          format: date-time
+        modifiedAt:
           type: string
+          format: date-time

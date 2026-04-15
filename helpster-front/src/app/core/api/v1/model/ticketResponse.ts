@@ -14,6 +14,10 @@ export interface TicketResponse {
     title?: string;
     projectShortName?: string;
     authorUsername?: string;
+    statusId?: number;
+    status?: string;
+    statusIcon?: string;
     createdAt?: string;
+    modifiedAt?: string;
 }
 

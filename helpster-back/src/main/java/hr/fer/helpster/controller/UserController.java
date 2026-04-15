@@ -1,21 +1,13 @@
 package hr.fer.helpster.controller;
 
 import hr.fer.helpster.api.UserApi;
-import hr.fer.helpster.models.CheckUserUniqueResponse;
-import hr.fer.helpster.models.CreateUserRequest;
-import hr.fer.helpster.models.CreateUserResponse;
-import hr.fer.helpster.models.UserResponse;
-import hr.fer.helpster.service.UserAlreadyExistsException;
+import hr.fer.helpster.models.*;
 import hr.fer.helpster.service.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.HttpStatusCodeException;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -23,11 +15,10 @@ import java.util.Map;
 public class UserController implements UserApi {
 
     private final UserService userService;
-    private static final String USER_MANAGEMENT_AUTHORITY = "hasAuthority('role_manage-users')";
 
     @Override
-    public ResponseEntity<CreateUserResponse> createUser(CreateUserRequest createUserRequest) {
-        CreateUserResponse created = userService.createUser(createUserRequest);
+    public ResponseEntity<UserResponse> createUser(UserRequest request) {
+        UserResponse created = userService.createUser(request);
         return ResponseEntity.ok(created);
     }
 
@@ -47,4 +38,14 @@ public class UserController implements UserApi {
         return ResponseEntity.ok(userService.getAllUsers());
     }
 
+    @Override
+    public ResponseEntity<List<UserFunctionOnProjectResponse>> getUserFunctionsOnProjects() {
+        return ResponseEntity.ok(userService.getUserFunctionsOnProjects());
+    }
+
+    @Override
+    public ResponseEntity<List<UserFunctionOnProjectResponse>> setUserFunctionsOnProjects(
+            List<UserFunctionOnProjectRequest> requests) {
+        return ResponseEntity.ok(userService.setUserFunctionsOnProjects(requests));
+    }
 }

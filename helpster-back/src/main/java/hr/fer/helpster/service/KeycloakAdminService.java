@@ -1,6 +1,6 @@
 package hr.fer.helpster.service;
 
-import hr.fer.helpster.models.CreateUserRequest;
+import hr.fer.helpster.models.UserRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -44,7 +44,7 @@ public class KeycloakAdminService {
         return !users.isEmpty();
     }
 
-    public String createUser(CreateUserRequest req, String bearerToken) {
+    public String createUser(UserRequest req, String bearerToken) {
         URI uri = URI.create(keycloakBaseUrl + "/admin/realms/" + realm + "/users");
 
         Map<String, Object> body = Map.of(

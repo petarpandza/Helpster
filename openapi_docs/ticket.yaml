@@ -6,7 +6,7 @@ tags:
   - name: ticket
 
 paths:
-  /api/ticket/createTicket:
+  createTicket:
     post:
       tags: [ticket]
       operationId: createTicket
@@ -19,12 +19,8 @@ paths:
       responses:
         "200":
           description: Created ticket
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/CreateTicketResponse"
 
-  /api/ticket/getTickets:
+  getTickets:
     post:
       tags: [ticket]
       operationId: getTickets
@@ -62,12 +58,6 @@ components:
             type: integer
             format: int64
 
-    CreateTicketResponse:
-      type: object
-      properties:
-        id:
-          type: string
-
     GetTicketsRequest:
       type: object
       properties:
@@ -86,5 +76,17 @@ components:
           type: string
         authorUsername:
           type: string
+        statusId:
+          type: integer
+          format: int64
+        status:
+          type: string
+        statusIcon:
+          type: string
         createdAt:
           type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time
+

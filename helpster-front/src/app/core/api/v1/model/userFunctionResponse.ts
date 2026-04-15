@@ -9,7 +9,8 @@
  */
 
 
-export interface CreateFieldValueResponse { 
+export interface UserFunctionResponse { 
     id?: number;
+    name?: string;
 }
 

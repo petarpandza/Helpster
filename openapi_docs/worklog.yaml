@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info:
+  title: Helpster Worklog API
+  version: 1.0.0
+tags:
+  - name: worklog
+
+paths:
+  getWorklogByTicket/{ticketId}:
+    get:
+      tags: [worklog]
+      operationId: getWorklogByTicket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Aggregated worklog per user for the ticket
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WorklogResponse"
+
+components:
+  schemas:
+    WorklogResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        minutes:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time

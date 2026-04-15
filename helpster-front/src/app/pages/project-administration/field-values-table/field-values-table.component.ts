@@ -12,7 +12,7 @@ import {
   ProjectService,
 } from '../../../services/project.service';
 import { ModalComponent } from '../../../ui/modal/modal.component';
-import { FieldValueAdminResponse, ProjectFieldResponse } from '../../../core/api/v1';
+import { FieldValueResponse, ProjectFieldResponse } from '../../../core/api/v1';
 
 type ProjectFilter = { kind: 'all' } | { kind: 'project'; projectId: number };
 type ModalMode = 'create' | 'edit';
@@ -35,7 +35,7 @@ export class FieldValuesTableComponent implements OnInit {
   projects: AllocatedProjectResponse[] = [];
   filter: ProjectFilter = { kind: 'all' };
 
-  fieldValues$: Observable<FieldValueAdminResponse[]> = of([]);
+  fieldValues$: Observable<FieldValueResponse[]> = of([]);
 
   deletingIds = new Set<number>();
 
@@ -105,7 +105,7 @@ export class FieldValuesTableComponent implements OnInit {
       );
   }
 
-  trackById(_index: number, v: FieldValueAdminResponse): number {
+  trackById(_index: number, v: FieldValueResponse): number {
     return v.id!;
   }
 
@@ -135,7 +135,7 @@ export class FieldValuesTableComponent implements OnInit {
     }
   }
 
-  openEditModal(v: FieldValueAdminResponse): void {
+  openEditModal(v: FieldValueResponse): void {
     this.modalMode = 'edit';
     this.isModalOpen = true;
     this.lastActionMsg = null;
@@ -228,7 +228,7 @@ export class FieldValuesTableComponent implements OnInit {
       });
   }
 
-  deleteValue(v: FieldValueAdminResponse): void {
+  deleteValue(v: FieldValueResponse): void {
     this.lastActionMsg = null;
     const ok = window.confirm(`Delete value "${v.name}" (id: ${v.id})?`);
     if (!ok) return;
@@ -253,7 +253,7 @@ export class FieldValuesTableComponent implements OnInit {
       });
   }
 
-  editValue(v: FieldValueAdminResponse): void {
+  editValue(v: FieldValueResponse): void {
     this.openEditModal(v);
   }
 

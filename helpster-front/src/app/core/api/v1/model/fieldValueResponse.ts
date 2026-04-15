@@ -9,7 +9,13 @@
  */
 
 
-export interface CreateProjectResponse { 
+export interface FieldValueResponse { 
     id?: number;
+    name?: string;
+    projectShortName?: string;
+    fieldName?: string;
+    inUse?: boolean;
+    createdAt?: string;
+    modifiedAt?: string;
 }
 

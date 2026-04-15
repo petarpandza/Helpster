@@ -1,13 +1,6 @@
 package hr.fer.helpster.service;
 
-import hr.fer.helpster.models.CreateProjectRequest;
-import hr.fer.helpster.models.CreateProjectResponse;
-import hr.fer.helpster.models.CreateFieldValueRequest;
-import hr.fer.helpster.models.CreateFieldValueResponse;
-import hr.fer.helpster.models.FieldValueAdminResponse;
-import hr.fer.helpster.models.UpdateFieldValueRequest;
-import hr.fer.helpster.models.ProjectFieldResponse;
-import hr.fer.helpster.models.ProjectResponse;
+import hr.fer.helpster.models.*;
 import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -37,14 +30,14 @@ public class ProjectService extends AbstractService {
         return attachFields(projects);
     }
 
-    public List<FieldValueAdminResponse> getFieldValues(Long projectId) {
+    public List<FieldValueResponse> getFieldValues(Long projectId) {
         if (projectId != null && projectId <= 0) {
             throw new IllegalArgumentException("Invalid project id.");
         }
         return projectRepository.getFieldValues(projectId);
     }
 
-    public List<FieldValueAdminResponse> getFieldValuesForCurrentUser(Long projectId) {
+    public List<FieldValueResponse> getFieldValuesForCurrentUser(Long projectId) {
         if (projectId != null && projectId <= 0) {
             throw new IllegalArgumentException("Invalid project id.");
         }
@@ -61,10 +54,10 @@ public class ProjectService extends AbstractService {
         return projectRepository.getFieldValues(projectId);
     }
 
-    public CreateFieldValueResponse createFieldValue(CreateFieldValueRequest request) {
+    public FieldValueResponse createFieldValue(FieldValueRequest request) {
         validateCreateFieldValue(request);
         long id = projectRepository.insertFieldValue(request.getFieldId(), request.getName().trim());
-        return new CreateFieldValueResponse().id(id);
+        return projectRepository.getFieldValueById(id);
     }
 
     public void deleteFieldValue(long fieldValueId) {
@@ -78,13 +71,14 @@ public class ProjectService extends AbstractService {
             throw new IllegalArgumentException("Field value not found.");
     }
 
-    public void updateFieldValue(long fieldValueId, UpdateFieldValueRequest request) {
+    public FieldValueResponse updateFieldValue(long fieldValueId, FieldValueRequest request) {
         if (fieldValueId <= 0)
             throw new IllegalArgumentException("Invalid field value id.");
         validateUpdateFieldValue(request);
         int updated = projectRepository.updateFieldValueName(fieldValueId, request.getName().trim());
         if (updated == 0)
             throw new IllegalArgumentException("Field value not found.");
+        return projectRepository.getFieldValueById(fieldValueId);
     }
 
     public void deleteProject(long projectId) {
@@ -96,7 +90,7 @@ public class ProjectService extends AbstractService {
     }
 
     @Transactional
-    public CreateProjectResponse createProject(CreateProjectRequest request) {
+    public ProjectResponse createProject(ProjectRequest request) {
         validateCreateProject(request);
 
         long projectId = projectRepository.insertProject(
@@ -107,7 +101,8 @@ public class ProjectService extends AbstractService {
             projectRepository.insertProjectField(projectId, f.trim());
         }
 
-        return new CreateProjectResponse().id(projectId);
+        ProjectResponse project = projectRepository.getProjectById(projectId);
+        return attachFields(List.of(project)).get(0);
     }
 
     public List<ProjectFieldResponse> getProjectFields(long projectId) {
@@ -117,7 +112,7 @@ public class ProjectService extends AbstractService {
     }
 
     @Transactional
-    public void updateProject(long projectId, CreateProjectRequest request) {
+    public ProjectResponse updateProject(long projectId, ProjectRequest request) {
         if (projectId <= 0)
             throw new IllegalArgumentException("Invalid project id.");
         validateCreateProject(request);
@@ -149,9 +144,12 @@ public class ProjectService extends AbstractService {
             }
             projectRepository.deleteField(f.getId());
         }
+
+        ProjectResponse project = projectRepository.getProjectById(projectId);
+        return attachFields(List.of(project)).get(0);
     }
 
-    private void validateCreateProject(CreateProjectRequest r) {
+    private void validateCreateProject(ProjectRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
 
@@ -161,7 +159,7 @@ public class ProjectService extends AbstractService {
         if (isBlank(r.getLongName()) || r.getLongName().trim().length() > 100) {
             throw new IllegalArgumentException("longName is required (max 100)");
         }
-        if (r.getFields() == null || r.getFields().size() < 1 || r.getFields().size() > 6) {
+        if (r.getFields() == null || r.getFields().isEmpty() || r.getFields().size() > 6) {
             throw new IllegalArgumentException("fields must contain between 1 and 6 items");
         }
         for (String f : r.getFields()) {
@@ -175,7 +173,7 @@ public class ProjectService extends AbstractService {
         return s == null || s.isBlank();
     }
 
-    private void validateCreateFieldValue(CreateFieldValueRequest r) {
+    private void validateCreateFieldValue(FieldValueRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
         if (r.getFieldId() <= 0)
@@ -185,7 +183,7 @@ public class ProjectService extends AbstractService {
         }
     }
 
-    private void validateUpdateFieldValue(UpdateFieldValueRequest r) {
+    private void validateUpdateFieldValue(FieldValueRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
         if (isBlank(r.getName()) || r.getName().trim().length() > 100) {
@@ -221,7 +219,9 @@ public class ProjectService extends AbstractService {
                         .id(p.getId())
                         .shortName(p.getShortName())
                         .longName(p.getLongName())
-                        .fields(byProject.getOrDefault(p.getId(), List.of())))
+                        .fields(byProject.getOrDefault(p.getId(), List.of()))
+                        .createdAt(p.getCreatedAt())
+                        .modifiedAt(p.getModifiedAt()))
                 .toList();
     }
 }

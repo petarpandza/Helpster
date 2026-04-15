@@ -17,23 +17,17 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
-import { CreateFieldValueRequest } from '../model/createFieldValueRequest';
-// @ts-ignore
-import { CreateFieldValueResponse } from '../model/createFieldValueResponse';
-// @ts-ignore
-import { CreateProjectRequest } from '../model/createProjectRequest';
-// @ts-ignore
-import { CreateProjectResponse } from '../model/createProjectResponse';
-// @ts-ignore
 import { ErrorResponse } from '../model/errorResponse';
 // @ts-ignore
-import { FieldValueAdminResponse } from '../model/fieldValueAdminResponse';
+import { FieldValueRequest } from '../model/fieldValueRequest';
+// @ts-ignore
+import { FieldValueResponse } from '../model/fieldValueResponse';
 // @ts-ignore
 import { ProjectFieldResponse } from '../model/projectFieldResponse';
 // @ts-ignore
-import { ProjectResponse } from '../model/projectResponse';
+import { ProjectRequest } from '../model/projectRequest';
 // @ts-ignore
-import { UpdateFieldValueRequest } from '../model/updateFieldValueRequest';
+import { ProjectResponse } from '../model/projectResponse';
 
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -53,17 +47,17 @@ export class ProjectClientService extends BaseService {
 
     /**
      * @endpoint post /project/createFieldValue
-     * @param createFieldValueRequest 
+     * @param fieldValueRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public createFieldValue(createFieldValueRequest: CreateFieldValueRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CreateFieldValueResponse>;
-    public createFieldValue(createFieldValueRequest: CreateFieldValueRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CreateFieldValueResponse>>;
-    public createFieldValue(createFieldValueRequest: CreateFieldValueRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CreateFieldValueResponse>>;
-    public createFieldValue(createFieldValueRequest: CreateFieldValueRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (createFieldValueRequest === null || createFieldValueRequest === undefined) {
-            throw new Error('Required parameter createFieldValueRequest was null or undefined when calling createFieldValue.');
+    public createFieldValue(fieldValueRequest: FieldValueRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<FieldValueResponse>;
+    public createFieldValue(fieldValueRequest: FieldValueRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<FieldValueResponse>>;
+    public createFieldValue(fieldValueRequest: FieldValueRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<FieldValueResponse>>;
+    public createFieldValue(fieldValueRequest: FieldValueRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (fieldValueRequest === null || fieldValueRequest === undefined) {
+            throw new Error('Required parameter fieldValueRequest was null or undefined when calling createFieldValue.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -102,10 +96,10 @@ export class ProjectClientService extends BaseService {
 
         let localVarPath = `/project/createFieldValue`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<CreateFieldValueResponse>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<FieldValueResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: createFieldValueRequest,
+                body: fieldValueRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -118,17 +112,17 @@ export class ProjectClientService extends BaseService {
 
     /**
      * @endpoint post /project/createProject
-     * @param createProjectRequest 
+     * @param projectRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public createProject(createProjectRequest: CreateProjectRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CreateProjectResponse>;
-    public createProject(createProjectRequest: CreateProjectRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CreateProjectResponse>>;
-    public createProject(createProjectRequest: CreateProjectRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CreateProjectResponse>>;
-    public createProject(createProjectRequest: CreateProjectRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
-        if (createProjectRequest === null || createProjectRequest === undefined) {
-            throw new Error('Required parameter createProjectRequest was null or undefined when calling createProject.');
+    public createProject(projectRequest: ProjectRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ProjectResponse>;
+    public createProject(projectRequest: ProjectRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ProjectResponse>>;
+    public createProject(projectRequest: ProjectRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ProjectResponse>>;
+    public createProject(projectRequest: ProjectRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (projectRequest === null || projectRequest === undefined) {
+            throw new Error('Required parameter projectRequest was null or undefined when calling createProject.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -167,10 +161,10 @@ export class ProjectClientService extends BaseService {
 
         let localVarPath = `/project/createProject`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<CreateProjectResponse>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ProjectResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: createProjectRequest,
+                body: projectRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -400,9 +394,9 @@ export class ProjectClientService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getFieldValues(projectId?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<FieldValueAdminResponse>>;
-    public getFieldValues(projectId?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<FieldValueAdminResponse>>>;
-    public getFieldValues(projectId?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<FieldValueAdminResponse>>>;
+    public getFieldValues(projectId?: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<FieldValueResponse>>;
+    public getFieldValues(projectId?: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<FieldValueResponse>>>;
+    public getFieldValues(projectId?: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<FieldValueResponse>>>;
     public getFieldValues(projectId?: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
@@ -443,7 +437,7 @@ export class ProjectClientService extends BaseService {
 
         let localVarPath = `/project/getFieldValues`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<FieldValueAdminResponse>>('get', `${basePath}${localVarPath}`,
+        return this.httpClient.request<Array<FieldValueResponse>>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
@@ -515,20 +509,20 @@ export class ProjectClientService extends BaseService {
     /**
      * @endpoint post /project/updateFieldValue/{id}
      * @param id 
-     * @param updateFieldValueRequest 
+     * @param fieldValueRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public updateFieldValue(id: number, updateFieldValueRequest: UpdateFieldValueRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public updateFieldValue(id: number, updateFieldValueRequest: UpdateFieldValueRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public updateFieldValue(id: number, updateFieldValueRequest: UpdateFieldValueRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public updateFieldValue(id: number, updateFieldValueRequest: UpdateFieldValueRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public updateFieldValue(id: number, fieldValueRequest: FieldValueRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<FieldValueResponse>;
+    public updateFieldValue(id: number, fieldValueRequest: FieldValueRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<FieldValueResponse>>;
+    public updateFieldValue(id: number, fieldValueRequest: FieldValueRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<FieldValueResponse>>;
+    public updateFieldValue(id: number, fieldValueRequest: FieldValueRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling updateFieldValue.');
         }
-        if (updateFieldValueRequest === null || updateFieldValueRequest === undefined) {
-            throw new Error('Required parameter updateFieldValueRequest was null or undefined when calling updateFieldValue.');
+        if (fieldValueRequest === null || fieldValueRequest === undefined) {
+            throw new Error('Required parameter fieldValueRequest was null or undefined when calling updateFieldValue.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -567,10 +561,10 @@ export class ProjectClientService extends BaseService {
 
         let localVarPath = `/project/updateFieldValue/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<FieldValueResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: updateFieldValueRequest,
+                body: fieldValueRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
@@ -584,20 +578,20 @@ export class ProjectClientService extends BaseService {
     /**
      * @endpoint post /project/updateProject/{id}
      * @param id 
-     * @param createProjectRequest 
+     * @param projectRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public updateProject(id: number, createProjectRequest: CreateProjectRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any>;
-    public updateProject(id: number, createProjectRequest: CreateProjectRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
-    public updateProject(id: number, createProjectRequest: CreateProjectRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
-    public updateProject(id: number, createProjectRequest: CreateProjectRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public updateProject(id: number, projectRequest: ProjectRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ProjectResponse>;
+    public updateProject(id: number, projectRequest: ProjectRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ProjectResponse>>;
+    public updateProject(id: number, projectRequest: ProjectRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ProjectResponse>>;
+    public updateProject(id: number, projectRequest: ProjectRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (id === null || id === undefined) {
             throw new Error('Required parameter id was null or undefined when calling updateProject.');
         }
-        if (createProjectRequest === null || createProjectRequest === undefined) {
-            throw new Error('Required parameter createProjectRequest was null or undefined when calling updateProject.');
+        if (projectRequest === null || projectRequest === undefined) {
+            throw new Error('Required parameter projectRequest was null or undefined when calling updateProject.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -636,10 +630,10 @@ export class ProjectClientService extends BaseService {
 
         let localVarPath = `/project/updateProject/${this.configuration.encodeParam({name: "id", value: id, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<ProjectResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: createProjectRequest,
+                body: projectRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

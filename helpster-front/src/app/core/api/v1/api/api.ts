@@ -1,7 +1,15 @@
+export * from './answerTemplate.client.service';
+import { AnswerTemplateClientService } from './answerTemplate.client.service';
+export * from './article.client.service';
+import { ArticleClientService } from './article.client.service';
+export * from './codebook.client.service';
+import { CodebookClientService } from './codebook.client.service';
 export * from './project.client.service';
 import { ProjectClientService } from './project.client.service';
 export * from './ticket.client.service';
 import { TicketClientService } from './ticket.client.service';
 export * from './user.client.service';
 import { UserClientService } from './user.client.service';
-export const APIS = [ProjectClientService, TicketClientService, UserClientService];
+export * from './worklog.client.service';
+import { WorklogClientService } from './worklog.client.service';
+export const APIS = [AnswerTemplateClientService, ArticleClientService, CodebookClientService, ProjectClientService, TicketClientService, UserClientService, WorklogClientService];

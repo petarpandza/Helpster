@@ -1,20 +1,11 @@
 package hr.fer.helpster.controller;
 
 import hr.fer.helpster.api.ProjectApi;
-import hr.fer.helpster.models.CreateProjectRequest;
-import hr.fer.helpster.models.CreateProjectResponse;
-import hr.fer.helpster.models.CreateFieldValueRequest;
-import hr.fer.helpster.models.CreateFieldValueResponse;
-import hr.fer.helpster.models.FieldValueAdminResponse;
-import hr.fer.helpster.models.UpdateFieldValueRequest;
-import hr.fer.helpster.models.ProjectFieldResponse;
-import hr.fer.helpster.models.ProjectResponse;
+import hr.fer.helpster.models.*;
 import hr.fer.helpster.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -42,21 +33,19 @@ public class ProjectController implements ProjectApi {
 
     @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     @Override
-    public ResponseEntity<CreateProjectResponse> createProject(@RequestBody CreateProjectRequest request) {
-        CreateProjectResponse created = projectService.createProject(request);
-        return ResponseEntity.ok(created);
+    public ResponseEntity<ProjectResponse> createProject(@RequestBody ProjectRequest request) {
+        return ResponseEntity.ok(projectService.createProject(request));
     }
 
     @Override
-    public ResponseEntity<List<FieldValueAdminResponse>> getFieldValues(@RequestParam(required = false) Long projectId) {
+    public ResponseEntity<List<FieldValueResponse>> getFieldValues(@RequestParam(required = false) Long projectId) {
         return ResponseEntity.ok(projectService.getFieldValuesForCurrentUser(projectId));
     }
 
     @Override
     @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
-    public ResponseEntity<CreateFieldValueResponse> createFieldValue(@RequestBody CreateFieldValueRequest request) {
-        CreateFieldValueResponse created = projectService.createFieldValue(request);
-        return ResponseEntity.ok(created);
+    public ResponseEntity<FieldValueResponse> createFieldValue(@RequestBody FieldValueRequest request) {
+        return ResponseEntity.ok(projectService.createFieldValue(request));
     }
 
     @Override
@@ -73,19 +62,16 @@ public class ProjectController implements ProjectApi {
 
     @Override
     public ResponseEntity<List<ProjectFieldResponse>> getProjectFields(Long id) {
-        projectService.getProjectFields(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(projectService.getProjectFields(id));
     }
 
     @Override
-    public ResponseEntity<Void> updateFieldValue(Long id, UpdateFieldValueRequest updateFieldValueRequest) {
-        projectService.updateFieldValue(id, updateFieldValueRequest);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<FieldValueResponse> updateFieldValue(Long id, FieldValueRequest request) {
+        return ResponseEntity.ok(projectService.updateFieldValue(id, request));
     }
 
     @Override
-    public ResponseEntity<Void> updateProject(Long id, CreateProjectRequest createProjectRequest) {
-        projectService.updateProject(id, createProjectRequest);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<ProjectResponse> updateProject(Long id, ProjectRequest request) {
+        return ResponseEntity.ok(projectService.updateProject(id, request));
     }
 }

@@ -9,7 +9,7 @@
  */
 
 
-export interface CreateProjectRequest { 
+export interface ProjectRequest { 
     shortName?: string;
     longName?: string;
     fields?: Array<string>;

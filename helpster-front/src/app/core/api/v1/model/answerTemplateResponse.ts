@@ -9,11 +9,12 @@
  */
 
 
-export interface FieldValueAdminResponse { 
+export interface AnswerTemplateResponse { 
     id?: number;
     name?: string;
-    projectShortName?: string;
-    fieldName?: string;
-    inUse?: boolean;
+    content?: string;
+    projectId?: number;
+    createdAt?: string;
+    modifiedAt?: string;
 }
 

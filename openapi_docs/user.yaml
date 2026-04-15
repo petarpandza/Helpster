@@ -38,14 +38,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/CreateUserRequest"
+              $ref: "#/components/schemas/UserRequest"
       responses:
         "200":
           description: Created user
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/CreateUserResponse"
+                $ref: "#/components/schemas/UserResponse"
         "400":
           description: Validation error
           content:
@@ -94,6 +94,48 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
+  getUserFunctionsOnProjects:
+    get:
+      tags: [user]
+      operationId: getUserFunctionsOnProjects
+      responses:
+        "200":
+          description: All user-function-on-project assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserFunctionOnProjectResponse"
+
+  setUserFunctionsOnProjects:
+    post:
+      tags: [user]
+      operationId: setUserFunctionsOnProjects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: "#/components/schemas/UserFunctionOnProjectRequest"
+      responses:
+        "200":
+          description: User functions updated
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserFunctionOnProjectResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     CheckUserUniqueResponse:
@@ -104,7 +146,7 @@ components:
         usernameTaken:
           type: boolean
 
-    CreateUserRequest:
+    UserRequest:
       type: object
       properties:
         firstName:
@@ -114,15 +156,6 @@ components:
         email:
           type: string
         username:
-          type: string
-
-    CreateUserResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        keycloakId:
           type: string
 
     UserResponse:
@@ -139,8 +172,54 @@ components:
           type: string
         lastName:
           type: string
+        keycloakId:
+          type: string
         projectsIds:
           type: array
           items:
             type: integer
             format: int64
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time
+
+    UserFunctionOnProjectRequest:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        projectId:
+          type: integer
+          format: int64
+        userFunctionId:
+          type: integer
+          format: int64
+
+    UserFunctionOnProjectResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        projectId:
+          type: integer
+          format: int64
+        projectShortName:
+          type: string
+        userFunctionId:
+          type: integer
+          format: int64
+        userFunctionName:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time

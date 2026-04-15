@@ -19,8 +19,6 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 // @ts-ignore
 import { CreateTicketRequest } from '../model/createTicketRequest';
 // @ts-ignore
-import { CreateTicketResponse } from '../model/createTicketResponse';
-// @ts-ignore
 import { GetTicketsRequest } from '../model/getTicketsRequest';
 // @ts-ignore
 import { TicketResponse } from '../model/ticketResponse';
@@ -48,10 +46,10 @@ export class TicketClientService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public createTicket(createTicketRequest: CreateTicketRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<CreateTicketResponse>;
-    public createTicket(createTicketRequest: CreateTicketRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<CreateTicketResponse>>;
-    public createTicket(createTicketRequest: CreateTicketRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<CreateTicketResponse>>;
-    public createTicket(createTicketRequest: CreateTicketRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public createTicket(createTicketRequest: CreateTicketRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any>;
+    public createTicket(createTicketRequest: CreateTicketRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<any>>;
+    public createTicket(createTicketRequest: CreateTicketRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<any>>;
+    public createTicket(createTicketRequest: CreateTicketRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: undefined, context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (createTicketRequest === null || createTicketRequest === undefined) {
             throw new Error('Required parameter createTicketRequest was null or undefined when calling createTicket.');
         }
@@ -59,7 +57,6 @@ export class TicketClientService extends BaseService {
         let localVarHeaders = this.defaultHeaders;
 
         const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
-            'application/json'
         ]);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
@@ -92,7 +89,7 @@ export class TicketClientService extends BaseService {
 
         let localVarPath = `/ticket/createTicket`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<CreateTicketResponse>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<any>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: createTicketRequest,

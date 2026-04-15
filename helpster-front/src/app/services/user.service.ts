@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CheckUserUniqueResponse, CreateUserRequest, CreateUserResponse, UserClientService, UserResponse } from '../core/api/v1';
+import { CheckUserUniqueResponse, UserRequest, UserResponse, UserClientService } from '../core/api/v1';
 
 
 @Injectable({ providedIn: 'root' })
@@ -14,7 +14,7 @@ export class UserService {
     return this.api.checkUnique(email, username);
   }
 
-  createUser(request: CreateUserRequest): Observable<CreateUserResponse> {
+  createUser(request: UserRequest): Observable<UserResponse> {
     return this.api.createUser(request);
   }
 

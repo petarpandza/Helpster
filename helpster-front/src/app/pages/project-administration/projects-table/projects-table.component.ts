@@ -12,7 +12,7 @@ import {
   ProjectService,
 } from '../../../services/project.service';
 import { ModalComponent } from '../../../ui/modal/modal.component';
-import { ProjectResponse, ProjectFieldResponse, CreateProjectRequest } from '../../../core/api/v1';
+import { ProjectResponse, ProjectFieldResponse, ProjectRequest } from '../../../core/api/v1';
 
 type ProjectModalMode = 'create' | 'edit';
 
@@ -137,7 +137,7 @@ export class ProjectsTableComponent implements OnInit {
 
     this.isCreating = true;
 
-    const payload: CreateProjectRequest = {
+    const payload: ProjectRequest = {
       shortName: this.createProjectForm.controls.shortName.value,
       longName: this.createProjectForm.controls.longName.value,
       fields: this.projectFields.controls.map((c) => String(c.value ?? '')),

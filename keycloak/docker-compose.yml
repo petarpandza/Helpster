@@ -48,7 +48,7 @@ services:
     networks:
       - local
     volumes:
-      - ./my-test-realm-realm.json:/opt/keycloak/data/import/my-test-realm-realm.json
+      - ./fer-realm.json:/opt/keycloak/data/import/fer-realm.json
 
 networks:
   local:

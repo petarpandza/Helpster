@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ProjectResponse, CreateProjectRequest, CreateProjectResponse, ProjectFieldResponse, FieldValueAdminResponse, CreateFieldValueRequest, CreateFieldValueResponse, UpdateFieldValueRequest, ProjectClientService } from '../core/api/v1';
+import { ProjectResponse, ProjectRequest, ProjectFieldResponse, FieldValueResponse, FieldValueRequest, ProjectClientService } from '../core/api/v1';
 
 
 export type AllocatedProjectResponse = ProjectResponse;
@@ -18,8 +18,8 @@ export class ProjectService {
   }
 
   createProject(
-    request: CreateProjectRequest
-  ): Observable<CreateProjectResponse> {
+    request: ProjectRequest
+  ): Observable<ProjectResponse> {
     return this.api.createProject(request);
   }
 
@@ -29,22 +29,22 @@ export class ProjectService {
 
   updateProject(
     projectId: number,
-    request: CreateProjectRequest
-  ): Observable<{ ok: boolean }> {
-    return this.api.updateProject(projectId, request );
+    request: ProjectRequest
+  ): Observable<ProjectResponse> {
+    return this.api.updateProject(projectId, request);
   }
 
   getAllocatedProjects(): Observable<AllocatedProjectResponse[]> {
     return this.api.getAllocatedProjects();
   }
 
-  getFieldValues(projectId?: number): Observable<FieldValueAdminResponse[]> {
+  getFieldValues(projectId?: number): Observable<FieldValueResponse[]> {
     return this.api.getFieldValues(projectId);
   }
 
   createFieldValue(
-    request: CreateFieldValueRequest
-  ): Observable<CreateFieldValueResponse> {
+    request: FieldValueRequest
+  ): Observable<FieldValueResponse> {
     return this.api.createFieldValue(request);
   }
 
@@ -54,8 +54,8 @@ export class ProjectService {
 
   updateFieldValue(
     fieldValueId: number,
-    request: UpdateFieldValueRequest
-  ): Observable<{ ok: boolean }> {
+    request: FieldValueRequest
+  ): Observable<FieldValueResponse> {
     return this.api.updateFieldValue(fieldValueId, request);
   }
 }

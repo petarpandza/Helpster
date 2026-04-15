@@ -15,6 +15,9 @@ export interface UserResponse {
     username?: string;
     firstName?: string;
     lastName?: string;
+    keycloakId?: string;
     projectsIds?: Array<number>;
+    createdAt?: string;
+    modifiedAt?: string;
 }
 

@@ -9,8 +9,8 @@
  */
 
 
-export interface CreateUserResponse { 
+export interface ArticleTypeResponse { 
     id?: number;
-    keycloakId?: string;
+    name?: string;
 }
 

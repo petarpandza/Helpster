@@ -184,7 +184,6 @@ export class CreateTicketPageComponent implements OnInit {
   }
 
   createTicket(): void {
-    this.createdTicketId = undefined;
     this.submitError = undefined;
 
     if (!this.selectedProjectId) {
@@ -211,8 +210,8 @@ export class CreateTicketPageComponent implements OnInit {
 
     this.isSubmitting = true;
     this.ticketService.createTicket(payload).subscribe({
-      next: (res) => {
-        this.createdTicketId = res.id;
+      next: () => {
+        // this.createdTicketId = res.id;
         this.isSubmitting = false;
       },
       error: (err) => {

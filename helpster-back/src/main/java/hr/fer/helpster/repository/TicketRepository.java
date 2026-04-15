@@ -8,7 +8,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
-import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
@@ -16,8 +17,8 @@ import java.util.Map;
 public class TicketRepository extends AbstractRepository {
 
     private static final String INSERT_TICKET = """
-            INSERT INTO core.ticket(title, description, project_id, author_id, status, created_at, modified_at)
-            VALUES (:title, :description, :project_id, :author_id, :status, NOW(), NOW())
+            INSERT INTO core.ticket(title, description, project_id, author_id, status_id)
+            VALUES (:title, :description, :project_id, :author_id, :status_id)
             RETURNING id
             """;
 
@@ -36,14 +37,18 @@ public class TicketRepository extends AbstractRepository {
 
     private static final String GET_TICKETS_FOR_PROJECTS = """
             SELECT
-                t.id         AS id,
-                t.title      AS title,
-                p.short_name AS project_short_name,
-                u.username   AS author_username,
-                t.created_at AS created_at
+                t.id           AS id,
+                t.title        AS title,
+                p.short_name   AS project_short_name,
+                u.username     AS author_username,
+                ts.id          AS status_id,
+                ts.name        AS status_name,
+                ts.icon        AS status_icon,
+                t.created_at   AS created_at
             FROM core.ticket t
             JOIN core.project p ON p.id = t.project_id
-            JOIN core."user" u ON u.id = t.author_id
+            LEFT JOIN core."user" u ON u.id = t.author_id
+            JOIN core.ticket_status ts ON ts.id = t.status_id
             WHERE t.project_id IN (:project_ids)
             ORDER BY t.id DESC
             """;
@@ -52,13 +57,13 @@ public class TicketRepository extends AbstractRepository {
         super(jdbcTemplate, namedParameterJdbcTemplate);
     }
 
-    public long insertTicket(CreateTicketRequest request, long authorId, int status) {
+    public long insertTicket(CreateTicketRequest request, long authorId, long statusId) {
         var params = new MapSqlParameterSource()
                 .addValue("title", request.getTitle())
                 .addValue("description", request.getDescription())
                 .addValue("project_id", request.getProjectId())
                 .addValue("author_id", authorId)
-                .addValue("status", status);
+                .addValue("status_id", statusId);
 
         Long id = getNamedParameterJdbcTemplate().queryForObject(INSERT_TICKET, params, Long.class);
         if (id == null)
@@ -80,8 +85,6 @@ public class TicketRepository extends AbstractRepository {
     /**
      * Returns rows of {field_value_id, field_id} for a given project, limited to
      * the provided ids.
-     * Used to validate that selected field values belong to the selected project
-     * and to detect duplicates per field.
      */
     public List<Map<String, Object>> getFieldValueToFieldIdForProject(long projectId, List<Long> fieldValueIds) {
         if (fieldValueIds == null || fieldValueIds.isEmpty())
@@ -90,7 +93,9 @@ public class TicketRepository extends AbstractRepository {
                 .addValue("project_id", projectId)
                 .addValue("field_value_ids", fieldValueIds);
         return getNamedParameterJdbcTemplate().queryForList(GET_FIELD_VALUE_TO_FIELD_ID_FOR_PROJECT, params);
-    }    public List<TicketResponse> getTicketsForProjects(List<Long> projectIds) {
+    }
+
+    public List<TicketResponse> getTicketsForProjects(List<Long> projectIds) {
         if (projectIds == null || projectIds.isEmpty()) {
             return List.of();
         }
@@ -98,15 +103,18 @@ public class TicketRepository extends AbstractRepository {
         return getNamedParameterJdbcTemplate().query(
                 GET_TICKETS_FOR_PROJECTS,
                 params,
-                (rs, _rowNum) -> {
-                    Timestamp ts = rs.getTimestamp("created_at");
-                    String createdAt = ts == null ? "" : Instant.ofEpochMilli(ts.getTime()).toString();
-                    return new TicketResponse()
-                            .id(String.valueOf(rs.getLong("id")))
-                            .title(rs.getString("title"))
-                            .projectShortName(rs.getString("project_short_name"))
-                            .authorUsername(rs.getString("author_username"))
-                            .createdAt(createdAt);
-                });
+                (rs, _rowNum) -> new TicketResponse()
+                        .id(String.valueOf(rs.getLong("id")))
+                        .title(rs.getString("title"))
+                        .projectShortName(rs.getString("project_short_name"))
+                        .authorUsername(rs.getString("author_username"))
+                        .statusId(rs.getLong("status_id"))
+                        .status(rs.getString("status_name"))
+                        .statusIcon(rs.getString("status_icon"))
+                        .createdAt(toOffsetDateTime(rs.getTimestamp("created_at"))));
+    }
+
+    private OffsetDateTime toOffsetDateTime(Timestamp ts) {
+        return ts != null ? ts.toInstant().atOffset(ZoneOffset.UTC) : null;
     }
 }

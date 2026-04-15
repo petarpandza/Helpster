@@ -1,7 +1,6 @@
 package hr.fer.helpster.service;
 
 import hr.fer.helpster.models.CreateTicketRequest;
-import hr.fer.helpster.models.CreateTicketResponse;
 import hr.fer.helpster.models.GetTicketsRequest;
 import hr.fer.helpster.models.ProjectFieldResponse;
 import hr.fer.helpster.models.ProjectResponse;
@@ -28,7 +27,7 @@ public class TicketService extends AbstractService {
     private final EmailService emailService;
 
     @Transactional
-    public CreateTicketResponse createTicket(CreateTicketRequest request) {
+    public void createTicket(CreateTicketRequest request) {
         validateRequest(request);
 
         long authorId = getCurrentUserIdFromDb();
@@ -64,11 +63,10 @@ public class TicketService extends AbstractService {
             throw new IllegalArgumentException("fieldValueIds must cover all fields for the selected project.");
         }
 
-        int initialStatus = 1;
-        long ticketId = ticketRepository.insertTicket(request, authorId, initialStatus);
+        long initialStatusId = 1L;
+        long ticketId = ticketRepository.insertTicket(request, authorId, initialStatusId);
         ticketRepository.insertTicketFieldValues(ticketId, ids);
 
-        return new CreateTicketResponse().id(String.valueOf(ticketId));
     }
 
     public List<TicketResponse> getTickets(GetTicketsRequest request) {

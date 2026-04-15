@@ -1,9 +1,10 @@
 package hr.fer.helpster.service;
 
 import hr.fer.helpster.models.CheckUserUniqueResponse;
-import hr.fer.helpster.models.CreateUserRequest;
-import hr.fer.helpster.models.CreateUserResponse;
+import hr.fer.helpster.models.UserRequest;
 import hr.fer.helpster.models.UserResponse;
+import hr.fer.helpster.models.UserFunctionOnProjectRequest;
+import hr.fer.helpster.models.UserFunctionOnProjectResponse;
 import hr.fer.helpster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -36,7 +37,7 @@ public class UserService extends AbstractService {
         return new CheckUserUniqueResponse().emailTaken(emailTaken).usernameTaken(usernameTaken);
     }
 
-    public CreateUserResponse createUser(CreateUserRequest request) {
+    public UserResponse createUser(UserRequest request) {
         validate(request);
         String bearer = getBearerToken();
 
@@ -49,17 +50,14 @@ public class UserService extends AbstractService {
         try {
             keycloakId = keycloakAdminService.createUser(request, bearer);
             long dbId = userRepository.insertUser(request);
-            return new CreateUserResponse().id(dbId).keycloakId(keycloakId);
+            return userRepository.getUserById(dbId).keycloakId(keycloakId);
         } catch (RuntimeException e) {
-            // best-effort rollback to avoid dangling Keycloak users when DB insert fails
             if (keycloakId != null) {
                 try {
                     keycloakAdminService.deleteUserById(keycloakId, bearer);
                 } catch (Exception ignored) {
-                    // ignore cleanup failures
                 }
             }
-            // if DB unique constraint hit in a race
             if (e instanceof DataIntegrityViolationException) {
                 throw new UserAlreadyExistsException(true, true);
             }
@@ -81,18 +79,30 @@ public class UserService extends AbstractService {
         }
 
         String bearer = getBearerToken();
-
-        // delete in Keycloak first; if caller lacks permissions we don't touch DB
         keycloakAdminService.deleteUserByUsernameOrEmail(foundUser.getUsername(), foundUser.getEmail(), bearer);
 
-        // DB delete (FK constraints handle cleanup via ON DELETE clauses)
         int deleted = userRepository.deleteUser(userId);
         if (deleted != 1) {
             throw new IllegalArgumentException("User not found");
         }
     }
 
-    private void validate(CreateUserRequest r) {
+    public List<UserFunctionOnProjectResponse> getUserFunctionsOnProjects() {
+        return userRepository.getAllUserFunctionsOnProjects();
+    }
+
+    @Transactional
+    public List<UserFunctionOnProjectResponse> setUserFunctionsOnProjects(List<UserFunctionOnProjectRequest> requests) {
+        userRepository.deleteAllUserFunctionsOnProjects();
+        if (requests != null) {
+            for (UserFunctionOnProjectRequest req : requests) {
+                userRepository.insertUserFunctionOnProject(req);
+            }
+        }
+        return userRepository.getAllUserFunctionsOnProjects();
+    }
+
+    private void validate(UserRequest r) {
         if (r == null)
             throw new IllegalArgumentException("Request is required");
 

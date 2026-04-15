@@ -9,8 +9,9 @@
  */
 
 
-export interface CreateFieldValueRequest { 
-    fieldId?: number;
+export interface TicketStatusResponse { 
+    id?: number;
     name?: string;
+    icon?: string;
 }
 
