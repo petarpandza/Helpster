@@ -222,11 +222,48 @@ INSERT INTO ticket_x_field_value (ticket_id, field_value_id) VALUES
 
 -- 11. User Functions
 INSERT INTO user_function (id, name, description) VALUES
-(1, 'Agent', ''),
-(2, 'Manager', ''),
-(3, 'Client', '');
+(4,  'createTicket',       'Create a new ticket'),
+(5,  'supplementTicket',   'Add additional information to an existing ticket'),
+(6,  'ticketList',         'Access the ticket list tab'),
+(7,  'ticketOverview',     'Access the ticket overview tab'),
+(8,  'changeTicketFields', 'Modify ticket field values'),
+(9,  'assignAgent',        'Assign an agent to a ticket'),
+(10, 'addNote',            'Add a note to a ticket'),
+(11, 'sendToDevelopment',  'Send ticket to development status'),
+(12, 'answerTicket',       'Create answer for ticket'),
+(13, 'addWorklog',         'Add a worklog entry to a ticket'),
+(14, 'printTicket',        'Print a ticket'),
+(15, 'autoAssignEnabled',  'Allow tickets to be auto-assigned to this user'),
+(16, 'search',             'Access the search module'),
+(17, 'projectAdmin',       'Full administrative access to project settings'),
+(18, 'viewProject',        'View project details'),
+(19, 'fieldValueAdmin',    'Administer field values'),
+(20, 'templateAdmin',      'Administer answer templates'),
+(21, 'userAdmin',          'Administer users');
 
 -- 12. User Functions on Project
+-- Marko (user 1): Agent + all functions except createTicket and supplementTicket
 INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VALUES
-(1, 1, 1),
-(1, 3, 2);
+(1, 6,  1),
+(1, 7,  1),
+(1, 8,  1),
+(1, 9,  1),
+(1, 10, 1),
+(1, 11, 1),
+(1, 12, 1),
+(1, 13, 1),
+(1, 14, 1),
+(1, 15, 1),
+(1, 16, 1),
+(1, 17, 1),
+(1, 18, 1),
+(1, 19, 1),
+(1, 20, 1),
+(1, 21, 1),
+-- Pero (user 2): Client + createTicket, supplementTicket, ticketList, ticketOverview, printTicket
+(1, 3,  2),
+(1, 4,  2),
+(1, 5,  2),
+(1, 6,  2),
+(1, 7,  2),
+(1, 14, 2);
