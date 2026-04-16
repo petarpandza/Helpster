@@ -173,10 +173,13 @@ OVERRIDING SYSTEM VALUE VALUES
 
 -- 6. Ticket Statuses
 INSERT INTO ticket_status (id, name, icon) VALUES
-(1, 'Open', 'icon1'),
-(2, 'In Progress', 'icon2'),
-(3, 'Resolved', 'icon3'),
-(4, 'Closed', 'icon4');
+(1, 'New Ticket',              'fiber_new'),
+(2, 'In Analysis',             'search'),
+(3, 'In Development',          'code'),
+(4, 'Additional Info Required', 'help_outline'),
+(5, 'Answered',                'question_answer'),
+(6, 'Cancelled',               'cancel'),
+(7, 'Closed',                  'check_circle');
 
 -- 7. Tickets
 INSERT INTO ticket (id, title, description, project_id, author_id, status_id)
@@ -189,9 +192,17 @@ OVERRIDING SYSTEM VALUE VALUES
 
 -- 8. Article Types
 INSERT INTO article_type (id, name) VALUES
-(1, 'Comment'),
-(2, 'Internal Note'),
-(3, 'Resolution');
+(1,  'New Ticket'),
+(2,  'Agent Change'),
+(3,  'Information Change'),
+(4,  'Development'),
+(5,  'Additional Info Draft'),
+(6,  'Additional Info'),
+(7,  'Internal Note'),
+(8,  'Public Note'),
+(9,  'Answer Draft'),
+(10, 'Answer'),
+(11, 'Worklog');
 
 -- 9. Articles (one per ticket)
 INSERT INTO article (id, title, description, ticket_id, article_type_id, creator_id, created_at, modified_at)
@@ -261,7 +272,6 @@ INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VAL
 (1, 20, 1),
 (1, 21, 1),
 -- Pero (user 2): Client + createTicket, supplementTicket, ticketList, ticketOverview, printTicket
-(1, 3,  2),
 (1, 4,  2),
 (1, 5,  2),
 (1, 6,  2),

@@ -1,0 +1,46 @@
+package hr.fer.helpster.constant;
+
+public class HelpsterConstants {
+
+    // ---- Ticket Statuses ----
+    public static final long STATUS_NEW_TICKET = 1L;
+    public static final long STATUS_IN_ANALYSIS = 2L;
+    public static final long STATUS_IN_DEVELOPMENT = 3L;
+    public static final long STATUS_ADDITIONAL_INFO_REQUIRED = 4L;
+    public static final long STATUS_ANSWERED = 5L;
+    public static final long STATUS_CANCELLED = 6L;
+    public static final long STATUS_CLOSED = 7L;
+
+    // ---- Article Types ----
+    public static final long ARTICLE_NEW_TICKET = 1L;
+    public static final long ARTICLE_AGENT_CHANGE = 2L;
+    public static final long ARTICLE_INFORMATION_CHANGE = 3L;
+    public static final long ARTICLE_DEVELOPMENT = 4L;
+    public static final long ARTICLE_ADDITIONAL_INFO_DRAFT = 5L;
+    public static final long ARTICLE_ADDITIONAL_INFO = 6L;
+    public static final long ARTICLE_INTERNAL_NOTE = 7L;
+    public static final long ARTICLE_PUBLIC_NOTE = 8L;
+    public static final long ARTICLE_ANSWER_DRAFT = 9L;
+    public static final long ARTICLE_ANSWER = 10L;
+    public static final long ARTICLE_WORKLOG = 11L;
+
+    // ---- User Functions ----
+    public static final long FUNCTION_CREATE_TICKET = 4L;
+    public static final long FUNCTION_SUPPLEMENT_TICKET = 5L;
+    public static final long FUNCTION_TICKET_LIST = 6L;
+    public static final long FUNCTION_TICKET_OVERVIEW = 7L;
+    public static final long FUNCTION_CHANGE_TICKET_FIELDS = 8L;
+    public static final long FUNCTION_ASSIGN_AGENT = 9L;
+    public static final long FUNCTION_ADD_NOTE = 10L;
+    public static final long FUNCTION_SEND_TO_DEVELOPMENT = 11L;
+    public static final long FUNCTION_ANSWER_TICKET = 12L;
+    public static final long FUNCTION_ADD_WORKLOG = 13L;
+    public static final long FUNCTION_PRINT_TICKET = 14L;
+    public static final long FUNCTION_AUTO_ASSIGN_ENABLED = 15L;
+    public static final long FUNCTION_SEARCH = 16L;
+    public static final long FUNCTION_PROJECT_ADMIN = 17L;
+    public static final long FUNCTION_VIEW_PROJECT = 18L;
+    public static final long FUNCTION_FIELD_VALUE_ADMIN = 19L;
+    public static final long FUNCTION_TEMPLATE_ADMIN = 20L;
+    public static final long FUNCTION_USER_ADMIN = 21L;
+}
