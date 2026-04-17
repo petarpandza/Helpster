@@ -3,8 +3,6 @@ import { Routes } from '@angular/router';
 import { CreateTicketPageComponent } from './pages/create-ticket/create-ticket.page';
 import { PlaceholderPageComponent } from './pages/placeholder/placeholder.page';
 import { UserAdministrationPageComponent } from './pages/user-administration/user-administration.page';
-import { CreateUserTabComponent } from './pages/user-administration/create-user-tab/create-user-tab.component';
-import { UserListTabComponent } from './pages/user-administration/user-list-tab/user-list-tab.component';
 import { ProjectAdministrationPageComponent } from './pages/project-administration/project-administration.page';
 import { ProjectListTabComponent } from './pages/project-administration/project-list-tab/project-list-tab.component';
 import { ProjectFieldValuesTabComponent } from './pages/project-administration/project-field-values-tab/project-field-values-tab.component';
@@ -43,15 +41,6 @@ export const routes: Routes = [
     path: 'admin/users',
     component: UserAdministrationPageComponent,
     title: 'User Administration',
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'createUser' },
-      {
-        path: 'createUser',
-        component: CreateUserTabComponent,
-        title: 'Create User',
-      },
-      { path: 'userList', component: UserListTabComponent, title: 'User List' },
-    ],
   },
   {
     path: 'admin/projects',

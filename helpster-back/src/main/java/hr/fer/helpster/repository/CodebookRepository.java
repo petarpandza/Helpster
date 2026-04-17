@@ -25,7 +25,7 @@ public class CodebookRepository extends AbstractRepository {
             """;
 
     private static final String GET_USER_FUNCTIONS = """
-            SELECT id, name
+            SELECT id, name, description
             FROM core.user_function
             ORDER BY id
             """;
@@ -56,6 +56,7 @@ public class CodebookRepository extends AbstractRepository {
                 GET_USER_FUNCTIONS,
                 (rs, _rowNum) -> new UserFunctionResponse()
                         .id(rs.getLong("id"))
-                        .name(rs.getString("name")));
+                        .name(rs.getString("name"))
+                        .description(rs.getString("description")));
     }
 }

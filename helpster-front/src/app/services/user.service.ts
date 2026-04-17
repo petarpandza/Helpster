@@ -1,28 +1,40 @@
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CheckUserUniqueResponse, UserRequest, UserResponse, UserClientService } from '../core/api/v1';
+import { CheckUserUniqueResponse, UserRequest, UserResponse, UserClientService, UserFunctionOnProjectResponse, UserFunctionOnProjectRequest } from '../core/api/v1';
 
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
-  private readonly api = inject(UserClientService);
+  constructor(private readonly userClientService: UserClientService) {}
 
   checkUnique(
     email?: string,
     username?: string
   ): Observable<CheckUserUniqueResponse> {
-    return this.api.checkUnique(email, username);
+    return this.userClientService.checkUnique(email, username);
   }
 
   createUser(request: UserRequest): Observable<UserResponse> {
-    return this.api.createUser(request);
+    return this.userClientService.createUser(request);
   }
 
   getAllUsers(): Observable<UserResponse[]> {
-    return this.api.getAllUsers();
+    return this.userClientService.getAllUsers();
+  }
+
+  getUsersByProjectId(projectId: number): Observable<UserResponse[]> {
+    return this.userClientService.getUsersByProjectId(projectId);
   }
 
   deleteUser(userId: number): Observable<void> {
-    return this.api.deleteUser(userId);
+    return this.userClientService.deleteUser(userId);
+  }
+
+  getUserFunctionsForUser(userId: number): Observable<UserFunctionOnProjectResponse[]> {
+    return this.userClientService.getUserFunctionsForUser(userId);
+  }
+
+  setUserFunctionsForUser(userId: number, requests: UserFunctionOnProjectRequest[]): Observable<UserFunctionOnProjectResponse[]> {
+    return this.userClientService.setUserFunctionsForUser(userId, requests);
   }
 }

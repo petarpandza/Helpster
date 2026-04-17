@@ -78,3 +78,5 @@ components:
           format: int64
         name:
           type: string
+        description:
+          type: string

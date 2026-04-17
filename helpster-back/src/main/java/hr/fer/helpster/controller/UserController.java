@@ -3,6 +3,7 @@ package hr.fer.helpster.controller;
 import hr.fer.helpster.api.UserApi;
 import hr.fer.helpster.models.*;
 import hr.fer.helpster.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,13 +40,17 @@ public class UserController implements UserApi {
     }
 
     @Override
-    public ResponseEntity<List<UserFunctionOnProjectResponse>> getUserFunctionsOnProjects() {
-        return ResponseEntity.ok(userService.getUserFunctionsOnProjects());
+    public ResponseEntity<List<UserResponse>> getUsersByProjectId(Long projectId) {
+        return ResponseEntity.ok(userService.getUsersByProjectId(projectId));
     }
 
     @Override
-    public ResponseEntity<List<UserFunctionOnProjectResponse>> setUserFunctionsOnProjects(
-            List<UserFunctionOnProjectRequest> requests) {
-        return ResponseEntity.ok(userService.setUserFunctionsOnProjects(requests));
+    public ResponseEntity<List<UserFunctionOnProjectResponse>> getUserFunctionsForUser(Long userId) {
+        return ResponseEntity.ok(userService.getUserFunctionsForUser(userId));
+    }
+
+    @Override
+    public ResponseEntity<List<UserFunctionOnProjectResponse>> setUserFunctionsForUser(Long userId, List<@Valid UserFunctionOnProjectRequest> userFunctionOnProjectRequest) {
+        return ResponseEntity.ok(userService.setUserFunctionsForUser(userId, userFunctionOnProjectRequest));
     }
 }

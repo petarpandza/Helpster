@@ -12,5 +12,6 @@
 export interface UserFunctionResponse { 
     id?: number;
     name?: string;
+    description?: string;
 }
 

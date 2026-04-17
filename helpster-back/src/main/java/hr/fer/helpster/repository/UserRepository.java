@@ -1,18 +1,16 @@
 package hr.fer.helpster.repository;
 
+import hr.fer.helpster.models.UserFunctionOnProjectResponse;
 import hr.fer.helpster.models.UserRequest;
 import hr.fer.helpster.models.UserResponse;
-import hr.fer.helpster.models.UserFunctionOnProjectResponse;
-import hr.fer.helpster.models.UserFunctionOnProjectRequest;
+import hr.fer.helpster.models.mapper.UserFunctionOnProjectResponseMapper;
 import hr.fer.helpster.models.mapper.UserResponseMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 
-import java.sql.Timestamp;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -99,30 +97,51 @@ public class UserRepository extends AbstractRepository {
             LIMIT 1
             """;
 
-    private static final String GET_ALL_USER_FUNCTIONS_ON_PROJECTS = """
+    private static final String GET_USERS_BY_PROJECT_ID = """
             SELECT
-                ufop.user_id          AS user_id,
-                u.username            AS username,
-                ufop.project_id       AS project_id,
-                p.short_name          AS project_short_name,
-                ufop.user_function_id AS user_function_id,
-                uf.name               AS user_function_name,
-                ufop.created_at       AS created_at,
-                ufop.modified_at      AS modified_at
+                u.id         AS user_id,
+                u.email      AS email,
+                u.username   AS username,
+                u.first_name AS first_name,
+                u.last_name  AS last_name,
+                u.created_at AS created_at,
+                u.modified_at AS modified_at,
+                COALESCE(
+                    array_agg(uxp2.project_id) FILTER (WHERE uxp2.project_id IS NOT NULL),
+                    '{}'::bigint[]
+                ) AS project_ids
+            FROM core.user_x_project uxp
+            JOIN core."user" u ON u.id = uxp.user_id
+            LEFT JOIN core.user_x_project uxp2 ON uxp2.user_id = u.id
+            WHERE uxp.project_id = :project_id
+            GROUP BY u.id, u.email, u.username, u.first_name, u.last_name, u.created_at, u.modified_at
+            ORDER BY u.id
+            """;
+
+    private static final String GET_USER_FUNCTIONS_FOR_USER = """
+            SELECT
+                ufop.user_id,
+                u.username,
+                ufop.project_id,
+                p.short_name  AS project_short_name,
+                ufop.user_function_id,
+                uf.name       AS user_function_name,
+                ufop.active,
+                ufop.created_at,
+                ufop.modified_at
             FROM core.user_function_on_project ufop
-            JOIN core."user" u ON u.id = ufop.user_id
-            JOIN core.project p ON p.id = ufop.project_id
+            JOIN core."user"       u  ON u.id  = ufop.user_id
+            JOIN core.project      p  ON p.id  = ufop.project_id
             JOIN core.user_function uf ON uf.id = ufop.user_function_id
-            ORDER BY ufop.project_id, ufop.user_id
+            WHERE ufop.user_id = :user_id
+              AND ufop.active  = 1
             """;
 
-    private static final String DELETE_ALL_USER_FUNCTIONS_ON_PROJECTS = """
-            DELETE FROM core.user_function_on_project
-            """;
-
-    private static final String INSERT_USER_FUNCTION_ON_PROJECT = """
-            INSERT INTO core.user_function_on_project(project_id, user_function_id, user_id)
-            VALUES (:project_id, :user_function_id, :user_id)
+    private static final String UPSERT_USER_FUNCTION_ON_PROJECT = """
+            INSERT INTO core.user_function_on_project (project_id, user_function_id, user_id, active, created_at, modified_at)
+            VALUES (:project_id, :user_function_id, :user_id, :active, NOW(), NOW())
+            ON CONFLICT (project_id, user_function_id, user_id)
+            DO UPDATE SET active = :active, modified_at = NOW()
             """;
 
     public UserRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
@@ -154,6 +173,11 @@ public class UserRepository extends AbstractRepository {
 
     public List<UserResponse> getAllUsers() {
         return getJdbcTemplate().query(GET_ALL_USERS, new UserResponseMapper());
+    }
+
+    public List<UserResponse> getUsersByProjectId(long projectId) {
+        var params = new MapSqlParameterSource("project_id", projectId);
+        return getNamedParameterJdbcTemplate().query(GET_USERS_BY_PROJECT_ID, params, new UserResponseMapper());
     }
 
     public UserResponse getUserById(long userId) {
@@ -188,33 +212,16 @@ public class UserRepository extends AbstractRepository {
         return ids.stream().findFirst();
     }
 
-    public List<UserFunctionOnProjectResponse> getAllUserFunctionsOnProjects() {
-        return getJdbcTemplate().query(
-                GET_ALL_USER_FUNCTIONS_ON_PROJECTS,
-                (rs, _rowNum) -> new UserFunctionOnProjectResponse()
-                        .userId(rs.getLong("user_id"))
-                        .username(rs.getString("username"))
-                        .projectId(rs.getLong("project_id"))
-                        .projectShortName(rs.getString("project_short_name"))
-                        .userFunctionId(rs.getLong("user_function_id"))
-                        .userFunctionName(rs.getString("user_function_name"))
-                        .createdAt(toOffsetDateTime(rs.getTimestamp("created_at")))
-                        .modifiedAt(toOffsetDateTime(rs.getTimestamp("modified_at"))));
+    public List<UserFunctionOnProjectResponse> getUserFunctionsForUser(long userId) {
+        var params = new MapSqlParameterSource("user_id", userId);
+        return getNamedParameterJdbcTemplate().query(
+                GET_USER_FUNCTIONS_FOR_USER,
+                params,
+                new UserFunctionOnProjectResponseMapper()
+        );
     }
 
-    public void deleteAllUserFunctionsOnProjects() {
-        getJdbcTemplate().update(DELETE_ALL_USER_FUNCTIONS_ON_PROJECTS);
-    }
-
-    public void insertUserFunctionOnProject(UserFunctionOnProjectRequest req) {
-        var params = new MapSqlParameterSource()
-                .addValue("project_id", req.getProjectId())
-                .addValue("user_function_id", req.getUserFunctionId())
-                .addValue("user_id", req.getUserId());
-        getNamedParameterJdbcTemplate().update(INSERT_USER_FUNCTION_ON_PROJECT, params);
-    }
-
-    private OffsetDateTime toOffsetDateTime(Timestamp ts) {
-        return ts != null ? ts.toInstant().atOffset(ZoneOffset.UTC) : null;
+    public void upsertUserFunctionsOnProject(long userId, List<SqlParameterSource> batchParams) {
+        getNamedParameterJdbcTemplate().batchUpdate(UPSERT_USER_FUNCTION_ON_PROJECT, batchParams.toArray(new SqlParameterSource[0]));
     }
 }

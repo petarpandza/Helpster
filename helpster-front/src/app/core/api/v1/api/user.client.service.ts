@@ -291,15 +291,19 @@ export class UserClientService extends BaseService {
     }
 
     /**
-     * @endpoint get /user/getUserFunctionsOnProjects
+     * @endpoint get /user/getUserFunctionsForUser/{userId}
+     * @param userId 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getUserFunctionsOnProjects(observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<UserFunctionOnProjectResponse>>;
-    public getUserFunctionsOnProjects(observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<UserFunctionOnProjectResponse>>>;
-    public getUserFunctionsOnProjects(observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<UserFunctionOnProjectResponse>>>;
-    public getUserFunctionsOnProjects(observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public getUserFunctionsForUser(userId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<UserFunctionOnProjectResponse>>;
+    public getUserFunctionsForUser(userId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<UserFunctionOnProjectResponse>>>;
+    public getUserFunctionsForUser(userId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<UserFunctionOnProjectResponse>>>;
+    public getUserFunctionsForUser(userId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (userId === null || userId === undefined) {
+            throw new Error('Required parameter userId was null or undefined when calling getUserFunctionsForUser.');
+        }
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -326,7 +330,7 @@ export class UserClientService extends BaseService {
             }
         }
 
-        let localVarPath = `/user/getUserFunctionsOnProjects`;
+        let localVarPath = `/user/getUserFunctionsForUser/${this.configuration.encodeParam({name: "userId", value: userId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<Array<UserFunctionOnProjectResponse>>('get', `${basePath}${localVarPath}`,
             {
@@ -342,18 +346,77 @@ export class UserClientService extends BaseService {
     }
 
     /**
-     * @endpoint post /user/setUserFunctionsOnProjects
+     * @endpoint get /user/getUsersByProjectId/{projectId}
+     * @param projectId 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getUsersByProjectId(projectId: number, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<UserResponse>>;
+    public getUsersByProjectId(projectId: number, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<UserResponse>>>;
+    public getUsersByProjectId(projectId: number, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<UserResponse>>>;
+    public getUsersByProjectId(projectId: number, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (projectId === null || projectId === undefined) {
+            throw new Error('Required parameter projectId was null or undefined when calling getUsersByProjectId.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/user/getUsersByProjectId/${this.configuration.encodeParam({name: "projectId", value: projectId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Array<UserResponse>>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * @endpoint post /user/setUserFunctionsForUser/{userId}
+     * @param userId 
      * @param userFunctionOnProjectRequest 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public setUserFunctionsOnProjects(userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<UserFunctionOnProjectResponse>>;
-    public setUserFunctionsOnProjects(userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<UserFunctionOnProjectResponse>>>;
-    public setUserFunctionsOnProjects(userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<UserFunctionOnProjectResponse>>>;
-    public setUserFunctionsOnProjects(userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+    public setUserFunctionsForUser(userId: number, userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<UserFunctionOnProjectResponse>>;
+    public setUserFunctionsForUser(userId: number, userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<UserFunctionOnProjectResponse>>>;
+    public setUserFunctionsForUser(userId: number, userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<UserFunctionOnProjectResponse>>>;
+    public setUserFunctionsForUser(userId: number, userFunctionOnProjectRequest: Array<UserFunctionOnProjectRequest>, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (userId === null || userId === undefined) {
+            throw new Error('Required parameter userId was null or undefined when calling setUserFunctionsForUser.');
+        }
         if (userFunctionOnProjectRequest === null || userFunctionOnProjectRequest === undefined) {
-            throw new Error('Required parameter userFunctionOnProjectRequest was null or undefined when calling setUserFunctionsOnProjects.');
+            throw new Error('Required parameter userFunctionOnProjectRequest was null or undefined when calling setUserFunctionsForUser.');
         }
 
         let localVarHeaders = this.defaultHeaders;
@@ -390,7 +453,7 @@ export class UserClientService extends BaseService {
             }
         }
 
-        let localVarPath = `/user/setUserFunctionsOnProjects`;
+        let localVarPath = `/user/setUserFunctionsForUser/${this.configuration.encodeParam({name: "userId", value: userId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: "int64"})}`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<Array<UserFunctionOnProjectResponse>>('post', `${basePath}${localVarPath}`,
             {

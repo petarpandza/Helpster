@@ -73,6 +73,28 @@ paths:
                 items:
                   $ref: "#/components/schemas/UserResponse"
 
+
+  getUsersByProjectId/{projectId}:
+    get:
+      tags: [user]
+      operationId: getUsersByProjectId
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of all users for the project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponse"
+
   deleteUser/{id}:
     post:
       tags: [user]
@@ -94,13 +116,20 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
-  getUserFunctionsOnProjects:
+  getUserFunctionsForUser/{userId}:
     get:
       tags: [user]
-      operationId: getUserFunctionsOnProjects
+      operationId: getUserFunctionsForUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
         "200":
-          description: All user-function-on-project assignments
+          description: All user functions for the user
           content:
             application/json:
               schema:
@@ -108,10 +137,17 @@ paths:
                 items:
                   $ref: "#/components/schemas/UserFunctionOnProjectResponse"
 
-  setUserFunctionsOnProjects:
+  setUserFunctionsForUser/{userId}:
     post:
       tags: [user]
-      operationId: setUserFunctionsOnProjects
+      operationId: setUserFunctionsForUser
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         required: true
         content:
@@ -122,7 +158,7 @@ paths:
                 $ref: "#/components/schemas/UserFunctionOnProjectRequest"
       responses:
         "200":
-          description: User functions updated
+          description: User functions for the user updated
           content:
             application/json:
               schema:
@@ -198,6 +234,8 @@ components:
         userFunctionId:
           type: integer
           format: int64
+        selected:
+          type: boolean
 
     UserFunctionOnProjectResponse:
       type: object
@@ -217,6 +255,8 @@ components:
           format: int64
         userFunctionName:
           type: string
+        selected:
+          type: boolean
         createdAt:
           type: string
           format: date-time

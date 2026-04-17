@@ -13,5 +13,6 @@ export interface UserFunctionOnProjectRequest {
     userId?: number;
     projectId?: number;
     userFunctionId?: number;
+    selected?: boolean;
 }
 

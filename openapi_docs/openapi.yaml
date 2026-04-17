@@ -65,12 +65,14 @@ paths:
     $ref: "user.yaml#/paths/createUser"
   /user/getAllUsers:
     $ref: "user.yaml#/paths/getAllUsers"
+  /user/getUsersByProjectId/{projectId}:
+    $ref: "user.yaml#/paths/getUsersByProjectId~1{projectId}"
   /user/deleteUser/{id}:
     $ref: "user.yaml#/paths/deleteUser~1{id}"
-  /user/getUserFunctionsOnProjects:
-    $ref: "user.yaml#/paths/getUserFunctionsOnProjects"
-  /user/setUserFunctionsOnProjects:
-    $ref: "user.yaml#/paths/setUserFunctionsOnProjects"
+  /user/getUserFunctionsForUser/{userId}:
+    $ref: "user.yaml#/paths/getUserFunctionsForUser~1{userId}"
+  /user/setUserFunctionsForUser/{userId}:
+    $ref: "user.yaml#/paths/setUserFunctionsForUser~1{userId}"
 
 components:
   schemas:

@@ -16,6 +16,7 @@ export interface UserFunctionOnProjectResponse {
     projectShortName?: string;
     userFunctionId?: number;
     userFunctionName?: string;
+    selected?: boolean;
     createdAt?: string;
     modifiedAt?: string;
 }

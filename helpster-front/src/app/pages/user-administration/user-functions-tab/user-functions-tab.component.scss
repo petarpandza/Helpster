@@ -1,0 +1,128 @@
+.card {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 180px;
+}
+
+.field__label {
+  font-size: 13px;
+  opacity: 0.9;
+  font-weight: 600;
+}
+
+.field__control {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 16, 32, 0.55);
+  color: #e8eaf1;
+  padding: 0.65rem 0.75rem;
+  outline: none;
+}
+
+.field__control:focus {
+  border-color: rgba(167, 176, 255, 0.6);
+  box-shadow: 0 0 0 3px rgba(167, 176, 255, 0.18);
+}
+
+.field__control:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.primary {
+  border-radius: 10px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(167, 176, 255, 0.8);
+  cursor: pointer;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #0b1020;
+  background: #a7b0ff;
+  white-space: nowrap;
+  align-self: flex-end;
+}
+
+button.primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.functions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.function-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.function-item:hover {
+  background: rgba(167, 176, 255, 0.08);
+}
+
+.function-item input[type="checkbox"] {
+  accent-color: #a7b0ff;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.function-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d7dbff;
+  min-width: 180px;
+  flex-shrink: 0;
+}
+
+.function-desc {
+  font-size: 13px;
+  color: rgba(215, 219, 255, 0.6);
+}
+
+.empty-hint {
+  opacity: 0.6;
+  font-size: 14px;
+  margin: 0;
+}
+
+.status {
+  margin-top: 0.75rem;
+  font-size: 13px;
+}
+
+.status__ok {
+  color: #b9ffc7;
+}
+
+.status__err {
+  color: #ffb4b4;
+}

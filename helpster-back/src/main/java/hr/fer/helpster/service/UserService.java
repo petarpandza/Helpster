@@ -1,14 +1,12 @@
 package hr.fer.helpster.service;
 
-import hr.fer.helpster.models.CheckUserUniqueResponse;
-import hr.fer.helpster.models.UserRequest;
-import hr.fer.helpster.models.UserResponse;
-import hr.fer.helpster.models.UserFunctionOnProjectRequest;
-import hr.fer.helpster.models.UserFunctionOnProjectResponse;
+import hr.fer.helpster.models.*;
 import hr.fer.helpster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -69,6 +67,10 @@ public class UserService extends AbstractService {
         return userRepository.getAllUsers();
     }
 
+    public List<UserResponse> getUsersByProjectId(long projectId) {
+        return userRepository.getUsersByProjectId(projectId);
+    }
+
     @Transactional
     public void deleteUser(long userId) {
         UserResponse foundUser;
@@ -87,19 +89,27 @@ public class UserService extends AbstractService {
         }
     }
 
-    public List<UserFunctionOnProjectResponse> getUserFunctionsOnProjects() {
-        return userRepository.getAllUserFunctionsOnProjects();
+    public List<UserFunctionOnProjectResponse> getUserFunctionsForUser(long userId) {
+        return userRepository.getUserFunctionsForUser(userId);
     }
 
     @Transactional
-    public List<UserFunctionOnProjectResponse> setUserFunctionsOnProjects(List<UserFunctionOnProjectRequest> requests) {
-        userRepository.deleteAllUserFunctionsOnProjects();
-        if (requests != null) {
-            for (UserFunctionOnProjectRequest req : requests) {
-                userRepository.insertUserFunctionOnProject(req);
-            }
+    public List<UserFunctionOnProjectResponse> setUserFunctionsForUser(long userId, List<UserFunctionOnProjectRequest> requests) {
+        if (requests == null || requests.isEmpty()) {
+            return getUserFunctionsForUser(userId);
         }
-        return userRepository.getAllUserFunctionsOnProjects();
+
+        List<SqlParameterSource> batchParams = requests.stream()
+                .map(req -> new MapSqlParameterSource()
+                        .addValue("user_id", userId)
+                        .addValue("project_id", req.getProjectId())
+                        .addValue("user_function_id", req.getUserFunctionId())
+                        .addValue("active", Boolean.TRUE.equals(req.getSelected()) ? 1 : 0))
+                .map(p -> (SqlParameterSource) p)
+                .toList();
+
+        userRepository.upsertUserFunctionsOnProject(userId, batchParams);
+        return getUserFunctionsForUser(userId);
     }
 
     private void validate(UserRequest r) {

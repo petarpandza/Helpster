@@ -1,0 +1,62 @@
+<div class="card">
+  <div class="toolbar">
+    <label class="field" *ngIf="!singleProject">
+      <span class="field__label">Project</span>
+      <select
+        class="field__control"
+        [(ngModel)]="selectedProjectId"
+        (ngModelChange)="onProjectChange()"
+      >
+        <option [ngValue]="null" disabled>Select project</option>
+        <option *ngFor="let p of projects" [ngValue]="p.id">
+          {{ p.shortName }} &mdash; {{ p.longName }}
+        </option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span class="field__label">User</span>
+      <select
+        class="field__control"
+        [(ngModel)]="selectedUserId"
+        (ngModelChange)="onUserChange()"
+        [disabled]="!selectedProjectId"
+      >
+        <option [ngValue]="null" disabled>Select user</option>
+        <option *ngFor="let u of usersOnProject" [ngValue]="u.id">
+          {{ u.username }} ({{ u.firstName }} {{ u.lastName }})
+        </option>
+      </select>
+    </label>
+
+    <button
+      class="primary confirm-btn"
+      (click)="confirmChanges()"
+      [disabled]="!selectedUserId || isSaving"
+    >
+      <span class="material-symbols-outlined">save</span>
+      {{ isSaving ? 'Saving...' : 'Confirm' }}
+    </button>
+  </div>
+
+  <div class="functions-list" *ngIf="selectedUserId && functionCheckboxes.length">
+    <label class="function-item" *ngFor="let item of functionCheckboxes">
+      <input type="checkbox" [(ngModel)]="item.checked" />
+      <span class="function-name">{{ item.function.name }}</span>
+      <span class="function-desc" *ngIf="item.function.description">{{ item.function.description }}</span>
+    </label>
+  </div>
+
+  <p class="empty-hint" *ngIf="selectedUserId && !functionCheckboxes.length">
+    No user functions loaded.
+  </p>
+
+  <p class="empty-hint" *ngIf="!selectedUserId">
+    Select a project and user to manage functions.
+  </p>
+
+  <div class="status" *ngIf="saveOk || saveError">
+    <div class="status__ok" *ngIf="saveOk">{{ saveOk }}</div>
+    <div class="status__err" *ngIf="saveError">{{ saveError }}</div>
+  </div>
+</div>
