@@ -24,11 +24,9 @@ export const authCodeFlowConfig: AuthConfig = {
 };
 
 function initializeOAuth(oauthService: OAuthService): Promise<void> {
-  return new Promise((resolve) => {
-    oauthService.configure(authCodeFlowConfig);
-    oauthService.setupAutomaticSilentRefresh();
-    oauthService.loadDiscoveryDocumentAndLogin().then(() => resolve());
-  });
+  oauthService.configure(authCodeFlowConfig);
+  oauthService.setupAutomaticSilentRefresh();
+  return oauthService.loadDiscoveryDocumentAndLogin().then(() => undefined);
 }
 
 export const appConfig: ApplicationConfig = {
@@ -43,11 +41,8 @@ export const appConfig: ApplicationConfig = {
     provideOAuthClient(),
     {
       provide: APP_INITIALIZER,
-      useFactory: (oauthService: OAuthService) => {
-        return () => {
-          initializeOAuth(oauthService);
-        };
-      },
+      useFactory: (oauthService: OAuthService) => () =>
+        initializeOAuth(oauthService),
       multi: true,
       deps: [OAuthService],
     },
