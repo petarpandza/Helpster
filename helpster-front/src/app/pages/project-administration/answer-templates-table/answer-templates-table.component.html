@@ -1,0 +1,192 @@
+<section class="values">
+  <header class="values__header">
+    <div>
+      <h2>Answer templates</h2>
+      <p class="values__subtitle">Manage reusable reply templates for a project.</p>
+    </div>
+
+    <div class="values__controls">
+      <select
+        *ngIf="showProjectDropdown"
+        class="select"
+        [value]="selectedProjectId ?? ''"
+        (change)="setProject(($any($event.target)).value)"
+        aria-label="Project filter"
+      >
+        <option *ngFor="let p of projects" [value]="p.id">
+          {{ p.shortName }}
+        </option>
+      </select>
+
+      <button
+        type="button"
+        class="primary"
+        [disabled]="selectedProjectId == null"
+        (click)="openCreateModal()"
+      >
+        <span class="material-symbols-outlined">add</span>
+        Create template
+      </button>
+    </div>
+  </header>
+
+  <app-modal
+    *ngIf="isModalOpen"
+    [title]="modalMode === 'edit' ? 'Edit answer template' : 'Create answer template'"
+    (closed)="closeModal()"
+  >
+    <form
+      class="create-form"
+      [formGroup]="templateForm"
+      (ngSubmit)="submitTemplate()"
+    >
+      <section class="modal-section">
+        <h3 class="modal-section__title">Template details</h3>
+
+        <div class="fields-grid">
+          <label class="field field--full">
+            <span class="field__header">
+              <span class="field__label">Name</span>
+              <span class="field__counter">
+                {{ templateForm.controls.name.value.length }}/100
+              </span>
+            </span>
+            <input
+              class="field__control"
+              type="text"
+              formControlName="name"
+              maxlength="100"
+              placeholder="E.g. Closing greeting"
+            />
+            <span
+              class="field__error"
+              *ngIf="templateForm.controls.name.touched && templateForm.controls.name.invalid"
+            >
+              Name is required (max 100 characters).
+            </span>
+          </label>
+
+          <label class="field field--full">
+            <span class="field__header">
+              <span class="field__label">Content</span>
+              <span class="field__counter">
+                {{ templateForm.controls.content.value.length }}/10000
+              </span>
+            </span>
+            <textarea
+              class="field__control field__control--textarea"
+              formControlName="content"
+              maxlength="10000"
+              rows="8"
+              placeholder="Write the template body…"
+            ></textarea>
+            <span
+              class="field__error"
+              *ngIf="templateForm.controls.content.touched && templateForm.controls.content.invalid"
+            >
+              Content is required (max 10000 characters).
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="closeModal()">
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="templateForm.invalid || isSaving"
+        >
+          <span class="material-symbols-outlined">
+            {{ modalMode === 'edit' ? 'save' : 'add' }}
+          </span>
+          {{
+            isSaving
+              ? (modalMode === 'edit' ? 'Saving…' : 'Creating…')
+              : (modalMode === 'edit' ? 'Save changes' : 'Create template')
+          }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+
+  <div class="values__status" *ngIf="isLoading">
+    <div class="status status--muted">Loading templates…</div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" aria-label="Answer templates table">
+      <thead>
+        <tr>
+          <th class="col-id">ID</th>
+          <th>Name</th>
+          <th>Content</th>
+          <th class="col-status">Status</th>
+          <th class="col-actions">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let t of (templates$ | async); trackBy: trackById">
+          <td class="mono">{{ t.id }}</td>
+          <td>{{ t.name }}</td>
+          <td class="content-cell" [title]="t.content">
+            {{ contentPreview(t.content) }}
+          </td>
+          <td class="col-status">
+            <span
+              class="status-pill"
+              [class.status-pill--active]="isActive(t)"
+              [class.status-pill--inactive]="!isActive(t)"
+            >
+              {{ statusLabel(t) }}
+            </span>
+          </td>
+          <td class="col-actions">
+            <div class="actions">
+              <button
+                type="button"
+                class="icon-btn icon-btn--secondary"
+                title="Edit"
+                aria-label="Edit"
+                (click)="openEditModal(t)"
+              >
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button
+                type="button"
+                class="icon-btn icon-btn--secondary"
+                [disabled]="togglingIds.has(t.id!)"
+                [title]="isActive(t) ? 'Deactivate' : 'Activate'"
+                [attr.aria-label]="isActive(t) ? 'Deactivate' : 'Activate'"
+                (click)="toggleStatus(t)"
+              >
+                <span class="material-symbols-outlined">
+                  {{ isActive(t) ? 'toggle_on' : 'toggle_off' }}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="icon-btn icon-btn--danger"
+                [disabled]="deletingIds.has(t.id!)"
+                title="Delete"
+                aria-label="Delete"
+                (click)="requestDelete(t)"
+              >
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <tr
+          *ngIf="!isLoading && ((templates$ | async)?.length ?? 0) === 0"
+        >
+          <td class="empty" colspan="5">No answer templates found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

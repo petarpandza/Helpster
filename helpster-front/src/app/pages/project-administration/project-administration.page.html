@@ -23,6 +23,15 @@
       <span class="material-symbols-outlined tab__icon">tune</span>
       Manage project field values
     </a>
+    <a
+      class="tab"
+      routerLink="answerTemplates"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+    >
+      <span class="material-symbols-outlined tab__icon">description</span>
+      Manage answer templates
+    </a>
   </div>
 
   <router-outlet></router-outlet>

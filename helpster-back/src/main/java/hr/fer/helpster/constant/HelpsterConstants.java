@@ -43,4 +43,11 @@ public class HelpsterConstants {
     public static final long FUNCTION_FIELD_VALUE_ADMIN = 19L;
     public static final long FUNCTION_TEMPLATE_ADMIN = 20L;
     public static final long FUNCTION_USER_ADMIN = 21L;
+
+    /** Visible to regular users; considered "live". */
+    public static final int STATUS_ACTIVE = 1;
+    /** Hidden from regular list; still visible to admins. */
+    public static final int STATUS_INACTIVE = 2;
+    /** Soft-deleted; hidden from all listings. */
+    public static final int STATUS_DELETED = 0;
 }

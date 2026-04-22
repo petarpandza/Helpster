@@ -4,26 +4,40 @@
     <p>Browse tickets.</p>
   </header>
 
-  <div class="tabs">
-    <a
+  <div class="status" *ngIf="isLoadingTickets || loadTicketsError">
+    <div class="status__muted" *ngIf="isLoadingTickets">Loading tickets…</div>
+    <div class="status__err" *ngIf="loadTicketsError">
+      {{ loadTicketsError }}
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Ticket views">
+    <button
+      type="button"
       class="tab"
-      routerLink="list"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [class.active]="activeView === 'list'"
+      (click)="setActiveView('list')"
     >
       <span class="material-symbols-outlined tab__icon">list_alt</span>
       Ticket list
-    </a>
-    <a
+    </button>
+    <button
+      type="button"
       class="tab"
-      routerLink="overview"
-      routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [class.active]="activeView === 'overview'"
+      (click)="setActiveView('overview')"
     >
       <span class="material-symbols-outlined tab__icon">overview</span>
       Ticket overview
-    </a>
+    </button>
   </div>
 
-  <router-outlet></router-outlet>
+  <div class="views">
+    <div class="view" [class.view--hidden]="activeView !== 'list'">
+      <app-tickets-list-tab [tickets]="tickets"></app-tickets-list-tab>
+    </div>
+    <div class="view" [class.view--hidden]="activeView !== 'overview'">
+      <app-tickets-overview-tab [tickets]="tickets"></app-tickets-overview-tab>
+    </div>
+  </div>
 </section>

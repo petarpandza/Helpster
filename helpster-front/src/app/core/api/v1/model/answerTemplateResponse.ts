@@ -14,6 +14,7 @@ export interface AnswerTemplateResponse {
     name?: string;
     content?: string;
     projectId?: number;
+    active?: number;
     createdAt?: string;
     modifiedAt?: string;
 }

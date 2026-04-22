@@ -1,10 +1,4 @@
 <div class="card">
-  <div class="status" *ngIf="isLoadingTickets || loadTicketsError">
-    <div class="status__muted" *ngIf="isLoadingTickets">Loading tickets…</div>
-    <div class="status__err" *ngIf="loadTicketsError">
-      {{ loadTicketsError }}
-    </div>
-  </div>
   <app-ticket-list-table [tickets]="tickets"></app-ticket-list-table>
 </div>
 

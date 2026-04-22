@@ -20,3 +20,57 @@ body {
     'GRAD' 0,
     'opsz' 24;
 }
+
+/* Dialog theming to match app surface (used via panelClass: 'app-dialog') */
+.cdk-overlay-dark-backdrop,
+.cdk-overlay-backdrop.cdk-overlay-backdrop-showing {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.app-dialog .mat-mdc-dialog-container {
+  --mdc-dialog-container-color: #0e1328;
+  --mdc-dialog-subhead-color: #ffffff;
+  --mdc-dialog-supporting-text-color: #d7dbff;
+  padding: 0;
+}
+
+.app-dialog .mat-mdc-dialog-surface {
+  background-color: #0e1328 !important;
+  color: #e8eaf1;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 40px;
+  box-shadow: 0 18px 70px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  padding: 0;
+}
+
+.app-dialog .mat-mdc-dialog-content {
+  padding: 0;
+  max-height: unset;
+  color: inherit;
+}
+
+.app-dialog .mat-mdc-dialog-actions {
+  padding: 0;
+  min-height: 0;
+}
+
+/* Notification snackbar severity styles */
+.snackbar-success .mdc-snackbar__surface { background: #1b5e20 !important; color: #fff !important; }
+.snackbar-info .mdc-snackbar__surface    { background: #0d47a1 !important; color: #fff !important; }
+.snackbar-warn .mdc-snackbar__surface    { background: #e65100 !important; color: #fff !important; }
+.snackbar-error .mdc-snackbar__surface   { background: #b71c1c !important; color: #fff !important; }
+
+.snackbar-success .mdc-snackbar__label,
+.snackbar-info .mdc-snackbar__label,
+.snackbar-warn .mdc-snackbar__label,
+.snackbar-error .mdc-snackbar__label {
+  color: #fff !important;
+}
+
+.snackbar-success .mat-mdc-snack-bar-action,
+.snackbar-info .mat-mdc-snack-bar-action,
+.snackbar-warn .mat-mdc-snack-bar-action,
+.snackbar-error .mat-mdc-snack-bar-action {
+  color: rgba(255, 255, 255, 0.8) !important;
+}

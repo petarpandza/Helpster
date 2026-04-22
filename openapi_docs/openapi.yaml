@@ -57,6 +57,16 @@ paths:
   # ── Answer Template ──
   /answerTemplate/getTemplatesForProject/{projectId}:
     $ref: "answer-template.yaml#/paths/getTemplatesForProject~1{projectId}"
+  /answerTemplate/getTemplatesForProjectAdmin/{projectId}:
+    $ref: "answer-template.yaml#/paths/getTemplatesForProjectAdmin~1{projectId}"
+  /answerTemplate/toggleAnswerTemplateStatus/{id}:
+    $ref: "answer-template.yaml#/paths/toggleAnswerTemplateStatus~1{id}"
+  /answerTemplate/createAnswerTemplate:
+    $ref: "answer-template.yaml#/paths/createAnswerTemplate"
+  /answerTemplate/updateAnswerTemplate:
+    $ref: "answer-template.yaml#/paths/updateAnswerTemplate"
+  /answerTemplate/deleteAnswerTemplate/{id}:
+    $ref: "answer-template.yaml#/paths/deleteAnswerTemplate~1{id}"
 
   # ── User ──
   /user/checkUnique:

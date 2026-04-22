@@ -6,6 +6,7 @@ import { UserAdministrationPageComponent } from './pages/user-administration/use
 import { ProjectAdministrationPageComponent } from './pages/project-administration/project-administration.page';
 import { ProjectListTabComponent } from './pages/project-administration/project-list-tab/project-list-tab.component';
 import { ProjectFieldValuesTabComponent } from './pages/project-administration/project-field-values-tab/project-field-values-tab.component';
+import { AnswerTemplatesTabComponent } from './pages/project-administration/answer-templates-tab/answer-templates-tab.component';
 import { TicketsPageComponent } from './pages/tickets/tickets.page';
 import { TicketsListTabComponent } from './pages/tickets/tickets-list-tab/tickets-list-tab.component';
 import { TicketsOverviewTabComponent } from './pages/tickets/tickets-overview-tab/tickets-overview-tab.component';
@@ -53,6 +54,11 @@ export const routes: Routes = [
         path: 'projectFieldValues',
         component: ProjectFieldValuesTabComponent,
         title: 'Project Field Values',
+      },
+      {
+        path: 'answerTemplates',
+        component: AnswerTemplatesTabComponent,
+        title: 'Answer Templates',
       },
     ],
   },

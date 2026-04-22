@@ -17,6 +17,23 @@
   opacity: 0.85;
 }
 
+.status {
+  font-size: 13px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  margin-bottom: 0.75rem;
+}
+
+.status__muted {
+  opacity: 0.85;
+}
+
+.status__err {
+  color: #ffb4b4;
+}
+
 .tabs {
   display: flex;
   gap: 0.5rem;
@@ -47,5 +64,17 @@
 .tab__icon {
   font-size: 20px;
   line-height: 1;
+}
+
+.views {
+  position: relative;
+}
+
+.view {
+  width: 100%;
+}
+
+.view--hidden {
+  display: none;
 }
 

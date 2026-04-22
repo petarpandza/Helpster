@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { TicketResponse } from '../../../core/api/v1/model/ticketResponse';
 
 @Component({
   selector: 'app-tickets-overview-tab',
@@ -8,6 +9,8 @@ import { Component } from '@angular/core';
   templateUrl: './tickets-overview-tab.component.html',
   styleUrl: './tickets-overview-tab.component.scss',
 })
-export class TicketsOverviewTabComponent {}
+export class TicketsOverviewTabComponent {
+  @Input() tickets: TicketResponse[] = [];
+}
 
 

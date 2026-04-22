@@ -1,3 +1,4 @@
+export * from './answerTemplateRequest';
 export * from './answerTemplateResponse';
 export * from './articleRequest';
 export * from './articleResponse';
