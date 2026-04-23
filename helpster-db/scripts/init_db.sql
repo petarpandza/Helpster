@@ -173,10 +173,10 @@ OVERRIDING SYSTEM VALUE VALUES
 
 -- 6. Ticket Statuses
 INSERT INTO ticket_status (id, name, icon) VALUES
-(1, 'New Ticket',              'fiber_new'),
+(1, 'New Ticket',              'release_alert'),
 (2, 'In Analysis',             'search'),
-(3, 'In Development',          'code'),
-(4, 'Additional Info Required', 'help_outline'),
+(3, 'In Development',          'handyman'),
+(4, 'Additional Info Required', 'info'),
 (5, 'Answered',                'question_answer'),
 (6, 'Cancelled',               'cancel'),
 (7, 'Closed',                  'check_circle');
