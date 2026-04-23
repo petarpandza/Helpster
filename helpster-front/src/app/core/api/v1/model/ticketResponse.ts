@@ -10,7 +10,7 @@
 
 
 export interface TicketResponse { 
-    id?: string;
+    id?: number;
     title?: string;
     projectShortName?: string;
     authorUsername?: string;

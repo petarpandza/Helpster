@@ -4,11 +4,8 @@
     <p>Browse tickets.</p>
   </header>
 
-  <div class="status" *ngIf="isLoadingTickets || loadTicketsError">
+  <div class="status" *ngIf="isLoadingTickets">
     <div class="status__muted" *ngIf="isLoadingTickets">Loading tickets…</div>
-    <div class="status__err" *ngIf="loadTicketsError">
-      {{ loadTicketsError }}
-    </div>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Ticket views">
@@ -37,7 +34,29 @@
       <app-tickets-list-tab [tickets]="tickets"></app-tickets-list-tab>
     </div>
     <div class="view" [class.view--hidden]="activeView !== 'overview'">
-      <app-tickets-overview-tab [tickets]="tickets"></app-tickets-overview-tab>
+      <div class="actions-header">
+        <h4>Actions</h4>
+        <div class="actions-header__buttons">
+          <button
+            type="button"
+            class="action-btn"
+            *ngFor="let action of actionOrder"
+            [disabled]="getActionState(action).disabled"
+            [class.action-btn--disabled]="getActionState(action).disabled"
+            [attr.title]="actionMeta[action].label"
+            [attr.aria-label]="actionMeta[action].label"
+            [class.action-btn--hidden]="!getActionState(action).show"
+          >
+            <span class="material-symbols-outlined action-btn__icon">{{
+              actionMeta[action].icon
+            }}</span>
+          </button>
+        </div>
+      </div>
+      <app-tickets-overview-tab
+        [tickets]="tickets"
+        (selectedTicketChange)="onOverviewTicketSelected($event)"
+      ></app-tickets-overview-tab>
     </div>
   </div>
 </section>

@@ -1,3 +1,106 @@
-<div class="card"></div>
+<section class="overview">
+  <aside class="panel panel--list">
+    <header class="panel__header">
+      <h3>Tickets</h3>
+      <span class="panel__count">{{ tickets.length }}</span>
+    </header>
+
+    <div class="ticket-list" *ngIf="tickets.length; else noTickets">
+      <button
+        type="button"
+        class="ticket-item"
+        *ngFor="let ticket of tickets; trackBy: trackByTicketId"
+        [class.ticket-item--selected]="ticket.id === selectedTicketId"
+        (click)="selectTicket(ticket)"
+      >
+        <div class="ticket-item__top">
+          <span class="ticket-item__title">{{ ticket.title || 'Untitled ticket' }}</span>
+          <span
+            class="material-symbols-outlined ticket-item__status-icon"
+            [matTooltip]="ticket.status || 'Unknown'"
+            [matTooltipShowDelay]="50"
+            [matTooltipHideDelay]="0"
+            >{{ ticket.statusIcon || 'help' }}</span
+          >
+        </div>
+        <div class="ticket-item__meta">
+          <span>#{{ ticket.id || 'n/a' }}</span>
+          <span>{{ ticket.authorUsername || 'Unknown author' }}</span>
+        </div>
+      </button>
+    </div>
+  </aside>
+
+  <main class="panel panel--main">
+    <ng-container *ngIf="selectedTicket as ticket; else emptySelection">
+      <header class="main-header">
+        <h2>{{ ticket.title || 'Untitled ticket' }}</h2>
+      </header>
+
+      <p class="state-text" *ngIf="isLoadingArticles">Loading articles...</p>
+
+      <div class="article-list" *ngIf="!isLoadingArticles">
+        <article
+          class="article"
+          *ngFor="let article of articles; trackBy: trackByArticleId"
+          [ngClass]="getArticleTypeClass(article)"
+        >
+          <div class="article__header">
+            <h5>{{ article.title || 'Untitled article' }}</h5>
+            <span class="article__type">{{ article.articleTypeName || 'General' }}</span>
+          </div>
+          <p class="article__description">{{ article.description || 'No description.' }}</p>
+          <div class="article__meta">
+            <span>{{ article.creatorUsername || 'Unknown author' }}</span>
+            <span>{{ (article.createdAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
+          </div>
+        </article>
+        <p class="state-text" *ngIf="!articles.length">No articles for this ticket.</p>
+      </div>
+    </ng-container>
+  </main>
+
+  <aside class="panel panel--info">
+    <h3>Additional info</h3>
+    <ng-container *ngIf="selectedTicket as ticket; else noInfo">
+      <div class="info-item">
+        <span class="info-item__label">Ticket id</span>
+        <span>{{ ticket.id || 'n/a' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item__label">Status</span>
+        <span>{{ ticket.status || 'Unknown' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item__label">Project</span>
+        <span>{{ ticket.projectShortName || 'n/a' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item__label">Author</span>
+        <span>{{ ticket.authorUsername || 'n/a' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item__label">Created</span>
+        <span>{{ (ticket.createdAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-item__label">Updated</span>
+        <span>{{ (ticket.modifiedAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
+      </div>
+    </ng-container>
+  </aside>
+</section>
+
+<ng-template #noTickets>
+  <p class="state-text">No tickets available.</p>
+</ng-template>
+
+<ng-template #emptySelection>
+  <p class="state-text">Select a ticket from the left panel.</p>
+</ng-template>
+
+<ng-template #noInfo>
+  <p class="state-text">Ticket details will appear here after selection.</p>
+</ng-template>
 
 

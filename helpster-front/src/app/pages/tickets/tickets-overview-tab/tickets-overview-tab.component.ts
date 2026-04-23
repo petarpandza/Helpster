@@ -1,16 +1,136 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ArticleResponse } from '../../../core/api/v1/model/articleResponse';
 import { TicketResponse } from '../../../core/api/v1/model/ticketResponse';
+import { ArticleService } from '../../../services/article.service';
+import { NotificationService } from '../../../services/notification.service';
 
 @Component({
   selector: 'app-tickets-overview-tab',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatTooltipModule],
   templateUrl: './tickets-overview-tab.component.html',
   styleUrl: './tickets-overview-tab.component.scss',
 })
-export class TicketsOverviewTabComponent {
+export class TicketsOverviewTabComponent implements OnChanges {
+  constructor(
+    private readonly articleService: ArticleService,
+    private readonly notificationService: NotificationService,
+  ) {}
+
   @Input() tickets: TicketResponse[] = [];
+  @Output() selectedTicketChange = new EventEmitter<TicketResponse | null>();
+  selectedTicketId: number | null = null;
+  articles: ArticleResponse[] = [];
+  isLoadingArticles = false;
+
+  get selectedTicket(): TicketResponse | null {
+    if (this.selectedTicketId === null) {
+      return null;
+    }
+    return this.tickets.find((ticket) => ticket.id === this.selectedTicketId) ?? null;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['tickets']) {
+      return;
+    }
+
+    if (!this.tickets.length) {
+      this.selectedTicketId = null;
+      this.articles = [];
+      this.isLoadingArticles = false;
+      this.selectedTicketChange.emit(null);
+      return;
+    }
+
+    const selectedTicketStillExists = this.tickets.some(
+      (ticket) => ticket.id === this.selectedTicketId,
+    );
+
+    if (!selectedTicketStillExists) {
+      this.selectedTicketId = this.tickets[0].id ?? null;
+      this.selectedTicketChange.emit(this.selectedTicket);
+      this.loadArticlesForSelectedTicket();
+      return;
+    }
+
+    this.selectedTicketChange.emit(this.selectedTicket);
+    this.loadArticlesForSelectedTicket();
+  }
+
+  selectTicket(ticket: TicketResponse): void {
+    if (ticket.id === null || ticket.id === undefined) {
+      return;
+    }
+    this.selectedTicketId = ticket.id;
+    this.selectedTicketChange.emit(this.selectedTicket);
+    this.loadArticlesForSelectedTicket();
+  }
+
+  trackByTicketId(index: number, ticket: TicketResponse): number | string {
+    return ticket.id ?? `ticket-${index}`;
+  }
+
+  trackByArticleId(index: number, article: ArticleResponse): number | string {
+    return article.id ?? `article-${index}`;
+  }
+
+  getArticleTypeClass(article: ArticleResponse): string {
+    const type = (article.articleTypeName ?? '').toLowerCase();
+    if (type.includes('new ticket')) {
+      return 'article--new-ticket';
+    }
+    if (type.includes('development')) {
+      return 'article--development';
+    }
+    if (type.includes('additional info draft')) {
+      return 'article--additional-info-draft';
+    }
+    if (type.includes('additional info')) {
+      return 'article--additional-info';
+    }
+    if (type.includes('internal note')) {
+      return 'article--internal';
+    }
+    if (type.includes('public note')) {
+      return 'article--public-note';
+    }
+    if (type.includes('answer draft')) {
+      return 'article--answer-draft';
+    }
+    if (type.includes('answer')) {
+      return 'article--answer';
+    }
+    if (type.includes('worklog')) {
+      return 'article--worklog';
+    }
+
+    return 'article--default';
+  }
+
+  private loadArticlesForSelectedTicket(): void {
+    this.articles = [];
+
+    if (this.selectedTicketId === null) {
+      return;
+    }
+
+    this.isLoadingArticles = true;
+    this.articleService.getArticlesForTicket(this.selectedTicketId).subscribe({
+      next: (articles) => {
+        this.articles = articles ?? [];
+        this.isLoadingArticles = false;
+      },
+      error: (err: any) => {
+        const errorMessage =
+          err?.error?.message ?? err?.message ?? 'Failed to load ticket articles.';
+        this.notificationService.error(errorMessage);
+        this.isLoadingArticles = false;
+      },
+    });
+  }
 }
 
 

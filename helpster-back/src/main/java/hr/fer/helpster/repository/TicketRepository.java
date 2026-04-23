@@ -104,7 +104,7 @@ public class TicketRepository extends AbstractRepository {
                 GET_TICKETS_FOR_PROJECTS,
                 params,
                 (rs, _rowNum) -> new TicketResponse()
-                        .id(String.valueOf(rs.getLong("id")))
+                        .id(rs.getLong("id"))
                         .title(rs.getString("title"))
                         .projectShortName(rs.getString("project_short_name"))
                         .authorUsername(rs.getString("author_username"))
