@@ -35,7 +35,7 @@ export class TicketListTableComponent {
     this.pageIndex = e.pageIndex;
   }
 
-  trackById(_index: number, t: TicketResponse): string {
+  trackById(_index: number, t: TicketResponse): number {
     return t.id!;
   }
 

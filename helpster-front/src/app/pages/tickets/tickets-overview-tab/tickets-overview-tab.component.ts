@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ArticleResponse } from '../../../core/api/v1/model/articleResponse';
 import { TicketResponse } from '../../../core/api/v1/model/ticketResponse';
@@ -29,7 +37,9 @@ export class TicketsOverviewTabComponent implements OnChanges {
     if (this.selectedTicketId === null) {
       return null;
     }
-    return this.tickets.find((ticket) => ticket.id === this.selectedTicketId) ?? null;
+    return (
+      this.tickets.find((ticket) => ticket.id === this.selectedTicketId) ?? null
+    );
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -125,12 +135,12 @@ export class TicketsOverviewTabComponent implements OnChanges {
       },
       error: (err: any) => {
         const errorMessage =
-          err?.error?.message ?? err?.message ?? 'Failed to load ticket articles.';
+          err?.error?.message ??
+          err?.message ??
+          'Failed to load ticket articles.';
         this.notificationService.error(errorMessage);
         this.isLoadingArticles = false;
       },
     });
   }
 }
-
-
