@@ -79,6 +79,8 @@ paths:
     $ref: "user.yaml#/paths/getUsersByProjectId~1{projectId}"
   /user/deleteUser/{id}:
     $ref: "user.yaml#/paths/deleteUser~1{id}"
+  /user/getUserFunctionsForCurrentUser:
+    $ref: "user.yaml#/paths/getUserFunctionsForCurrentUser"
   /user/getUserFunctionsForUser/{userId}:
     $ref: "user.yaml#/paths/getUserFunctionsForUser~1{userId}"
   /user/setUserFunctionsForUser/{userId}:

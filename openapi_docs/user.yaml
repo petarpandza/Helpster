@@ -115,6 +115,26 @@ paths:
             application/json:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+  
+  getUserFunctionsForCurrentUser:
+    get:
+      tags: [user]
+      operationId: getUserFunctionsForCurrentUser
+      responses:
+        "200":
+          description: All user functions for the current user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserFunctionOnProjectResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"  
 
   getUserFunctionsForUser/{userId}:
     get:

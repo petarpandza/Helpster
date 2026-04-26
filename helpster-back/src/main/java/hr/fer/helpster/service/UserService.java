@@ -93,6 +93,12 @@ public class UserService extends AbstractService {
         return userRepository.getUserFunctionsForUser(userId);
     }
 
+    public List<UserFunctionOnProjectResponse> getUserFunctionsForCurrentUser() {
+        Long userId = getAuthUser().getId();
+
+        return userRepository.getUserFunctionsForUser(userId);
+    }
+
     @Transactional
     public List<UserFunctionOnProjectResponse> setUserFunctionsForUser(long userId, List<UserFunctionOnProjectRequest> requests) {
         if (requests == null || requests.isEmpty()) {

@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { OAuthService } from 'angular-oauth2-oidc';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { NavbarComponent } from './layout/navbar/navbar.component';
+import { AccessRightsService } from './services/access-rights.service';
 
 @Component({
   selector: 'app-root',
@@ -13,26 +13,20 @@ import { NavbarComponent } from './layout/navbar/navbar.component';
   styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  helloText = '';
-
   constructor(
     private oauthService: OAuthService,
-    private httpClient: HttpClient
-  ) {}
+    private accessRightsService: AccessRightsService,
+  ) {
+    this.loadCurrentUserFunctionsIntoSession();
+  }
 
   logout() {
     this.oauthService.logOut();
   }
 
-  getHelloText() {
-    this.httpClient
-      .get<{ message: string }>('http://localhost:8080/hello', {
-        headers: {
-          Authorization: `Bearer ${this.oauthService.getAccessToken()}`,
-        },
-      })
-      .subscribe((result) => {
-        this.helloText = result.message;
-      });
+  private loadCurrentUserFunctionsIntoSession(): void {
+    this.accessRightsService.initializeForCurrentUser().subscribe({
+      error: () => this.accessRightsService.clearSessionRights(),
+    });
   }
 }

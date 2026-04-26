@@ -34,6 +34,10 @@ export class UserService {
     return this.userClientService.getUserFunctionsForUser(userId);
   }
 
+  getUserFunctionsForCurrentUser(): Observable<UserFunctionOnProjectResponse[]> {
+    return this.userClientService.getUserFunctionsForCurrentUser();
+  }
+
   setUserFunctionsForUser(userId: number, requests: UserFunctionOnProjectRequest[]): Observable<UserFunctionOnProjectResponse[]> {
     return this.userClientService.setUserFunctionsForUser(userId, requests);
   }

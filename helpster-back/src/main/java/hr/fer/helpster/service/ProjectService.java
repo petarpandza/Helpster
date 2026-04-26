@@ -42,11 +42,6 @@ public class ProjectService extends AbstractService {
             throw new IllegalArgumentException("Invalid project id.");
         }
 
-        boolean isAdmin = getAuthUser().getRoles().contains("project_admin");
-        if (isAdmin) {
-            return projectRepository.getFieldValues(projectId);
-        }
-
         if (projectId == null) {
             throw new IllegalArgumentException("projectId is required.");
         }

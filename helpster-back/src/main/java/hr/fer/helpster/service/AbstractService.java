@@ -1,15 +1,19 @@
 package hr.fer.helpster.service;
 
 import hr.fer.helpster.models.AuthUser;
+import hr.fer.helpster.repository.UserRepository;
 import hr.fer.helpster.security.jwt.CustomJwt;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.util.List;
 import java.util.Objects;
 
 public abstract class AbstractService {
+
+    @Autowired
+    private UserRepository userRepository;
 
     protected String getBearerToken() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -28,34 +32,30 @@ public abstract class AbstractService {
             throw new IllegalStateException("No authenticated user in SecurityContext");
         }
 
+        String keycloakId;
+        String name;
+
         if (authentication instanceof CustomJwt jwtAuth) {
-            String id = jwtAuth.getToken().getSubject();
+            keycloakId = jwtAuth.getToken().getSubject();
 
             String first = jwtAuth.getFirstname();
             String last = jwtAuth.getLastname();
-            String name = (first != null && last != null)
+            name = (first != null && last != null)
                     ? (first + " " + last)
                     : Objects.toString(jwtAuth.getName(), "");
-
-            List<String> roles = jwtAuth.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .filter(Objects::nonNull)
-                    .map(r -> r.startsWith("role_") ? r.substring("role_".length()) : r)
-                    .toList();
-
-            return new AuthUser(id, name, roles);
+        } else {
+            keycloakId = authentication.getName();
+            name = authentication.getName();
         }
 
-        String id = authentication.getName();
-        String name = authentication.getName();
-        List<String> roles = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(Objects::nonNull)
-                .filter(r -> r.startsWith("role_"))
-                .map(r -> r.substring(5)) // "role_".length()
-                .toList();
+        String email = getAuthEmail();
+        String username = getAuthUsername();
 
-        return new AuthUser(id, name, roles);
+        Long userId = userRepository.findUserIdByEmail(email)
+                .or(() -> userRepository.findUserIdByUsername(username))
+                .orElseThrow(() -> new AccessDeniedException("User not found"));
+
+        return new AuthUser(userId, keycloakId, name);
     }
 
     protected String getAuthEmail() {
