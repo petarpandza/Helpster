@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
 import java.util.List;
 
 @Service
@@ -94,6 +95,31 @@ public class UserService extends AbstractService {
 
     public List<UserFunctionOnProjectResponse> getUserFunctionsForUser(long userId) {
         return userRepository.getUserFunctionsForUser(userId);
+    }
+
+    public List<UserFunctionOnProjectResponse> getFunctionsForProject(long userId, long projectId) {
+        return getUserFunctionsForUser(userId).stream()
+                .filter(f -> f.getProjectId() == projectId)
+                .filter(f -> Boolean.TRUE.equals(f.getSelected()))
+                .toList();
+    }
+
+    public boolean hasFunctionOnProject(long userId, long functionId, long projectId) {
+        return getFunctionsForProject(userId, projectId).stream()
+                .anyMatch(f -> f.getUserFunctionId() == functionId);
+    }
+
+    public boolean hasFunctionNameOnProject(long userId, long projectId, String functionName) {
+        if (functionName == null || functionName.isBlank()) {
+            return false;
+        }
+
+        String normalizedFunctionName = functionName.trim().toLowerCase(Locale.ROOT);
+        return getFunctionsForProject(userId, projectId).stream()
+                .map(UserFunctionOnProjectResponse::getUserFunctionName)
+                .filter(name -> name != null && !name.isBlank())
+                .map(name -> name.trim().toLowerCase(Locale.ROOT))
+                .anyMatch(normalizedFunctionName::equals);
     }
 
     public CurrentUserResponse getUserFunctionsForCurrentUser() {

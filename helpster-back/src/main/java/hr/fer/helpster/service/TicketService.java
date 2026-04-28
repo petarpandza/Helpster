@@ -21,14 +21,13 @@ public class TicketService extends AbstractService {
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
+    private final UserService userService;
     private final ProjectRepository projectRepository;
     private final ArticleRepository articleRepository;
     private final EmailService emailService;
 
     @Transactional
     public void createTicket(CreateTicketRequest request) {
-        validateRequest(request);
-
         long authorId = getAuthUser().getId();
         ensureCurrentUserAllocatedToProject(authorId, request.getProjectId());
 
@@ -104,10 +103,11 @@ public class TicketService extends AbstractService {
 
         long projectId = ticket.getProjectId();
 
-        boolean hasAssignFunction = userRepository.getUserFunctionsForUser(currentUserId).stream()
-                .anyMatch(f -> f.getProjectId() == projectId
-                        && f.getUserFunctionId() == HelpsterConstants.FUNCTION_ASSIGN_AGENT
-                        && Boolean.TRUE.equals(f.getSelected()));
+        boolean hasAssignFunction = userService.hasFunctionOnProject(
+                currentUserId,
+                HelpsterConstants.FUNCTION_ASSIGN_AGENT,
+                projectId
+        );
         if (!hasAssignFunction) {
             throw new IllegalArgumentException("You do not have permission to assign agents on this project.");
         }
