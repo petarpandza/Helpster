@@ -1,5 +1,6 @@
 package hr.fer.helpster.repository;
 
+import hr.fer.helpster.constant.HelpsterConstants;
 import hr.fer.helpster.models.UserFunctionOnProjectResponse;
 import hr.fer.helpster.models.UserRequest;
 import hr.fer.helpster.models.UserResponse;
@@ -137,6 +138,32 @@ public class UserRepository extends AbstractRepository {
               AND ufop.active  = 1
             """;
 
+    private static final String GET_AGENTS_FOR_PROJECT = """
+            SELECT
+                u.id         AS user_id,
+                u.email      AS email,
+                u.username   AS username,
+                u.first_name AS first_name,
+                u.last_name  AS last_name,
+                u.created_at AS created_at,
+                u.modified_at AS modified_at,
+                COALESCE(
+                    array_agg(DISTINCT uxp2.project_id) FILTER (WHERE uxp2.project_id IS NOT NULL),
+                    '{}'::bigint[]
+                ) AS project_ids
+            FROM core.user_x_project uxp
+            JOIN core."user" u ON u.id = uxp.user_id
+            JOIN core.user_function_on_project ufop
+                ON ufop.user_id = u.id
+               AND ufop.project_id = uxp.project_id
+               AND ufop.user_function_id = :user_function_id
+               AND ufop.active = 1
+            LEFT JOIN core.user_x_project uxp2 ON uxp2.user_id = u.id
+            WHERE uxp.project_id = :project_id
+            GROUP BY u.id, u.email, u.username, u.first_name, u.last_name, u.created_at, u.modified_at
+            ORDER BY u.id
+            """;
+
     private static final String UPSERT_USER_FUNCTION_ON_PROJECT = """
             INSERT INTO core.user_function_on_project (project_id, user_function_id, user_id, active, created_at, modified_at)
             VALUES (:project_id, :user_function_id, :user_id, :active, NOW(), NOW())
@@ -219,6 +246,13 @@ public class UserRepository extends AbstractRepository {
                 params,
                 new UserFunctionOnProjectResponseMapper()
         );
+    }
+
+    public List<UserResponse> getAgentsForProject(long projectId) {
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("user_function_id", HelpsterConstants.FUNCTION_ANSWER_TICKET);
+        return getNamedParameterJdbcTemplate().query(GET_AGENTS_FOR_PROJECT, params, new UserResponseMapper());
     }
 
     public void upsertUserFunctionsOnProject(long userId, List<SqlParameterSource> batchParams) {

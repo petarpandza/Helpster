@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { CheckUserUniqueResponse, UserRequest, UserResponse, UserClientService, UserFunctionOnProjectResponse, UserFunctionOnProjectRequest } from '../core/api/v1';
+import { CheckUserUniqueResponse, CurrentUserResponse, UserRequest, UserResponse, UserClientService, UserFunctionOnProjectResponse, UserFunctionOnProjectRequest } from '../core/api/v1';
 
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +26,10 @@ export class UserService {
     return this.userClientService.getUsersByProjectId(projectId);
   }
 
+  getAgentsForProject(projectId: number): Observable<UserResponse[]> {
+    return this.userClientService.getAgentsForProject(projectId);
+  }
+
   deleteUser(userId: number): Observable<void> {
     return this.userClientService.deleteUser(userId);
   }
@@ -34,7 +38,7 @@ export class UserService {
     return this.userClientService.getUserFunctionsForUser(userId);
   }
 
-  getUserFunctionsForCurrentUser(): Observable<UserFunctionOnProjectResponse[]> {
+  getUserFunctionsForCurrentUser(): Observable<CurrentUserResponse> {
     return this.userClientService.getUserFunctionsForCurrentUser();
   }
 

@@ -25,7 +25,7 @@
         </div>
         <div class="ticket-item__meta">
           <span>#{{ ticket.id || 'n/a' }}</span>
-          <span>{{ ticket.authorUsername || 'Unknown author' }}</span>
+          <span>{{ ticket.clientUsername || 'Unknown author' }}</span>
         </div>
       </button>
     </div>
@@ -49,7 +49,7 @@
             <h5>{{ article.title || 'Untitled article' }}</h5>
             <span class="article__type">{{ article.articleTypeName || 'General' }}</span>
           </div>
-          <p class="article__description">{{ article.description || 'No description.' }}</p>
+          <p class="article__description" style="white-space: pre-line">{{ article.description || 'No description.' }}</p>
           <div class="article__meta">
             <span>{{ article.creatorUsername || 'Unknown author' }}</span>
             <span>{{ (article.createdAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
@@ -77,7 +77,7 @@
       </div>
       <div class="info-item">
         <span class="info-item__label">Author</span>
-        <span>{{ ticket.authorUsername || 'n/a' }}</span>
+        <span>{{ ticket.clientUsername || 'n/a' }}</span>
       </div>
       <div class="info-item">
         <span class="info-item__label">Created</span>

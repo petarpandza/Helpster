@@ -15,7 +15,6 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class UserService extends AbstractService {
-
     private final UserRepository userRepository;
     private final KeycloakAdminService keycloakAdminService;
 
@@ -71,6 +70,10 @@ public class UserService extends AbstractService {
         return userRepository.getUsersByProjectId(projectId);
     }
 
+    public List<UserResponse> getAgentsForProject(long projectId) {
+        return userRepository.getAgentsForProject(projectId);
+    }
+
     @Transactional
     public void deleteUser(long userId) {
         UserResponse foundUser;
@@ -93,10 +96,17 @@ public class UserService extends AbstractService {
         return userRepository.getUserFunctionsForUser(userId);
     }
 
-    public List<UserFunctionOnProjectResponse> getUserFunctionsForCurrentUser() {
-        Long userId = getAuthUser().getId();
+    public CurrentUserResponse getUserFunctionsForCurrentUser() {
+        AuthUser authUser = getAuthUser();
+        UserResponse user = userRepository.getUserById(authUser.getId());
+        List<UserFunctionOnProjectResponse> functions = userRepository.getUserFunctionsForUser(authUser.getId());
 
-        return userRepository.getUserFunctionsForUser(userId);
+        return new CurrentUserResponse()
+                .userId(authUser.getId())
+                .username(user.getUsername())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .functions(functions);
     }
 
     @Transactional

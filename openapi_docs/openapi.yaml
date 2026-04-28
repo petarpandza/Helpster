@@ -31,6 +31,8 @@ paths:
     $ref: "ticket.yaml#/paths/createTicket"
   /ticket/getTickets:
     $ref: "ticket.yaml#/paths/getTickets"
+  /ticket/assignAgent:
+    $ref: "ticket.yaml#/paths/assignAgent"
 
   # ── Article ──
   /article/getArticlesForTicket/{ticketId}:
@@ -77,6 +79,8 @@ paths:
     $ref: "user.yaml#/paths/getAllUsers"
   /user/getUsersByProjectId/{projectId}:
     $ref: "user.yaml#/paths/getUsersByProjectId~1{projectId}"
+  /user/getAgentsForProject/{projectId}:
+    $ref: "user.yaml#/paths/getAgentsForProject~1{projectId}"
   /user/deleteUser/{id}:
     $ref: "user.yaml#/paths/deleteUser~1{id}"
   /user/getUserFunctionsForCurrentUser:

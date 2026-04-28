@@ -12,8 +12,12 @@
 export interface TicketResponse { 
     id?: number;
     title?: string;
+    projectId?: number;
     projectShortName?: string;
-    authorUsername?: string;
+    clientId?: number;
+    clientUsername?: string;
+    agentId?: number;
+    agentUsername?: string;
     statusId?: number;
     status?: string;
     statusIcon?: string;

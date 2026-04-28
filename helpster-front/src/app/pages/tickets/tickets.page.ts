@@ -1,10 +1,18 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { TicketResponse } from '../../core/api/v1';
 import { TicketService } from '../../services/ticket.service';
 import { NotificationService } from '../../services/notification.service';
+import { AccessRightsService } from '../../services/access-rights.service';
 import { TicketsListTabComponent } from './tickets-list-tab/tickets-list-tab.component';
 import { TicketsOverviewTabComponent } from './tickets-overview-tab/tickets-overview-tab.component';
+import {
+  AssignAgentModalComponent,
+  AssignAgentModalData,
+  AssignAgentModalResult,
+} from './assign-agent-modal/assign-agent-modal.component';
+import { HelpsterConstants } from '../../helpster.constants';
 
 type TicketsView = 'list' | 'overview';
 type TicketActionKey =
@@ -30,6 +38,8 @@ interface TicketActionState {
 export class TicketsPageComponent implements OnInit {
   private readonly ticketService = inject(TicketService);
   private readonly notificationService = inject(NotificationService);
+  private readonly accessRightsService = inject(AccessRightsService);
+  private readonly dialog = inject(MatDialog);
 
   activeView: TicketsView = 'list';
   tickets: TicketResponse[] = [];
@@ -68,6 +78,43 @@ export class TicketsPageComponent implements OnInit {
 
   getActionState(action: TicketActionKey): TicketActionState {
     return this.actionStates[action];
+  }
+
+  onAction(action: TicketActionKey): void {
+    if (action === 'assignAgent') {
+      this.openAssignAgentModal();
+    }
+  }
+
+  private openAssignAgentModal(): void {
+    if (!this.selectedOverviewTicket) return;
+
+    const dialogRef = this.dialog.open<
+      AssignAgentModalComponent,
+      AssignAgentModalData,
+      AssignAgentModalResult
+    >(AssignAgentModalComponent, {
+      width: '540px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: { ticket: this.selectedOverviewTicket },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.updatedTicket) {
+        const idx = this.tickets.findIndex((t) => t.id === result.updatedTicket.id);
+        if (idx !== -1) {
+          this.tickets[idx] = result.updatedTicket;
+          this.tickets = [...this.tickets];
+        }
+        if (this.selectedOverviewTicket?.id === result.updatedTicket.id) {
+          this.selectedOverviewTicket = result.updatedTicket;
+          this.updateActionStates(result.updatedTicket);
+        }
+      }
+    });
   }
 
   private loadTickets(query: { projectId: number }): void {
@@ -110,17 +157,25 @@ export class TicketsPageComponent implements OnInit {
     const status = (ticket.status ?? '').toLowerCase();
     const isClosedTicket =
       status.includes('closed') || status.includes('resolved') || status.includes('done');
+    const canAssignAgent = this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ASSIGN_AGENT, ticket.projectId!);
 
     this.actionStates = {
       addNote: { show: true, disabled: false },
       answerTicket: { show: true, disabled: isClosedTicket },
       supplementTicket: { show: true, disabled: isClosedTicket },
       changeTicketInfo: { show: true, disabled: isClosedTicket },
-      assignAgent: { show: true, disabled: isClosedTicket },
+      assignAgent: { show: canAssignAgent, disabled: false },
       sendToDevelopment: {
         show: true,
         disabled: isClosedTicket || !ticket.projectShortName,
       },
     };
+  }
+
+  private hasAnyFunctionOnProject(projectId: number | undefined): boolean {
+    if (projectId === undefined || projectId === null) {
+      return false;
+    }
+    return this.accessRightsService.getFunctionsForProject(projectId).length > 0;
   }
 }

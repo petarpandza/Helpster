@@ -46,6 +46,7 @@
             [attr.title]="actionMeta[action].label"
             [attr.aria-label]="actionMeta[action].label"
             [class.action-btn--hidden]="!getActionState(action).show"
+            (click)="onAction(action)"
           >
             <span class="material-symbols-outlined action-btn__icon">{{
               actionMeta[action].icon

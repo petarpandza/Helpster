@@ -2,19 +2,18 @@ package hr.fer.helpster.repository;
 
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.TicketResponse;
+import hr.fer.helpster.models.mapper.TicketResponseMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-import java.sql.Timestamp;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
 @Repository
 public class TicketRepository extends AbstractRepository {
+    private static final TicketResponseMapper TICKET_RESPONSE_MAPPER = new TicketResponseMapper();
 
     private static final String INSERT_TICKET = """
             INSERT INTO core.ticket(title, description, project_id, author_id, status_id)
@@ -35,19 +34,60 @@ public class TicketRepository extends AbstractRepository {
               AND f.project_id = :project_id
             """;
 
+    private static final String GET_TICKET_BY_ID = """
+            SELECT
+                t.id           AS id,
+                t.title        AS title,
+                p.id           AS project_id,
+                p.short_name   AS project_short_name,
+                t.author_id    AS client_id,
+                u.username     AS client_username,
+                t.agent_id     AS agent_id,
+                a.username     AS agent_username,
+                ts.id          AS status_id,
+                ts.name        AS status_name,
+                ts.icon        AS status_icon,
+                t.created_at   AS created_at,
+                t.modified_at  AS modified_at
+            FROM core.ticket t
+            JOIN core.project p ON p.id = t.project_id
+            LEFT JOIN core."user" u ON u.id = t.author_id
+            LEFT JOIN core."user" a ON a.id = t.agent_id
+            JOIN core.ticket_status ts ON ts.id = t.status_id
+            WHERE t.id = :ticket_id
+            """;
+
+    private static final String UPDATE_TICKET_AGENT = """
+            UPDATE core.ticket
+            SET agent_id = :agent_id, modified_at = NOW()
+            WHERE id = :ticket_id
+            """;
+
+    private static final String UPDATE_TICKET_STATUS = """
+            UPDATE core.ticket
+            SET status_id = :status_id, modified_at = NOW()
+            WHERE id = :ticket_id
+            """;
+
     private static final String GET_TICKETS_FOR_PROJECTS = """
             SELECT
                 t.id           AS id,
                 t.title        AS title,
+                p.id           AS project_id,
                 p.short_name   AS project_short_name,
-                u.username     AS author_username,
+                t.author_id    AS client_id,
+                u.username     AS client_username,
+                t.agent_id     AS agent_id,
+                a.username     AS agent_username,
                 ts.id          AS status_id,
                 ts.name        AS status_name,
                 ts.icon        AS status_icon,
-                t.created_at   AS created_at
+                t.created_at   AS created_at,
+                t.modified_at  AS modified_at
             FROM core.ticket t
             JOIN core.project p ON p.id = t.project_id
             LEFT JOIN core."user" u ON u.id = t.author_id
+            LEFT JOIN core."user" a ON a.id = t.agent_id
             JOIN core.ticket_status ts ON ts.id = t.status_id
             WHERE t.project_id IN (:project_ids)
             ORDER BY t.id DESC
@@ -103,18 +143,25 @@ public class TicketRepository extends AbstractRepository {
         return getNamedParameterJdbcTemplate().query(
                 GET_TICKETS_FOR_PROJECTS,
                 params,
-                (rs, _rowNum) -> new TicketResponse()
-                        .id(rs.getLong("id"))
-                        .title(rs.getString("title"))
-                        .projectShortName(rs.getString("project_short_name"))
-                        .authorUsername(rs.getString("author_username"))
-                        .statusId(rs.getLong("status_id"))
-                        .status(rs.getString("status_name"))
-                        .statusIcon(rs.getString("status_icon"))
-                        .createdAt(toOffsetDateTime(rs.getTimestamp("created_at"))));
+                TICKET_RESPONSE_MAPPER);
     }
 
-    private OffsetDateTime toOffsetDateTime(Timestamp ts) {
-        return ts != null ? ts.toInstant().atOffset(ZoneOffset.UTC) : null;
+    public TicketResponse getTicketById(long ticketId) {
+        var params = new MapSqlParameterSource("ticket_id", ticketId);
+        return getNamedParameterJdbcTemplate().queryForObject(GET_TICKET_BY_ID, params, TICKET_RESPONSE_MAPPER);
+    }
+
+    public void updateTicketAgent(long ticketId, long agentId) {
+        var params = new MapSqlParameterSource()
+                .addValue("ticket_id", ticketId)
+                .addValue("agent_id", agentId);
+        getNamedParameterJdbcTemplate().update(UPDATE_TICKET_AGENT, params);
+    }
+
+    public void updateTicketStatus(long ticketId, long statusId) {
+        var params = new MapSqlParameterSource()
+                .addValue("ticket_id", ticketId)
+                .addValue("status_id", statusId);
+        getNamedParameterJdbcTemplate().update(UPDATE_TICKET_STATUS, params);
     }
 }

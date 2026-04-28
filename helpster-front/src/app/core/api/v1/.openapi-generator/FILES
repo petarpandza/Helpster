@@ -19,8 +19,10 @@ model/answerTemplateResponse.ts
 model/articleRequest.ts
 model/articleResponse.ts
 model/articleTypeResponse.ts
+model/assignAgentRequest.ts
 model/checkUserUniqueResponse.ts
 model/createTicketRequest.ts
+model/currentUserResponse.ts
 model/errorResponse.ts
 model/fieldValueRequest.ts
 model/fieldValueResponse.ts

@@ -95,6 +95,45 @@ paths:
                 items:
                   $ref: "#/components/schemas/UserResponse"
 
+  getAgentsForProject/{projectId}:
+    get:
+      tags: [user]
+      operationId: getAgentsForProject
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of all agents for the project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
   deleteUser/{id}:
     post:
       tags: [user]
@@ -122,13 +161,11 @@ paths:
       operationId: getUserFunctionsForCurrentUser
       responses:
         "200":
-          description: All user functions for the current user
+          description: Current user info with all project functions
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/UserFunctionOnProjectResponse"
+                $ref: "#/components/schemas/CurrentUserResponse"
         "400":
           description: Validation error
           content:
@@ -256,6 +293,23 @@ components:
           format: int64
         selected:
           type: boolean
+
+    CurrentUserResponse:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        functions:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserFunctionOnProjectResponse"
 
     UserFunctionOnProjectResponse:
       type: object

@@ -45,7 +45,12 @@ public class UserController implements UserApi {
     }
 
     @Override
-    public ResponseEntity<List<UserFunctionOnProjectResponse>> getUserFunctionsForCurrentUser() {
+    public ResponseEntity<List<UserResponse>> getAgentsForProject(Long projectId) {
+        return ResponseEntity.ok(userService.getAgentsForProject(projectId));
+    }
+
+    @Override
+    public ResponseEntity<CurrentUserResponse> getUserFunctionsForCurrentUser() {
         return ResponseEntity.ok(userService.getUserFunctionsForCurrentUser());
     }
 

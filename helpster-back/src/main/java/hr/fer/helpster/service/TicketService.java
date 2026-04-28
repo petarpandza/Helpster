@@ -1,10 +1,8 @@
 package hr.fer.helpster.service;
 
-import hr.fer.helpster.models.CreateTicketRequest;
-import hr.fer.helpster.models.GetTicketsRequest;
-import hr.fer.helpster.models.ProjectFieldResponse;
-import hr.fer.helpster.models.ProjectResponse;
-import hr.fer.helpster.models.TicketResponse;
+import hr.fer.helpster.constant.HelpsterConstants;
+import hr.fer.helpster.models.*;
+import hr.fer.helpster.repository.ArticleRepository;
 import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.TicketRepository;
 import hr.fer.helpster.repository.UserRepository;
@@ -24,13 +22,14 @@ public class TicketService extends AbstractService {
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
     private final ProjectRepository projectRepository;
+    private final ArticleRepository articleRepository;
     private final EmailService emailService;
 
     @Transactional
     public void createTicket(CreateTicketRequest request) {
         validateRequest(request);
 
-        long authorId = getCurrentUserIdFromDb();
+        long authorId = getAuthUser().getId();
         ensureCurrentUserAllocatedToProject(authorId, request.getProjectId());
 
         List<ProjectFieldResponse> projectFields = projectRepository.getProjectFields(request.getProjectId());
@@ -77,7 +76,7 @@ public class TicketService extends AbstractService {
             throw new IllegalArgumentException("Invalid projectId.");
         }
 
-        long userId = getCurrentUserIdFromDb();
+        long userId = getAuthUser().getId();
 
         if (request.getProjectId() == 0) {
             List<ProjectResponse> projects = projectRepository.getProjectsForUser(userId);
@@ -92,34 +91,69 @@ public class TicketService extends AbstractService {
         return ticketRepository.getTicketsForProjects(List.of(request.getProjectId()));
     }
 
-    private void validateRequest(CreateTicketRequest r) {
-        if (r == null)
-            throw new IllegalArgumentException("Request is required.");
-        if (r.getProjectId() <= 0)
-            throw new IllegalArgumentException("projectId is required.");
-        if (r.getTitle() == null || r.getTitle().isBlank() || r.getTitle().trim().length() > 200) {
-            throw new IllegalArgumentException("title is required (max 200).");
+    @Transactional
+    public TicketResponse assignAgent(AssignAgentRequest request) {
+        long currentUserId = getAuthUser().getId();
+
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(request.getTicketId());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
         }
-        if (r.getDescription() == null || r.getDescription().isBlank() || r.getDescription().trim().length() > 10000) {
-            throw new IllegalArgumentException("description is required (max 10000).");
+
+        long projectId = ticket.getProjectId();
+
+        boolean hasAssignFunction = userRepository.getUserFunctionsForUser(currentUserId).stream()
+                .anyMatch(f -> f.getProjectId() == projectId
+                        && f.getUserFunctionId() == HelpsterConstants.FUNCTION_ASSIGN_AGENT
+                        && Boolean.TRUE.equals(f.getSelected()));
+        if (!hasAssignFunction) {
+            throw new IllegalArgumentException("You do not have permission to assign agents on this project.");
         }
-        if (r.getFieldValueIds() == null || r.getFieldValueIds().isEmpty() || r.getFieldValueIds().size() > 6) {
-            throw new IllegalArgumentException("fieldValueIds must contain between 1 and 6 items.");
+
+        List<UserResponse> agents = userRepository.getAgentsForProject(projectId);
+        boolean isValidAgent = agents.stream().anyMatch(a -> request.getAgentId().equals(a.getId()));
+        if (!isValidAgent) {
+            throw new IllegalArgumentException("Selected user is not a valid agent for this project.");
         }
-        for (Long id : r.getFieldValueIds()) {
-            if (id == null || id <= 0)
-                throw new IllegalArgumentException("fieldValueIds contains an invalid id.");
+
+        String previousAgentUsername = ticket.getAgentUsername();
+
+        ticketRepository.updateTicketAgent(request.getTicketId(), request.getAgentId());
+
+        if (ticket.getStatusId() == HelpsterConstants.STATUS_NEW_TICKET) {
+            ticketRepository.updateTicketStatus(request.getTicketId(), HelpsterConstants.STATUS_IN_ANALYSIS);
         }
+
+        String newAgentUsername = userRepository.getUserById(request.getAgentId()).getUsername();
+        String articleDescription = buildAgentChangeDescription(previousAgentUsername, newAgentUsername, request.getAssignMessage());
+
+        ArticleRequest articleRequest = new ArticleRequest()
+                .title("Agent Change")
+                .description(articleDescription)
+                .ticketId(request.getTicketId())
+                .articleTypeId(HelpsterConstants.ARTICLE_AGENT_CHANGE);
+        articleRepository.insertArticle(articleRequest, currentUserId);
+
+        return ticketRepository.getTicketById(request.getTicketId());
     }
 
-    private long getCurrentUserIdFromDb() {
-        String email = getAuthEmail();
-        String username = getAuthUsername();
+    private String buildAgentChangeDescription(String previousAgent, String newAgent, String assignMessage) {
+        String text;
+        if (previousAgent == null || previousAgent.isBlank()) {
+            text = "Agent assigned: " + newAgent;
+        } else {
+            text = "Agent changed from " + previousAgent + " to " + newAgent;
+        }
 
-        return userRepository.findUserIdByEmail(email)
-                .or(() -> userRepository.findUserIdByUsername(username))
-                .orElseThrow(() -> new IllegalArgumentException("User not found in database."));
-    }    private void ensureCurrentUserAllocatedToProject(long userId, long projectId) {
+        if (assignMessage != null && !assignMessage.isBlank()) {
+            text += "\n\n" + assignMessage.trim();
+        }
+        return text;
+    }
+
+    private void ensureCurrentUserAllocatedToProject(long userId, long projectId) {
         if (!projectRepository.isUserAllocatedToProject(userId, projectId)) {
             throw new IllegalArgumentException("User is not allocated to this project.");
         }

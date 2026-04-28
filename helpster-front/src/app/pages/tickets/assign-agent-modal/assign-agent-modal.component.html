@@ -1,0 +1,76 @@
+<div class="modal">
+  <header class="modal__header">
+    <h2 class="modal__title" mat-dialog-title>Assign agent</h2>
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="close()"
+      aria-label="Close"
+    >
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </header>
+
+  <div class="modal__body" mat-dialog-content>
+    <div class="field">
+      <label class="field__label" for="agentSelect">Agent</label>
+      <div class="field__row">
+        <select
+          id="agentSelect"
+          class="field__select"
+          [(ngModel)]="selectedAgentId"
+          [disabled]="isLoadingAgents || isSubmitting"
+        >
+          <option [ngValue]="null" disabled>
+            {{ isLoadingAgents ? 'Loading agents…' : '— Select an agent —' }}
+          </option>
+          <option *ngFor="let agent of agents" [ngValue]="agent.id">
+            {{ agent.firstName }} {{ agent.lastName }} ({{ agent.username }})
+          </option>
+        </select>
+        <button
+          type="button"
+          class="assign-self-btn"
+          (click)="onAssignToMyself()"
+          [disabled]="isLoadingAgents || isSubmitting"
+          title="Assign to myself"
+        >
+          <span class="material-symbols-outlined">person</span>
+          Assign to me
+        </button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="assignMessage">
+        Message
+        <span class="field__hint">(optional, max {{ maxMessageLength }} chars)</span>
+      </label>
+      <textarea
+        id="assignMessage"
+        class="field__textarea"
+        [(ngModel)]="assignMessage"
+        [maxlength]="maxMessageLength"
+        [disabled]="isSubmitting"
+        placeholder="Add a message for the assigned agent…"
+        rows="4"
+      ></textarea>
+      <span class="field__counter">{{ assignMessage.length }} / {{ maxMessageLength }}</span>
+    </div>
+  </div>
+
+  <div class="modal__actions" mat-dialog-actions>
+    <button type="button" class="secondary" (click)="close()" [disabled]="isSubmitting">
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="primary"
+      (click)="onSubmit()"
+      [disabled]="selectedAgentId == null || isSubmitting"
+    >
+      <span class="material-symbols-outlined">person_add</span>
+      {{ isSubmitting ? 'Assigning…' : 'Assign' }}
+    </button>
+  </div>
+</div>

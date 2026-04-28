@@ -1,17 +1,27 @@
 import { Injectable } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
-import { UserFunctionOnProjectResponse } from '../core/api/v1';
+import { CurrentUserResponse, UserFunctionOnProjectResponse } from '../core/api/v1';
 import { UserService } from './user.service';
 
 type ProjectFunctionsMap = Record<number, UserFunctionOnProjectResponse[]>;
 
+export interface CurrentUserInfo {
+  userId: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AccessRightsService {
   private static readonly SESSION_KEY = 'currentUserProjectFunctions';
+  private static readonly USER_SESSION_KEY = 'currentUserInfo';
   private currentUserProjectFunctions: ProjectFunctionsMap = {};
+  private currentUserInfo: CurrentUserInfo | null = null;
 
   constructor(private readonly userService: UserService) {
     this.currentUserProjectFunctions = this.readFromSession();
+    this.currentUserInfo = this.readUserInfoFromSession();
   }
 
   initializeForUser(userId: number): Observable<ProjectFunctionsMap> {
@@ -23,9 +33,18 @@ export class AccessRightsService {
 
   initializeForCurrentUser(): Observable<ProjectFunctionsMap> {
     return this.userService.getUserFunctionsForCurrentUser().pipe(
-      map((functions) => this.buildProjectFunctionsMap(functions ?? [])),
+      tap((response: CurrentUserResponse) => this.setCurrentUserInfo(response)),
+      map((response: CurrentUserResponse) => this.buildProjectFunctionsMap(response.functions ?? [])),
       tap((projectFunctionsMap) => this.setProjectFunctionsMap(projectFunctionsMap)),
     );
+  }
+
+  getCurrentUserId(): number | null {
+    return this.currentUserInfo?.userId ?? null;
+  }
+
+  getCurrentUserInfo(): CurrentUserInfo | null {
+    return this.currentUserInfo;
   }
 
   setUserFunctionsForSession(functions: UserFunctionOnProjectResponse[]): void {
@@ -50,7 +69,7 @@ export class AccessRightsService {
     return this.currentUserProjectFunctions[projectId] ?? [];
   }
 
-  hasFunctionOnProject(projectId: number, functionId: number): boolean {
+  hasFunctionOnProject(functionId: number, projectId: number): boolean {
     return this.getFunctionsForProject(projectId).some(
       (f) => f.userFunctionId === functionId && f.selected !== false,
     );
@@ -71,7 +90,9 @@ export class AccessRightsService {
 
   clearSessionRights(): void {
     this.currentUserProjectFunctions = {};
+    this.currentUserInfo = null;
     sessionStorage.removeItem(AccessRightsService.SESSION_KEY);
+    sessionStorage.removeItem(AccessRightsService.USER_SESSION_KEY);
   }
 
   private setProjectFunctionsMap(projectFunctionsMap: ProjectFunctionsMap): void {
@@ -99,6 +120,21 @@ export class AccessRightsService {
     }, {});
   }
 
+  private setCurrentUserInfo(response: CurrentUserResponse): void {
+    if (response.userId != null) {
+      this.currentUserInfo = {
+        userId: response.userId,
+        username: response.username ?? '',
+        firstName: response.firstName ?? '',
+        lastName: response.lastName ?? '',
+      };
+      sessionStorage.setItem(
+        AccessRightsService.USER_SESSION_KEY,
+        JSON.stringify(this.currentUserInfo),
+      );
+    }
+  }
+
   private readFromSession(): ProjectFunctionsMap {
     const raw = sessionStorage.getItem(AccessRightsService.SESSION_KEY);
     if (!raw) {
@@ -109,6 +145,19 @@ export class AccessRightsService {
       return JSON.parse(raw) as ProjectFunctionsMap;
     } catch {
       return {};
+    }
+  }
+
+  private readUserInfoFromSession(): CurrentUserInfo | null {
+    const raw = sessionStorage.getItem(AccessRightsService.USER_SESSION_KEY);
+    if (!raw) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(raw) as CurrentUserInfo;
+    } catch {
+      return null;
     }
   }
 }

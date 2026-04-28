@@ -40,6 +40,24 @@ paths:
                 items:
                   $ref: "#/components/schemas/TicketResponse"
 
+  assignAgent:
+    post:
+      tags: [ticket]
+      operationId: assignAgent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignAgentRequest"
+      responses:
+        "200":
+          description: Assigned agent to ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+
 components:
   schemas:
     CreateTicketRequest:
@@ -65,6 +83,18 @@ components:
           type: integer
           format: int64
 
+    AssignAgentRequest:
+      type: object
+      properties:
+        ticketId:
+          type: integer
+          format: int64
+        agentId:
+          type: integer
+          format: int64
+        assignMessage:
+          type: string
+
     TicketResponse:
       type: object
       properties:
@@ -73,9 +103,20 @@ components:
           format: int64
         title:
           type: string
+        projectId:
+          type: integer
+          format: int64
         projectShortName:
           type: string
-        authorUsername:
+        clientId:
+          type: integer
+          format: int64
+        clientUsername:
+          type: string
+        agentId:
+          type: integer
+          format: int64
+        agentUsername:
           type: string
         statusId:
           type: integer

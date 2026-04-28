@@ -1,0 +1,38 @@
+package hr.fer.helpster.validator;
+
+import hr.fer.helpster.models.AssignAgentRequest;
+import hr.fer.helpster.models.CreateTicketRequest;
+
+public class TicketValidator {
+
+    public static void validateCreate(CreateTicketRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getProjectId() <= 0)
+            throw new IllegalArgumentException("projectId is required.");
+        if (request.getTitle() == null || request.getTitle().isBlank() || request.getTitle().trim().length() > 200) {
+            throw new IllegalArgumentException("title is required (max 200).");
+        }
+        if (request.getDescription() == null || request.getDescription().isBlank() || request.getDescription().trim().length() > 10000) {
+            throw new IllegalArgumentException("description is required (max 10000).");
+        }
+        if (request.getFieldValueIds() == null || request.getFieldValueIds().isEmpty() || request.getFieldValueIds().size() > 6) {
+            throw new IllegalArgumentException("fieldValueIds must contain between 1 and 6 items.");
+        }
+        for (Long id : request.getFieldValueIds()) {
+            if (id == null || id <= 0)
+                throw new IllegalArgumentException("fieldValueIds contains an invalid id.");
+        }
+    }
+
+    public static void validateAssignAgent(AssignAgentRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getTicketId() == null || request.getTicketId() <= 0)
+            throw new IllegalArgumentException("ticketId is required.");
+        if (request.getAgentId() == null || request.getAgentId() <= 0)
+            throw new IllegalArgumentException("agentId is required.");
+        if (request.getAssignMessage() != null && request.getAssignMessage().length() > 5000)
+            throw new IllegalArgumentException("assignMessage must be at most 5000 characters.");
+    }
+}
