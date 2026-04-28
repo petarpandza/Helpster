@@ -139,6 +139,51 @@ public class TicketService extends AbstractService {
         return ticketRepository.getTicketById(request.getTicketId());
     }
 
+    @Transactional
+    public TicketResponse sendToDevelopment(SendToDevelopmentRequest request) {
+        long currentUserId = getAuthUser().getId();
+
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(request.getTicketId());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
+        }
+
+        long projectId = ticket.getProjectId();
+        boolean hasSendToDevelopmentFunction = userService.hasFunctionOnProject(
+                currentUserId,
+                HelpsterConstants.FUNCTION_SEND_TO_DEVELOPMENT,
+                projectId
+        );
+        if (!hasSendToDevelopmentFunction) {
+            throw new IllegalArgumentException("You do not have permission to send tickets to development on this project.");
+        }
+
+        if (ticket.getStatusId() == HelpsterConstants.STATUS_NEW_TICKET) {
+            throw new IllegalArgumentException("New tickets cannot be sent to development.");
+        }
+        if (ticket.getStatusId() == HelpsterConstants.STATUS_CLOSED) {
+            throw new IllegalArgumentException("Closed tickets cannot be sent to development.");
+        }
+
+        ticketRepository.updateTicketStatus(request.getTicketId(), HelpsterConstants.STATUS_IN_DEVELOPMENT);
+
+        String articleDescription = "Ticket sent to development.";
+        if (request.getDevelopmentMessage() != null && !request.getDevelopmentMessage().isBlank()) {
+            articleDescription += "\n\n" + request.getDevelopmentMessage().trim();
+        }
+
+        ArticleRequest articleRequest = new ArticleRequest()
+                .title("Development")
+                .description(articleDescription)
+                .ticketId(request.getTicketId())
+                .articleTypeId(HelpsterConstants.ARTICLE_DEVELOPMENT);
+        articleRepository.insertArticle(articleRequest, currentUserId);
+
+        return ticketRepository.getTicketById(request.getTicketId());
+    }
+
     private String buildAgentChangeDescription(String previousAgent, String newAgent, String assignMessage) {
         String text;
         if (previousAgent == null || previousAgent.isBlank()) {

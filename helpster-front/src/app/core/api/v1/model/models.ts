@@ -14,6 +14,7 @@ export * from './getTicketsRequest';
 export * from './projectFieldResponse';
 export * from './projectRequest';
 export * from './projectResponse';
+export * from './sendToDevelopmentRequest';
 export * from './ticketResponse';
 export * from './ticketStatusResponse';
 export * from './userFunctionOnProjectRequest';

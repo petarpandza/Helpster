@@ -58,6 +58,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/TicketResponse"
 
+  sendToDevelopment:
+    post:
+      tags: [ticket]
+      operationId: sendToDevelopment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendToDevelopmentRequest"
+      responses:
+        "200":
+          description: Sent ticket to development
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+
 components:
   schemas:
     CreateTicketRequest:
@@ -93,6 +111,15 @@ components:
           type: integer
           format: int64
         assignMessage:
+          type: string
+
+    SendToDevelopmentRequest:
+      type: object
+      properties:
+        ticketId:
+          type: integer
+          format: int64
+        developmentMessage:
           type: string
 
     TicketResponse:

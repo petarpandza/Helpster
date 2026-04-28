@@ -2,6 +2,7 @@ package hr.fer.helpster.validator;
 
 import hr.fer.helpster.models.AssignAgentRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
+import hr.fer.helpster.models.SendToDevelopmentRequest;
 
 public class TicketValidator {
 
@@ -34,5 +35,14 @@ public class TicketValidator {
             throw new IllegalArgumentException("agentId is required.");
         if (request.getAssignMessage() != null && request.getAssignMessage().length() > 5000)
             throw new IllegalArgumentException("assignMessage must be at most 5000 characters.");
+    }
+
+    public static void validateSendToDevelopment(SendToDevelopmentRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getTicketId() == null || request.getTicketId() <= 0)
+            throw new IllegalArgumentException("ticketId is required.");
+        if (request.getDevelopmentMessage() != null && request.getDevelopmentMessage().length() > 5000)
+            throw new IllegalArgumentException("developmentMessage must be at most 5000 characters.");
     }
 }

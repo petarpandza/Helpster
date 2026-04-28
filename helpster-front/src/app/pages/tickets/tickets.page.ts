@@ -12,6 +12,11 @@ import {
   AssignAgentModalData,
   AssignAgentModalResult,
 } from './assign-agent-modal/assign-agent-modal.component';
+import {
+  SendToDevelopmentModalComponent,
+  SendToDevelopmentModalData,
+  SendToDevelopmentModalResult,
+} from './send-to-development-modal/send-to-development-modal.component';
 import { HelpsterConstants } from '../../helpster.constants';
 
 type TicketsView = 'list' | 'overview';
@@ -83,6 +88,10 @@ export class TicketsPageComponent implements OnInit {
   onAction(action: TicketActionKey): void {
     if (action === 'assignAgent') {
       this.openAssignAgentModal();
+      return;
+    }
+    if (action === 'sendToDevelopment') {
+      this.openSendToDevelopmentModal();
     }
   }
 
@@ -157,7 +166,12 @@ export class TicketsPageComponent implements OnInit {
     const status = (ticket.status ?? '').toLowerCase();
     const isClosedTicket =
       status.includes('closed') || status.includes('resolved') || status.includes('done');
+    const isNewTicket = ticket.statusId === HelpsterConstants.STATUS_NEW_TICKET;
     const canAssignAgent = this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ASSIGN_AGENT, ticket.projectId!);
+    const canSendToDevelopment = this.accessRightsService.hasFunctionOnProject(
+      HelpsterConstants.FUNCTION_SEND_TO_DEVELOPMENT,
+      ticket.projectId!,
+    );
 
     this.actionStates = {
       addNote: { show: true, disabled: false },
@@ -166,16 +180,40 @@ export class TicketsPageComponent implements OnInit {
       changeTicketInfo: { show: true, disabled: isClosedTicket },
       assignAgent: { show: canAssignAgent, disabled: false },
       sendToDevelopment: {
-        show: true,
-        disabled: isClosedTicket || !ticket.projectShortName,
+        show: canSendToDevelopment,
+        disabled: isClosedTicket || isNewTicket,
       },
     };
   }
 
-  private hasAnyFunctionOnProject(projectId: number | undefined): boolean {
-    if (projectId === undefined || projectId === null) {
-      return false;
-    }
-    return this.accessRightsService.getFunctionsForProject(projectId).length > 0;
+  private openSendToDevelopmentModal(): void {
+    if (!this.selectedOverviewTicket) return;
+
+    const dialogRef = this.dialog.open<
+      SendToDevelopmentModalComponent,
+      SendToDevelopmentModalData,
+      SendToDevelopmentModalResult
+    >(SendToDevelopmentModalComponent, {
+      width: '540px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: { ticket: this.selectedOverviewTicket },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.updatedTicket) {
+        const idx = this.tickets.findIndex((t) => t.id === result.updatedTicket.id);
+        if (idx !== -1) {
+          this.tickets[idx] = result.updatedTicket;
+          this.tickets = [...this.tickets];
+        }
+        if (this.selectedOverviewTicket?.id === result.updatedTicket.id) {
+          this.selectedOverviewTicket = result.updatedTicket;
+          this.updateActionStates(result.updatedTicket);
+        }
+      }
+    });
   }
 }

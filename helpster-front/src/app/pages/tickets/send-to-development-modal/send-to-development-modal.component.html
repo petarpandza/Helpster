@@ -1,0 +1,32 @@
+<div class="modal">
+  <header class="modal__header">
+    <h2 class="modal__title" mat-dialog-title>Send to development</h2>
+  </header>
+
+  <div class="modal__body" mat-dialog-content>
+    <div class="field">
+      <label class="field__label" for="developmentMessage">
+        Message
+        <span class="field__hint">(optional, max {{ maxMessageLength }} chars)</span>
+      </label>
+      <textarea
+        id="developmentMessage"
+        class="field__textarea"
+        [(ngModel)]="developmentMessage"
+        [maxlength]="maxMessageLength"
+        [disabled]="isSubmitting"
+        placeholder="Add a message for development…"
+        rows="6"
+      ></textarea>
+      <span class="field__counter">{{ developmentMessage.length }} / {{ maxMessageLength }}</span>
+    </div>
+  </div>
+
+  <div class="modal__actions" mat-dialog-actions>
+    <button type="button" class="primary" (click)="onSubmit()" [disabled]="isSubmitting">
+      <span class="material-symbols-outlined">bug_report</span>
+      {{ isSubmitting ? 'Sending…' : 'Confirm' }}
+    </button>
+  </div>
+</div>
+

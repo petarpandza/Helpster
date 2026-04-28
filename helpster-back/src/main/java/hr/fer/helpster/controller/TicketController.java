@@ -4,6 +4,7 @@ import hr.fer.helpster.api.TicketApi;
 import hr.fer.helpster.models.AssignAgentRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.GetTicketsRequest;
+import hr.fer.helpster.models.SendToDevelopmentRequest;
 import hr.fer.helpster.models.TicketResponse;
 import hr.fer.helpster.service.TicketService;
 import hr.fer.helpster.validator.TicketValidator;
@@ -34,5 +35,11 @@ public class TicketController implements TicketApi {
     public ResponseEntity<TicketResponse> assignAgent(AssignAgentRequest assignAgentRequest) {
         TicketValidator.validateAssignAgent(assignAgentRequest);
         return ResponseEntity.ok(ticketService.assignAgent(assignAgentRequest));
+    }
+
+    @Override
+    public ResponseEntity<TicketResponse> sendToDevelopment(SendToDevelopmentRequest sendToDevelopmentRequest) {
+        TicketValidator.validateSendToDevelopment(sendToDevelopmentRequest);
+        return ResponseEntity.ok(ticketService.sendToDevelopment(sendToDevelopmentRequest));
     }
 }

@@ -1,6 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AssignAgentRequest, CreateTicketRequest, GetTicketsRequest, TicketClientService, TicketResponse } from '../core/api/v1';
+import {
+  AssignAgentRequest,
+  CreateTicketRequest,
+  GetTicketsRequest,
+  SendToDevelopmentRequest,
+  TicketClientService,
+  TicketResponse,
+} from '../core/api/v1';
 
 
 @Injectable({ providedIn: 'root' })
@@ -17,5 +24,9 @@ export class TicketService {
 
   assignAgent(request: AssignAgentRequest): Observable<TicketResponse> {
     return this.api.assignAgent(request);
+  }
+
+  sendToDevelopment(request: SendToDevelopmentRequest): Observable<TicketResponse> {
+    return this.api.sendToDevelopment(request);
   }
 }
