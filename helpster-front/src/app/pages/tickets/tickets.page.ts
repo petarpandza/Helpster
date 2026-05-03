@@ -1,10 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { TicketResponse } from '../../core/api/v1';
 import { TicketService } from '../../services/ticket.service';
 import { NotificationService } from '../../services/notification.service';
 import { AccessRightsService } from '../../services/access-rights.service';
+import { ArticleService } from '../../services/article.service';
 import { TicketsListTabComponent } from './tickets-list-tab/tickets-list-tab.component';
 import { TicketsOverviewTabComponent } from './tickets-overview-tab/tickets-overview-tab.component';
 import {
@@ -44,7 +45,10 @@ export class TicketsPageComponent implements OnInit {
   private readonly ticketService = inject(TicketService);
   private readonly notificationService = inject(NotificationService);
   private readonly accessRightsService = inject(AccessRightsService);
+  private readonly articleService = inject(ArticleService);
   private readonly dialog = inject(MatDialog);
+  @ViewChild(TicketsOverviewTabComponent)
+  private readonly overviewTabComponent?: TicketsOverviewTabComponent;
 
   activeView: TicketsView = 'list';
   tickets: TicketResponse[] = [];
@@ -86,6 +90,10 @@ export class TicketsPageComponent implements OnInit {
   }
 
   onAction(action: TicketActionKey): void {
+    if (action === 'answerTicket') {
+      this.createAnswerDraftArticle();
+      return;
+    }
     if (action === 'assignAgent') {
       this.openAssignAgentModal();
       return;
@@ -167,6 +175,12 @@ export class TicketsPageComponent implements OnInit {
     const isClosedTicket =
       status.includes('closed') || status.includes('resolved') || status.includes('done');
     const isNewTicket = ticket.statusId === HelpsterConstants.STATUS_NEW_TICKET;
+    const currentUserId = this.accessRightsService.getCurrentUserId();
+    const isCurrentAgent = currentUserId !== null && ticket.agentId === currentUserId;
+    const canAnswerTicket = this.accessRightsService.hasFunctionOnProject(
+      HelpsterConstants.FUNCTION_ANSWER_TICKET,
+      ticket.projectId!,
+    );
     const canAssignAgent = this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ASSIGN_AGENT, ticket.projectId!);
     const canSendToDevelopment = this.accessRightsService.hasFunctionOnProject(
       HelpsterConstants.FUNCTION_SEND_TO_DEVELOPMENT,
@@ -175,7 +189,7 @@ export class TicketsPageComponent implements OnInit {
 
     this.actionStates = {
       addNote: { show: true, disabled: false },
-      answerTicket: { show: true, disabled: isClosedTicket },
+      answerTicket: { show: canAnswerTicket, disabled: isClosedTicket || !isCurrentAgent },
       supplementTicket: { show: true, disabled: isClosedTicket },
       changeTicketInfo: { show: true, disabled: isClosedTicket },
       assignAgent: { show: canAssignAgent, disabled: false },
@@ -215,5 +229,31 @@ export class TicketsPageComponent implements OnInit {
         }
       }
     });
+  }
+
+  private createAnswerDraftArticle(): void {
+    const ticket = this.selectedOverviewTicket;
+    if (!ticket?.id) {
+      return;
+    }
+
+    this.articleService
+      .createArticle({
+        ticketId: ticket.id,
+        articleTypeId: HelpsterConstants.ARTICLE_ANSWER_DRAFT,
+        title: 'Answer draft',
+        description: '',
+      })
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Answer draft article created.');
+          this.overviewTabComponent?.refreshSelectedTicketArticles();
+        },
+        error: (err: any) => {
+          const errorMessage =
+            err?.error?.message ?? err?.message ?? 'Failed to create answer draft article.';
+          this.notificationService.error(errorMessage);
+        },
+      });
   }
 }

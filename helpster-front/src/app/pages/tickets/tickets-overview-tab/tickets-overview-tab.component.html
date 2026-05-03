@@ -45,15 +45,24 @@
           *ngFor="let article of articles; trackBy: trackByArticleId"
           [ngClass]="getArticleTypeClass(article)"
         >
-          <div class="article__header">
-            <h5>{{ article.title || 'Untitled article' }}</h5>
-            <span class="article__type">{{ article.articleTypeName || 'General' }}</span>
-          </div>
-          <p class="article__description" style="white-space: pre-line">{{ article.description || 'No description.' }}</p>
-          <div class="article__meta">
-            <span>{{ article.creatorUsername || 'Unknown author' }}</span>
-            <span>{{ (article.createdAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
-          </div>
+          <ng-container *ngIf="getArticleTypeClass(article) === 'article--answer-draft'; else defaultArticleContent">
+            <app-answer-draft-article
+              [ticket]="ticket"
+              [article]="article"
+              [project]="projectForSelectedTicket"
+            ></app-answer-draft-article>
+          </ng-container>
+          <ng-template #defaultArticleContent>
+            <div class="article__header">
+              <h5>{{ article.title || 'Untitled article' }}</h5>
+              <span class="article__type">{{ article.articleTypeName || 'General' }}</span>
+            </div>
+            <p class="article__description" style="white-space: pre-line">{{ article.description || 'No description.' }}</p>
+            <div class="article__meta">
+              <span>{{ article.creatorUsername || 'Unknown author' }}</span>
+              <span>{{ (article.createdAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
+            </div>
+          </ng-template>
         </article>
         <p class="state-text" *ngIf="!articles.length">No articles for this ticket.</p>
       </div>

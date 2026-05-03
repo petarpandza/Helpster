@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ArticleClientService, ArticleResponse } from '../core/api/v1';
+import { ArticleClientService, ArticleRequest, ArticleResponse } from '../core/api/v1';
 
 @Injectable({ providedIn: 'root' })
 export class ArticleService {
@@ -8,5 +8,9 @@ export class ArticleService {
 
   getArticlesForTicket(ticketId: number): Observable<ArticleResponse[]> {
     return this.articleClientService.getArticlesForTicket(ticketId);
+  }
+
+  createArticle(request: ArticleRequest): Observable<ArticleResponse> {
+    return this.articleClientService.createArticle(request);
   }
 }

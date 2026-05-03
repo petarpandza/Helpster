@@ -1,0 +1,84 @@
+<section class="answer-draft">
+  <div class="article__header">
+    <h5>{{ article.title || "Untitled article" }}</h5>
+  </div>
+
+  <textarea
+    *ngIf="isCurrentAgent"
+    class="article__description answer-draft__textarea"
+    rows="5"
+    [(ngModel)]="draftText"
+    placeholder="Write your answer…"
+  ></textarea>
+
+  <textarea
+    *ngIf="!isCurrentAgent"
+    class="article__description answer-draft__textarea answer-draft__textarea--readonly"
+    rows="5"
+    [value]="article.description || ''"
+    readonly
+    tabindex="-1"
+  ></textarea>
+
+  <ng-container *ngIf="isCurrentAgent">
+    <div class="answer-draft__toolbar">
+      <button
+        type="button"
+        class="answer-draft__icon-btn"
+        aria-label="Delete"
+        matTooltip="Delete"
+        [matTooltipShowDelay]="50"
+        [matTooltipHideDelay]="0"
+      >
+        <span class="material-symbols-outlined">delete</span>
+      </button>
+      <button
+        type="button"
+        class="answer-draft__icon-btn"
+        aria-label="Save"
+        matTooltip="Save"
+        [matTooltipShowDelay]="50"
+        [matTooltipHideDelay]="0"
+      >
+        <span class="material-symbols-outlined">save</span>
+      </button>
+      <div class="answer-draft__toolbar-trailing">
+        <label class="answer-draft__select-wrap">
+          <span class="visually-hidden">Answer template</span>
+          <select class="answer-draft__select" title="Answer drafts">
+            <option value=""></option>
+          </select>
+        </label>
+        <label class="answer-draft__select-wrap">
+          <span class="visually-hidden">Answer type</span>
+          <select
+            class="answer-draft__select answer-draft__select--wide"
+            title="Answer type"
+            [(ngModel)]="answerType"
+          >
+            <option value="answer">Answer</option>
+            <option value="required_additional_information">
+              Required additional information
+            </option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          class="answer-draft__icon-btn"
+          aria-label="Send answer"
+          matTooltip="Send answer"
+          [matTooltipShowDelay]="50"
+          [matTooltipHideDelay]="0"
+        >
+          <span class="material-symbols-outlined">send</span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <div class="article__meta">
+    <span>{{ article.creatorUsername || "Unknown author" }}</span>
+    <span>{{ (displayModifiedAt | date: "dd.MM.yyyy HH:mm") || "n/a" }}</span>
+  </div>
+</section>

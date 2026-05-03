@@ -26,16 +26,12 @@ public class ArticleService extends AbstractService {
     }
 
     public ArticleResponse createArticle(ArticleRequest request) {
-        validateArticle(request);
-        long creatorId = getCurrentUserIdFromDb();
+        long creatorId = getAuthUser().getId();
         long id = articleRepository.insertArticle(request, creatorId);
         return articleRepository.getArticleById(id);
     }
 
     public ArticleResponse editArticle(ArticleRequest request) {
-        if (request.getId() == null || request.getId() <= 0)
-            throw new IllegalArgumentException("Article id is required.");
-        validateArticle(request);
         int updated = articleRepository.updateArticle(request.getId(), request);
         if (updated == 0)
             throw new IllegalArgumentException("Article not found.");
@@ -48,17 +44,6 @@ public class ArticleService extends AbstractService {
         int deleted = articleRepository.deleteArticle(id);
         if (deleted == 0)
             throw new IllegalArgumentException("Article not found.");
-    }
-
-    private void validateArticle(ArticleRequest r) {
-        if (r == null)
-            throw new IllegalArgumentException("Request is required.");
-        if (r.getTicketId() == null || r.getTicketId() <= 0)
-            throw new IllegalArgumentException("ticketId is required.");
-        if (r.getDescription() == null || r.getDescription().isBlank())
-            throw new IllegalArgumentException("description is required.");
-        if (r.getArticleTypeId() == null || r.getArticleTypeId() <= 0)
-            throw new IllegalArgumentException("articleTypeId is required.");
     }
 
     private long getCurrentUserIdFromDb() {

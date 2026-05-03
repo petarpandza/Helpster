@@ -10,14 +10,16 @@ import {
 } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ArticleResponse } from '../../../core/api/v1/model/articleResponse';
+import { ProjectResponse } from '../../../core/api/v1/model/projectResponse';
 import { TicketResponse } from '../../../core/api/v1/model/ticketResponse';
 import { ArticleService } from '../../../services/article.service';
 import { NotificationService } from '../../../services/notification.service';
+import { AnswerDraftArticleComponent } from './answer-draft-article/answer-draft-article.component';
 
 @Component({
   selector: 'app-tickets-overview-tab',
   standalone: true,
-  imports: [CommonModule, MatTooltipModule],
+  imports: [CommonModule, MatTooltipModule, AnswerDraftArticleComponent],
   templateUrl: './tickets-overview-tab.component.html',
   styleUrl: './tickets-overview-tab.component.scss',
 })
@@ -40,6 +42,18 @@ export class TicketsOverviewTabComponent implements OnChanges {
     return (
       this.tickets.find((ticket) => ticket.id === this.selectedTicketId) ?? null
     );
+  }
+
+  /** Minimal project view from the selected ticket (full `ProjectResponse` when available can be passed later). */
+  get projectForSelectedTicket(): ProjectResponse {
+    const ticket = this.selectedTicket;
+    if (!ticket) {
+      return {};
+    }
+    return {
+      id: ticket.projectId,
+      shortName: ticket.projectShortName,
+    };
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -85,6 +99,10 @@ export class TicketsOverviewTabComponent implements OnChanges {
 
   trackByArticleId(index: number, article: ArticleResponse): number | string {
     return article.id ?? `article-${index}`;
+  }
+
+  refreshSelectedTicketArticles(): void {
+    this.loadArticlesForSelectedTicket();
   }
 
   getArticleTypeClass(article: ArticleResponse): string {
