@@ -326,6 +326,38 @@ public class TicketService extends AbstractService {
             throw new IllegalStateException("Failed to update article.");
         }
 
-        return ticketRepository.getTicketById(ticket.getId());
+        TicketResponse updatedTicket = ticketRepository.getTicketById(ticket.getId());
+
+        sendAnswerEmail(updatedTicket);
+
+        return updatedTicket;
+    }
+
+    private void sendAnswerEmail(TicketResponse ticket) {
+        try {
+            Long clientId = ticket.getClientId();
+            if (clientId == null) {
+                return;
+            }
+
+            UserResponse author = userRepository.getUserById(clientId);
+            ProjectResponse project = projectRepository.getProjectById(ticket.getProjectId());
+            String ticketUrl = frontendBaseUrl + "/tickets/overview?ticketId=" + ticket.getId();
+
+            Map<String, String> placeholders = Map.of(
+                    "{{ticketId}}", String.valueOf(ticket.getId()),
+                    "{{ticketTitle}}", ticket.getTitle(),
+                    "{{authorName}}", author.getFirstName() + " " + author.getLastName(),
+                    "{{projectName}}", project.getLongName(),
+                    "{{ticketUrl}}", ticketUrl
+            );
+
+            Map<String, String> template = emailTemplateRepository.getTemplateById(HelpsterConstants.EMAIL_TEMPLATE_ANSWER);
+            String subject = replacePlaceholders(template.get("subject"), placeholders);
+            String body = replacePlaceholders(template.get("body"), placeholders);
+            emailService.sendEmail(author.getEmail(), subject, body);
+        } catch (Exception e) {
+            log.error("Failed to send answer email for ticket {}: {}", ticket.getId(), e.getMessage(), e);
+        }
     }
 }
