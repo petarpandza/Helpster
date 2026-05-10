@@ -277,3 +277,18 @@ INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VAL
 (1, 6,  2),
 (1, 7,  2),
 (1, 14, 2);
+
+-- 13. Email Templates
+INSERT INTO email_template (id, name, subject, body) VALUES
+(1, 'New Ticket',
+    'Ticket {{ticketId}} has been created — {{ticketTitle}}',
+    '<p>Dear {{authorName}},</p><p>Your ticket <b>#{{ticketId}} — {{ticketTitle}}</b> has been successfully created on project <b>{{projectName}}</b>.</p><p>Our team will review it shortly. You will receive a notification once there is an update.</p><p>You can view your ticket <a href="{{ticketUrl}}">here</a></p><p>Best regards,<br/>{{projectName}} Support</p>'),
+(2, 'New Ticket Agent Notification',
+    'New ticket created on {{projectName}} — {{ticketTitle}}',
+    '<p>Greetings,</p><p>A new ticket <b>#{{ticketId}} — {{ticketTitle}}</b> has been created on project <b>{{projectName}}</b> by <b>{{authorName}}</b>.</p><p>You can view the ticket <a href="{{ticketUrl}}">here</a></p><p>Best regards,<br/>{{projectName}} Support</p>'),
+(3, 'Supplement on Ticket',
+    'Ticket {{ticketId}} — additional information received',
+    '<p>Dear {{agentName}},</p><p>New additional information has been submitted on ticket <b>#{{ticketId}} — {{ticketTitle}}</b> by <b>{{authorName}}</b>.</p><p>Please review the supplement <a href="{{ticketUrl}}">here</a></p><p>Best regards,<br/>{{projectName}} Support</p>'),
+(4, 'Received Answer for Ticket',
+    'Ticket {{ticketId}} — you have received an answer',
+    '<p>Dear {{authorName}},</p><p>An answer has been posted on your ticket <b>#{{ticketId}} — {{ticketTitle}}</b>.</p><p>You can review the response <a href="{{ticketUrl}}">here</a>. </p><p>Best regards,<br/>{{projectName}} Support</p>');

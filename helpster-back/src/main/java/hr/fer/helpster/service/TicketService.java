@@ -3,10 +3,14 @@ package hr.fer.helpster.service;
 import hr.fer.helpster.constant.HelpsterConstants;
 import hr.fer.helpster.models.*;
 import hr.fer.helpster.repository.ArticleRepository;
+import hr.fer.helpster.repository.EmailTemplateRepository;
 import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.TicketRepository;
 import hr.fer.helpster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class TicketService extends AbstractService {
@@ -26,6 +31,10 @@ public class TicketService extends AbstractService {
     private final ProjectRepository projectRepository;
     private final ArticleRepository articleRepository;
     private final EmailService emailService;
+    private final EmailTemplateRepository emailTemplateRepository;
+
+    @Value("${helpster.frontend.base-url}")
+    private String frontendBaseUrl;
 
     @Transactional
     public void createTicket(CreateTicketRequest request) {
@@ -66,6 +75,46 @@ public class TicketService extends AbstractService {
         long ticketId = ticketRepository.insertTicket(request, authorId, initialStatusId);
         ticketRepository.insertTicketFieldValues(ticketId, ids);
 
+        sendNewTicketEmails(ticketId, request.getTitle(), request.getProjectId(), authorId);
+    }
+
+    private void sendNewTicketEmails(long ticketId, String ticketTitle, long projectId, long authorId) {
+        try {
+            UserResponse author = userRepository.getUserById(authorId);
+            ProjectResponse project = projectRepository.getProjectById(projectId);
+            String ticketUrl = frontendBaseUrl + "/tickets/overview?ticketId=" + ticketId;
+
+            Map<String, String> placeholders = Map.of(
+                    "{{ticketId}}", String.valueOf(ticketId),
+                    "{{ticketTitle}}", ticketTitle,
+                    "{{authorName}}", author.getFirstName() + " " + author.getLastName(),
+                    "{{projectName}}", project.getLongName(),
+                    "{{ticketUrl}}", ticketUrl
+            );
+
+            Map<String, String> authorTemplate = emailTemplateRepository.getTemplateById(HelpsterConstants.EMAIL_TEMPLATE_NEW_TICKET);
+            String authorSubject = replacePlaceholders(authorTemplate.get("subject"), placeholders);
+            String authorBody = replacePlaceholders(authorTemplate.get("body"), placeholders);
+            emailService.sendEmail(author.getEmail(), authorSubject, authorBody);
+
+            Map<String, String> agentTemplate = emailTemplateRepository.getTemplateById(HelpsterConstants.EMAIL_TEMPLATE_NEW_TICKET_AGENT);
+            List<UserResponse> agents = userRepository.getAgentsForProject(projectId);
+            List<String> agentEmails = agents.stream().map(UserResponse::getEmail).toList();
+            String agentSubject = replacePlaceholders(agentTemplate.get("subject"), placeholders);
+            String agentBody = replacePlaceholders(agentTemplate.get("body"), placeholders);
+
+            emailService.sendEmail(agentEmails, agentSubject, agentBody);
+        } catch (Exception e) {
+            log.error("Failed to send new-ticket emails for ticket {}: {}", ticketId, e.getMessage(), e);
+        }
+    }
+
+    private String replacePlaceholders(String template, Map<String, String> placeholders) {
+        String result = template;
+        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+            result = result.replace(entry.getKey(), entry.getValue());
+        }
+        return result;
     }
 
     public List<TicketResponse> getTickets(GetTicketsRequest request) {

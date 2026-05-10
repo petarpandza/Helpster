@@ -44,6 +44,12 @@ public class HelpsterConstants {
     public static final long FUNCTION_TEMPLATE_ADMIN = 20L;
     public static final long FUNCTION_USER_ADMIN = 21L;
 
+    // ---- Email Templates ----
+    public static final long EMAIL_TEMPLATE_NEW_TICKET = 1L;
+    public static final long EMAIL_TEMPLATE_NEW_TICKET_AGENT = 2L;
+    public static final long EMAIL_TEMPLATE_SUPPLEMENT = 3L;
+    public static final long EMAIL_TEMPLATE_ANSWER = 4L;
+
     /** Visible to regular users; considered "live". */
     public static final int STATUS_ACTIVE = 1;
     /** Hidden from regular list; still visible to admins. */

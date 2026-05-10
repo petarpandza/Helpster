@@ -249,9 +249,10 @@ public class UserRepository extends AbstractRepository {
     }
 
     public List<UserResponse> getAgentsForProject(long projectId) {
+        Long agentFunctionId = HelpsterConstants.FUNCTION_ANSWER_TICKET;
         var params = new MapSqlParameterSource()
                 .addValue("project_id", projectId)
-                .addValue("user_function_id", HelpsterConstants.FUNCTION_ANSWER_TICKET);
+                .addValue("user_function_id", agentFunctionId);
         return getNamedParameterJdbcTemplate().query(GET_AGENTS_FOR_PROJECT, params, new UserResponseMapper());
     }
 
