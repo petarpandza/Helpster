@@ -31,9 +31,11 @@ export class TicketsOverviewTabComponent implements OnChanges {
 
   @Input() tickets: TicketResponse[] = [];
   @Output() selectedTicketChange = new EventEmitter<TicketResponse | null>();
+  @Output() ticketUpdated = new EventEmitter<TicketResponse>();
   selectedTicketId: number | null = null;
   articles: ArticleResponse[] = [];
   isLoadingArticles = false;
+  projectForSelectedTicket: ProjectResponse = {};
 
   get selectedTicket(): TicketResponse | null {
     if (this.selectedTicketId === null) {
@@ -44,13 +46,16 @@ export class TicketsOverviewTabComponent implements OnChanges {
     );
   }
 
-  /** Minimal project view from the selected ticket (full `ProjectResponse` when available can be passed later). */
-  get projectForSelectedTicket(): ProjectResponse {
+  private updateProjectForSelectedTicket(): void {
     const ticket = this.selectedTicket;
     if (!ticket) {
-      return {};
+      this.projectForSelectedTicket = {};
+      return;
     }
-    return {
+    if (this.projectForSelectedTicket.id === ticket.projectId) {
+      return;
+    }
+    this.projectForSelectedTicket = {
       id: ticket.projectId,
       shortName: ticket.projectShortName,
     };
@@ -65,6 +70,7 @@ export class TicketsOverviewTabComponent implements OnChanges {
       this.selectedTicketId = null;
       this.articles = [];
       this.isLoadingArticles = false;
+      this.updateProjectForSelectedTicket();
       this.selectedTicketChange.emit(null);
       return;
     }
@@ -75,11 +81,13 @@ export class TicketsOverviewTabComponent implements OnChanges {
 
     if (!selectedTicketStillExists) {
       this.selectedTicketId = this.tickets[0].id ?? null;
+      this.updateProjectForSelectedTicket();
       this.selectedTicketChange.emit(this.selectedTicket);
       this.loadArticlesForSelectedTicket();
       return;
     }
 
+    this.updateProjectForSelectedTicket();
     this.selectedTicketChange.emit(this.selectedTicket);
     this.loadArticlesForSelectedTicket();
   }
@@ -89,6 +97,7 @@ export class TicketsOverviewTabComponent implements OnChanges {
       return;
     }
     this.selectedTicketId = ticket.id;
+    this.updateProjectForSelectedTicket();
     this.selectedTicketChange.emit(this.selectedTicket);
     this.loadArticlesForSelectedTicket();
   }
@@ -103,6 +112,33 @@ export class TicketsOverviewTabComponent implements OnChanges {
 
   refreshSelectedTicketArticles(): void {
     this.loadArticlesForSelectedTicket();
+  }
+
+  onAnswerTicketSent(updatedTicket: TicketResponse): void {
+    this.ticketUpdated.emit(updatedTicket);
+    this.refreshSelectedTicketArticles();
+  }
+
+  onAnswerDraftDeleted(articleId: number): void {
+    this.articles = this.articles.filter((a) => a.id !== articleId);
+  }
+
+  onAnswerDraftSaved(updated: ArticleResponse): void {
+    const id = updated.id;
+    if (id === null || id === undefined) {
+      this.refreshSelectedTicketArticles();
+      return;
+    }
+    const idx = this.articles.findIndex((a) => a.id === id);
+    if (idx >= 0) {
+      this.articles = [
+        ...this.articles.slice(0, idx),
+        updated,
+        ...this.articles.slice(idx + 1),
+      ];
+    } else {
+      this.refreshSelectedTicketArticles();
+    }
   }
 
   getArticleTypeClass(article: ArticleResponse): string {

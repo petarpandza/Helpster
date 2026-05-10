@@ -7,6 +7,7 @@ import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.TicketRepository;
 import hr.fer.helpster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -202,5 +203,80 @@ public class TicketService extends AbstractService {
         if (!projectRepository.isUserAllocatedToProject(userId, projectId)) {
             throw new IllegalArgumentException("User is not allocated to this project.");
         }
+    }
+
+    @Transactional
+    public TicketResponse answerTicket(AnswerTicketRequest request) {
+        long currentUserId = getAuthUser().getId();
+        long articleId = request.getArticleId();
+
+        ArticleResponse article;
+        try {
+            article = articleRepository.getArticleById(articleId);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Article not found.");
+        }
+
+        if (article.getArticleTypeId() != HelpsterConstants.ARTICLE_ANSWER_DRAFT) {
+            throw new IllegalArgumentException("Only answer drafts can be submitted with this action.");
+        }
+
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(article.getTicketId());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
+        }
+
+        long projectId = ticket.getProjectId();
+        boolean canAnswer = userService.hasFunctionOnProject(
+                currentUserId,
+                HelpsterConstants.FUNCTION_ANSWER_TICKET,
+                projectId
+        );
+        if (!canAnswer) {
+            throw new AccessDeniedException("You do not have permission to answer tickets on this project.");
+        }
+
+        Long agentId = ticket.getAgentId();
+        if (agentId == null || agentId != currentUserId) {
+            throw new IllegalArgumentException("Only the assigned agent can submit this answer.");
+        }
+
+        long statusId = ticket.getStatusId();
+        if (statusId == HelpsterConstants.STATUS_CLOSED || statusId == HelpsterConstants.STATUS_CANCELLED) {
+            throw new IllegalArgumentException("This ticket cannot be answered in its current state.");
+        }
+
+        AnswerTicketRequest.AnswerTypeEnum answerType = request.getAnswerType();
+
+        long newStatusId;
+        switch (answerType) {
+            case ANSWER -> {
+                newStatusId = HelpsterConstants.STATUS_ANSWERED;
+            }
+            case REQUIRES_ADDITIONAL_INFORMATION -> {
+                newStatusId = HelpsterConstants.STATUS_ADDITIONAL_INFO_REQUIRED;
+            }
+            case CANCELLED -> {
+                newStatusId = HelpsterConstants.STATUS_CANCELLED;
+            }
+            default -> {
+                throw new IllegalArgumentException("Unsupported answer type: " + answerType);
+            }
+        }
+
+        ticketRepository.updateTicketStatus(ticket.getId(), newStatusId);
+
+        ArticleRequest updateRequest = new ArticleRequest()
+                .title(article.getTitle())
+                .description(article.getDescription())
+                .articleTypeId(HelpsterConstants.ARTICLE_ANSWER);
+        int updated = articleRepository.updateArticle(articleId, updateRequest);
+        if (updated == 0) {
+            throw new IllegalStateException("Failed to update article.");
+        }
+
+        return ticketRepository.getTicketById(ticket.getId());
     }
 }

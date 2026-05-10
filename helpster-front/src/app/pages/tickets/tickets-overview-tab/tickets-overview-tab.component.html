@@ -50,6 +50,9 @@
               [ticket]="ticket"
               [article]="article"
               [project]="projectForSelectedTicket"
+              (articleSaved)="onAnswerDraftSaved($event)"
+              (articleDeleted)="onAnswerDraftDeleted($event)"
+              (ticketAnswered)="onAnswerTicketSent($event)"
             ></app-answer-draft-article>
           </ng-container>
           <ng-template #defaultArticleContent>

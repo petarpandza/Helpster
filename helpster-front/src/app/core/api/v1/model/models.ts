@@ -1,5 +1,6 @@
 export * from './answerTemplateRequest';
 export * from './answerTemplateResponse';
+export * from './answerTicketRequest';
 export * from './articleRequest';
 export * from './articleResponse';
 export * from './articleTypeResponse';

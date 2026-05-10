@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
+  AnswerTicketRequest,
   AssignAgentRequest,
   CreateTicketRequest,
   GetTicketsRequest,
@@ -28,5 +29,9 @@ export class TicketService {
 
   sendToDevelopment(request: SendToDevelopmentRequest): Observable<TicketResponse> {
     return this.api.sendToDevelopment(request);
+  }
+
+  answerTicket(request: AnswerTicketRequest): Observable<TicketResponse> {
+    return this.api.answerTicket(request);
   }
 }

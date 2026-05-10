@@ -85,6 +85,21 @@ export class TicketsPageComponent implements OnInit {
     this.updateActionStates(ticket);
   }
 
+  onOverviewTicketUpdated(updated: TicketResponse): void {
+    const id = updated.id;
+    if (id !== null && id !== undefined) {
+      const idx = this.tickets.findIndex((t) => t.id === id);
+      if (idx !== -1) {
+        this.tickets[idx] = updated;
+        this.tickets = [...this.tickets];
+      }
+    }
+    if (this.selectedOverviewTicket?.id === updated.id) {
+      this.selectedOverviewTicket = updated;
+      this.updateActionStates(updated);
+    }
+  }
+
   getActionState(action: TicketActionKey): TicketActionState {
     return this.actionStates[action];
   }

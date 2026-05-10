@@ -57,6 +57,7 @@
       <app-tickets-overview-tab
         [tickets]="tickets"
         (selectedTicketChange)="onOverviewTicketSelected($event)"
+        (ticketUpdated)="onOverviewTicketUpdated($event)"
       ></app-tickets-overview-tab>
     </div>
   </div>

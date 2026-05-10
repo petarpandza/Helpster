@@ -16,6 +16,7 @@ git_push.sh
 index.ts
 model/answerTemplateRequest.ts
 model/answerTemplateResponse.ts
+model/answerTicketRequest.ts
 model/articleRequest.ts
 model/articleResponse.ts
 model/articleTypeResponse.ts

@@ -13,4 +13,12 @@ export class ArticleService {
   createArticle(request: ArticleRequest): Observable<ArticleResponse> {
     return this.articleClientService.createArticle(request);
   }
+
+  editArticle(request: ArticleRequest): Observable<ArticleResponse> {
+    return this.articleClientService.editArticle(request);
+  }
+
+  deleteArticle(id: number): Observable<void> {
+    return this.articleClientService.deleteArticle(id);
+  }
 }

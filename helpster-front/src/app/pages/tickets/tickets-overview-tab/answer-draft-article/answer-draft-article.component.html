@@ -25,28 +25,40 @@
       <button
         type="button"
         class="answer-draft__icon-btn"
-        aria-label="Delete"
-        matTooltip="Delete"
-        [matTooltipShowDelay]="50"
-        [matTooltipHideDelay]="0"
-      >
-        <span class="material-symbols-outlined">delete</span>
-      </button>
-      <button
-        type="button"
-        class="answer-draft__icon-btn"
         aria-label="Save"
         matTooltip="Save"
         [matTooltipShowDelay]="50"
         [matTooltipHideDelay]="0"
+        [disabled]="isSavingDraft || isSending"
+        (click)="saveDraft()"
       >
         <span class="material-symbols-outlined">save</span>
       </button>
+      <button
+        type="button"
+        class="answer-draft__icon-btn"
+        aria-label="Delete"
+        matTooltip="Delete"
+        [matTooltipShowDelay]="50"
+        [matTooltipHideDelay]="0"
+        [disabled]="isDeleting || isSending || isSavingDraft"
+        (click)="deleteDraft()"
+      >
+        <span class="material-symbols-outlined">delete</span>
+      </button>
       <div class="answer-draft__toolbar-trailing">
-        <label class="answer-draft__select-wrap">
+        <label class="answer-draft__select-wrap" *ngIf="templates.length > 0">
           <span class="visually-hidden">Answer template</span>
-          <select class="answer-draft__select" title="Answer drafts">
-            <option value=""></option>
+          <select
+            class="answer-draft__select"
+            title="Answer template"
+            [ngModel]="selectedTemplateId"
+            (ngModelChange)="onTemplateSelected($event)"
+          >
+            <option value="">Select template</option>
+            <option *ngFor="let t of templates" [value]="t.id">
+              {{ t.name }}
+            </option>
           </select>
         </label>
         <label class="answer-draft__select-wrap">
@@ -56,11 +68,11 @@
             title="Answer type"
             [(ngModel)]="answerType"
           >
-            <option value="answer">Answer</option>
-            <option value="required_additional_information">
+            <option [ngValue]="AnswerTypeEnum.Answer">Answer</option>
+            <option [ngValue]="AnswerTypeEnum.RequiresAdditionalInformation">
               Required additional information
             </option>
-            <option value="cancelled">Cancelled</option>
+            <option [ngValue]="AnswerTypeEnum.Cancelled">Cancelled</option>
           </select>
         </label>
         <button
@@ -70,6 +82,8 @@
           matTooltip="Send answer"
           [matTooltipShowDelay]="50"
           [matTooltipHideDelay]="0"
+          [disabled]="isSending || isSavingDraft"
+          (click)="sendAnswer()"
         >
           <span class="material-symbols-outlined">send</span>
         </button>

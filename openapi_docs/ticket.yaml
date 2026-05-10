@@ -76,6 +76,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/TicketResponse"
 
+  answerTicket:
+    post:
+      tags: [ticket]
+      operationId: answerTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerTicketRequest"
+      responses:
+        "200":
+          description: Answered ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+
 components:
   schemas:
     CreateTicketRequest:
@@ -121,6 +139,19 @@ components:
           format: int64
         developmentMessage:
           type: string
+
+    AnswerTicketRequest:
+      type: object
+      properties:
+        articleId:
+          type: integer
+          format: int64
+        answerType:
+          type: string
+          enum:
+            - answer
+            - requires_additional_information
+            - cancelled
 
     TicketResponse:
       type: object
