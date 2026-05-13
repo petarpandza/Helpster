@@ -18,6 +18,11 @@ import {
   SendToDevelopmentModalData,
   SendToDevelopmentModalResult,
 } from './send-to-development-modal/send-to-development-modal.component';
+import {
+  AddNoteModalComponent,
+  AddNoteModalData,
+  AddNoteModalResult,
+} from './add-note-modal/add-note-modal.component';
 import { HelpsterConstants } from '../../helpster.constants';
 
 type TicketsView = 'list' | 'overview';
@@ -105,6 +110,10 @@ export class TicketsPageComponent implements OnInit {
   }
 
   onAction(action: TicketActionKey): void {
+    if (action === 'addNote') {
+      this.openAddNoteModal();
+      return;
+    }
     if (action === 'answerTicket') {
       this.createAnswerDraftArticle();
       return;
@@ -201,9 +210,12 @@ export class TicketsPageComponent implements OnInit {
       HelpsterConstants.FUNCTION_SEND_TO_DEVELOPMENT,
       ticket.projectId!,
     );
+    const canAddNote =
+      this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ADD_NOTE, ticket.projectId!) ||
+      this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ANSWER_TICKET, ticket.projectId!);
 
     this.actionStates = {
-      addNote: { show: true, disabled: false },
+      addNote: { show: canAddNote, disabled: isClosedTicket || isNewTicket },
       answerTicket: { show: canAnswerTicket, disabled: isClosedTicket || !isCurrentAgent },
       supplementTicket: { show: true, disabled: isClosedTicket },
       changeTicketInfo: { show: true, disabled: isClosedTicket },
@@ -213,6 +225,29 @@ export class TicketsPageComponent implements OnInit {
         disabled: isClosedTicket || isNewTicket,
       },
     };
+  }
+
+  private openAddNoteModal(): void {
+    if (!this.selectedOverviewTicket) return;
+
+    const dialogRef = this.dialog.open<
+      AddNoteModalComponent,
+      AddNoteModalData,
+      AddNoteModalResult
+    >(AddNoteModalComponent, {
+      width: '540px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: { ticket: this.selectedOverviewTicket },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.success) {
+        this.overviewTabComponent?.refreshSelectedTicketArticles();
+      }
+    });
   }
 
   private openSendToDevelopmentModal(): void {

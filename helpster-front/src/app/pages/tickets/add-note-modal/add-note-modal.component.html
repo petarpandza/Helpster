@@ -1,0 +1,59 @@
+<div class="modal">
+  <header class="modal__header">
+    <h2 class="modal__title" mat-dialog-title>Add note</h2>
+  </header>
+
+  <div class="modal__body" mat-dialog-content>
+    <div class="field">
+      <label class="field__label">
+        Note type
+      </label>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input
+            type="radio"
+            name="noteType"
+            value="private"
+            [(ngModel)]="noteType"
+            [disabled]="isSubmitting"
+          />
+          <span class="radio-option__label">Private (internal note)</span>
+        </label>
+        <label class="radio-option">
+          <input
+            type="radio"
+            name="noteType"
+            value="public"
+            [(ngModel)]="noteType"
+            [disabled]="isSubmitting"
+          />
+          <span class="radio-option__label">Public note</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="noteText">
+        Note
+        <span class="field__hint">(max {{ maxNoteLength }} chars)</span>
+      </label>
+      <textarea
+        id="noteText"
+        class="field__textarea"
+        [(ngModel)]="noteText"
+        [maxlength]="maxNoteLength"
+        [disabled]="isSubmitting"
+        placeholder="Write your note…"
+        rows="8"
+      ></textarea>
+      <span class="field__counter">{{ noteText.length }} / {{ maxNoteLength }}</span>
+    </div>
+  </div>
+
+  <div class="modal__actions" mat-dialog-actions>
+    <button type="button" class="primary" (click)="onSubmit()" [disabled]="isSubmitting || !noteText.trim()">
+      <span class="material-symbols-outlined">note_add</span>
+      {{ isSubmitting ? 'Saving…' : 'Add note' }}
+    </button>
+  </div>
+</div>
