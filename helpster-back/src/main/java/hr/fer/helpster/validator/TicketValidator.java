@@ -4,6 +4,7 @@ import hr.fer.helpster.models.AnswerTicketRequest;
 import hr.fer.helpster.models.AssignAgentRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.SendToDevelopmentRequest;
+import hr.fer.helpster.models.SupplementTicketRequest;
 
 public class TicketValidator {
 
@@ -54,5 +55,12 @@ public class TicketValidator {
             throw new IllegalArgumentException("articleId is required.");
         if (request.getAnswerType() == null)
             throw new IllegalArgumentException("answerType is required.");
+    }
+
+    public static void validateSupplementTicket(SupplementTicketRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getArticleId() == null || request.getArticleId() <= 0)
+            throw new IllegalArgumentException("articleId is required.");
     }
 }

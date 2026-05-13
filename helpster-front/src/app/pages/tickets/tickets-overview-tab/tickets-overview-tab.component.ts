@@ -15,11 +15,12 @@ import { TicketResponse } from '../../../core/api/v1/model/ticketResponse';
 import { ArticleService } from '../../../services/article.service';
 import { NotificationService } from '../../../services/notification.service';
 import { AnswerDraftArticleComponent } from './answer-draft-article/answer-draft-article.component';
+import { SupplementDraftArticleComponent } from './supplement-draft-article/supplement-draft-article.component';
 
 @Component({
   selector: 'app-tickets-overview-tab',
   standalone: true,
-  imports: [CommonModule, MatTooltipModule, AnswerDraftArticleComponent],
+  imports: [CommonModule, MatTooltipModule, AnswerDraftArticleComponent, SupplementDraftArticleComponent],
   templateUrl: './tickets-overview-tab.component.html',
   styleUrl: './tickets-overview-tab.component.scss',
 })
@@ -115,6 +116,11 @@ export class TicketsOverviewTabComponent implements OnChanges {
   }
 
   onAnswerTicketSent(updatedTicket: TicketResponse): void {
+    this.ticketUpdated.emit(updatedTicket);
+    this.refreshSelectedTicketArticles();
+  }
+
+  onSupplementTicketSent(updatedTicket: TicketResponse): void {
     this.ticketUpdated.emit(updatedTicket);
     this.refreshSelectedTicketArticles();
   }

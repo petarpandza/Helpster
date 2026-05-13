@@ -333,6 +333,113 @@ public class TicketService extends AbstractService {
         return updatedTicket;
     }
 
+    @Transactional
+    public TicketResponse supplementTicket(SupplementTicketRequest request) {
+        long currentUserId = getAuthUser().getId();
+        long articleId = request.getArticleId();
+
+        ArticleResponse article;
+        try {
+            article = articleRepository.getArticleById(articleId);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Article not found.");
+        }
+
+        if (article.getArticleTypeId() != HelpsterConstants.ARTICLE_ADDITIONAL_INFO_DRAFT) {
+            throw new IllegalArgumentException("Only additional info drafts can be submitted with this action.");
+        }
+
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(article.getTicketId());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
+        }
+
+        long projectId = ticket.getProjectId();
+
+        boolean canSupplement = userService.hasFunctionOnProject(
+                currentUserId,
+                HelpsterConstants.FUNCTION_SUPPLEMENT_TICKET,
+                projectId
+        );
+        if (!canSupplement) {
+            throw new AccessDeniedException("You do not have permission to supplement tickets on this project.");
+        }
+
+        Long clientId = ticket.getClientId();
+        if (clientId == null || clientId != currentUserId) {
+            throw new IllegalArgumentException("Only the ticket author can supplement this ticket.");
+        }
+
+        long statusId = ticket.getStatusId();
+        if (statusId == HelpsterConstants.STATUS_CLOSED || statusId == HelpsterConstants.STATUS_CANCELLED) {
+            throw new IllegalArgumentException("Closed tickets cannot be supplemented.");
+        }
+
+        if (statusId != HelpsterConstants.STATUS_NEW_TICKET) {
+            ticketRepository.updateTicketStatus(ticket.getId(), HelpsterConstants.STATUS_IN_ANALYSIS);
+        }
+
+        ArticleRequest updateRequest = new ArticleRequest()
+                .title(article.getTitle())
+                .description(article.getDescription())
+                .articleTypeId(HelpsterConstants.ARTICLE_ADDITIONAL_INFO);
+        int updated = articleRepository.updateArticle(articleId, updateRequest);
+        if (updated == 0) {
+            throw new IllegalStateException("Failed to update article.");
+        }
+
+        TicketResponse updatedTicket = ticketRepository.getTicketById(ticket.getId());
+
+        sendSupplementEmail(updatedTicket);
+
+        return updatedTicket;
+    }
+
+    private void sendSupplementEmail(TicketResponse ticket) {
+        try {
+            Long clientId = ticket.getClientId();
+            if (clientId == null) {
+                return;
+            }
+
+            UserResponse author = userRepository.getUserById(clientId);
+            ProjectResponse project = projectRepository.getProjectById(ticket.getProjectId());
+            String ticketUrl = frontendBaseUrl + "/tickets/overview?ticketId=" + ticket.getId();
+
+            Map<String, String> placeholders = Map.of(
+                    "{{ticketId}}", String.valueOf(ticket.getId()),
+                    "{{ticketTitle}}", ticket.getTitle(),
+                    "{{authorName}}", author.getFirstName() + " " + author.getLastName(),
+                    "{{projectName}}", project.getLongName(),
+                    "{{ticketUrl}}", ticketUrl
+            );
+
+            Long agentId = ticket.getAgentId();
+            Map<String, String> template = emailTemplateRepository.getTemplateById(HelpsterConstants.EMAIL_TEMPLATE_SUPPLEMENT);
+
+            if (agentId != null) {
+                UserResponse agent = userRepository.getUserById(agentId);
+                Map<String, String> agentPlaceholders = new java.util.HashMap<>(placeholders);
+                agentPlaceholders.put("{{agentName}}", agent.getFirstName() + " " + agent.getLastName());
+
+                String subject = replacePlaceholders(template.get("subject"), agentPlaceholders);
+                String body = replacePlaceholders(template.get("body"), agentPlaceholders);
+                emailService.sendEmail(agent.getEmail(), subject, body);
+            } else {
+                List<UserResponse> agents = userRepository.getAgentsForProject(ticket.getProjectId());
+                List<String> agentEmails = agents.stream().map(UserResponse::getEmail).toList();
+
+                String subject = replacePlaceholders(template.get("subject"), placeholders);
+                String body = replacePlaceholders(template.get("body"), placeholders);
+                emailService.sendEmail(agentEmails, subject, body);
+            }
+        } catch (Exception e) {
+            log.error("Failed to send supplement email for ticket {}: {}", ticket.getId(), e.getMessage(), e);
+        }
+    }
+
     private void sendAnswerEmail(TicketResponse ticket) {
         try {
             Long clientId = ticket.getClientId();

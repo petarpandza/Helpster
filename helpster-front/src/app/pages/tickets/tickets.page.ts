@@ -118,6 +118,10 @@ export class TicketsPageComponent implements OnInit {
       this.createAnswerDraftArticle();
       return;
     }
+    if (action === 'supplementTicket') {
+      this.createSupplementDraftArticle();
+      return;
+    }
     if (action === 'assignAgent') {
       this.openAssignAgentModal();
       return;
@@ -195,9 +199,9 @@ export class TicketsPageComponent implements OnInit {
       return;
     }
 
-    const status = (ticket.status ?? '').toLowerCase();
     const isClosedTicket =
-      status.includes('closed') || status.includes('resolved') || status.includes('done');
+      ticket.statusId === HelpsterConstants.STATUS_CLOSED ||
+      ticket.statusId === HelpsterConstants.STATUS_CANCELLED;
     const isNewTicket = ticket.statusId === HelpsterConstants.STATUS_NEW_TICKET;
     const currentUserId = this.accessRightsService.getCurrentUserId();
     const isCurrentAgent = currentUserId !== null && ticket.agentId === currentUserId;
@@ -213,11 +217,16 @@ export class TicketsPageComponent implements OnInit {
     const canAddNote =
       this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ADD_NOTE, ticket.projectId!) ||
       this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ANSWER_TICKET, ticket.projectId!);
+    const canSupplementTicket = this.accessRightsService.hasFunctionOnProject(
+      HelpsterConstants.FUNCTION_SUPPLEMENT_TICKET,
+      ticket.projectId!,
+    );
+    const isTicketAuthor = currentUserId !== null && ticket.clientId === currentUserId;
 
     this.actionStates = {
       addNote: { show: canAddNote, disabled: isClosedTicket || isNewTicket },
       answerTicket: { show: canAnswerTicket, disabled: isClosedTicket || !isCurrentAgent },
-      supplementTicket: { show: true, disabled: isClosedTicket },
+      supplementTicket: { show: canSupplementTicket && isTicketAuthor, disabled: isClosedTicket },
       changeTicketInfo: { show: true, disabled: isClosedTicket },
       assignAgent: { show: canAssignAgent, disabled: false },
       sendToDevelopment: {
@@ -302,6 +311,32 @@ export class TicketsPageComponent implements OnInit {
         error: (err: any) => {
           const errorMessage =
             err?.error?.message ?? err?.message ?? 'Failed to create answer draft article.';
+          this.notificationService.error(errorMessage);
+        },
+      });
+  }
+
+  private createSupplementDraftArticle(): void {
+    const ticket = this.selectedOverviewTicket;
+    if (!ticket?.id) {
+      return;
+    }
+
+    this.articleService
+      .createArticle({
+        ticketId: ticket.id,
+        articleTypeId: HelpsterConstants.ARTICLE_ADDITIONAL_INFO_DRAFT,
+        title: 'Additional info draft',
+        description: '',
+      })
+      .subscribe({
+        next: () => {
+          this.notificationService.success('Additional info draft created.');
+          this.overviewTabComponent?.refreshSelectedTicketArticles();
+        },
+        error: (err: any) => {
+          const errorMessage =
+            err?.error?.message ?? err?.message ?? 'Failed to create additional info draft.';
           this.notificationService.error(errorMessage);
         },
       });

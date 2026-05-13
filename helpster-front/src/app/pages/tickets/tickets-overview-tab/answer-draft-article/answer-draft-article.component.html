@@ -82,7 +82,7 @@
           matTooltip="Send answer"
           [matTooltipShowDelay]="50"
           [matTooltipHideDelay]="0"
-          [disabled]="isSending || isSavingDraft"
+          [disabled]="isSending || isSavingDraft || !draftText.trim()"
           (click)="sendAnswer()"
         >
           <span class="material-symbols-outlined">send</span>

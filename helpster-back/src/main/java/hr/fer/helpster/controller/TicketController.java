@@ -44,4 +44,10 @@ public class TicketController implements TicketApi {
         TicketValidator.validateAnswerTicket(answerTicketRequest);
         return ResponseEntity.ok(ticketService.answerTicket(answerTicketRequest));
     }
+
+    @Override
+    public ResponseEntity<TicketResponse> supplementTicket(SupplementTicketRequest supplementTicketRequest) {
+        TicketValidator.validateSupplementTicket(supplementTicketRequest);
+        return ResponseEntity.ok(ticketService.supplementTicket(supplementTicketRequest));
+    }
 }

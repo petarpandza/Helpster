@@ -1,0 +1,72 @@
+<section class="supplement-draft">
+  <div class="article__header">
+    <h5>{{ article.title || "Untitled article" }}</h5>
+  </div>
+
+  <textarea
+    *ngIf="canEdit"
+    class="article__description supplement-draft__textarea"
+    rows="5"
+    [(ngModel)]="draftText"
+    [maxlength]="maxDraftLength"
+    placeholder="Write additional information…"
+  ></textarea>
+
+  <textarea
+    *ngIf="!canEdit"
+    class="article__description supplement-draft__textarea supplement-draft__textarea--readonly"
+    rows="5"
+    [value]="article.description || ''"
+    readonly
+    tabindex="-1"
+  ></textarea>
+
+  <ng-container *ngIf="canEdit">
+    <span class="supplement-draft__counter">{{ draftText.length }} / {{ maxDraftLength }}</span>
+    <div class="supplement-draft__toolbar">
+      <button
+        type="button"
+        class="supplement-draft__icon-btn"
+        aria-label="Save"
+        matTooltip="Save"
+        [matTooltipShowDelay]="50"
+        [matTooltipHideDelay]="0"
+        [disabled]="isSavingDraft || isSending"
+        (click)="saveDraft()"
+      >
+        <span class="material-symbols-outlined">save</span>
+      </button>
+      <button
+        type="button"
+        class="supplement-draft__icon-btn"
+        aria-label="Delete"
+        matTooltip="Delete"
+        [matTooltipShowDelay]="50"
+        [matTooltipHideDelay]="0"
+        [disabled]="isDeleting || isSending || isSavingDraft"
+        (click)="deleteDraft()"
+      >
+        <span class="material-symbols-outlined">delete</span>
+      </button>
+      <div class="supplement-draft__toolbar-trailing">
+        <button
+          type="button"
+          class="supplement-draft__icon-btn"
+          aria-label="Send supplement"
+          matTooltip="Send supplement"
+          [matTooltipShowDelay]="50"
+          [matTooltipHideDelay]="0"
+          [disabled]="isSending || isSavingDraft || !draftText.trim()"
+          (click)="sendSupplement()"
+        >
+          <span class="material-symbols-outlined">send</span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <div class="article__meta">
+    <span>{{ article.creatorUsername || "Unknown author" }}</span>
+    <span>{{ (displayModifiedAt | date: "dd.MM.yyyy HH:mm") || "n/a" }}</span>
+  </div>
+</section>

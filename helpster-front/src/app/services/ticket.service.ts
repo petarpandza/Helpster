@@ -6,6 +6,7 @@ import {
   CreateTicketRequest,
   GetTicketsRequest,
   SendToDevelopmentRequest,
+  SupplementTicketRequest,
   TicketClientService,
   TicketResponse,
 } from '../core/api/v1';
@@ -33,5 +34,9 @@ export class TicketService {
 
   answerTicket(request: AnswerTicketRequest): Observable<TicketResponse> {
     return this.api.answerTicket(request);
+  }
+
+  supplementTicket(request: SupplementTicketRequest): Observable<TicketResponse> {
+    return this.api.supplementTicket(request);
   }
 }

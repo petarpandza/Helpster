@@ -94,6 +94,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/TicketResponse"
 
+  supplementTicket:
+    post:
+      tags: [ticket]
+      operationId: supplementTicket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplementTicketRequest"
+      responses:
+        "200":
+          description: Supplemented ticket
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+
 components:
   schemas:
     CreateTicketRequest:
@@ -152,6 +170,13 @@ components:
             - answer
             - requires_additional_information
             - cancelled
+
+    SupplementTicketRequest:
+      type: object
+      properties:
+        articleId:
+          type: integer
+          format: int64
 
     TicketResponse:
       type: object

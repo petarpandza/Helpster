@@ -223,6 +223,10 @@ export class AnswerDraftArticleComponent implements OnChanges, OnInit {
     if (!this.isCurrentAgent || this.isSending || this.isSavingDraft) {
       return;
     }
+    if (!this.draftText.trim()) {
+      this.notificationService.error('Cannot send an empty answer.');
+      return;
+    }
     const articleId = this.article?.id;
     if (articleId === null || articleId === undefined) {
       return;

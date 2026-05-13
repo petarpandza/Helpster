@@ -45,7 +45,7 @@
           *ngFor="let article of articles; trackBy: trackByArticleId"
           [ngClass]="getArticleTypeClass(article)"
         >
-          <ng-container *ngIf="getArticleTypeClass(article) === 'article--answer-draft'; else defaultArticleContent">
+          <ng-container *ngIf="getArticleTypeClass(article) === 'article--answer-draft'; else checkSupplementDraft">
             <app-answer-draft-article
               [ticket]="ticket"
               [article]="article"
@@ -55,6 +55,17 @@
               (ticketAnswered)="onAnswerTicketSent($event)"
             ></app-answer-draft-article>
           </ng-container>
+          <ng-template #checkSupplementDraft>
+            <ng-container *ngIf="getArticleTypeClass(article) === 'article--additional-info-draft'; else defaultArticleContent">
+              <app-supplement-draft-article
+                [ticket]="ticket"
+                [article]="article"
+                (articleSaved)="onAnswerDraftSaved($event)"
+                (articleDeleted)="onAnswerDraftDeleted($event)"
+                (ticketSupplemented)="onSupplementTicketSent($event)"
+              ></app-supplement-draft-article>
+            </ng-container>
+          </ng-template>
           <ng-template #defaultArticleContent>
             <div class="article__header">
               <h5>{{ article.title || 'Untitled article' }}</h5>
