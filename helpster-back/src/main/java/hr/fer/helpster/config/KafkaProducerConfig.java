@@ -26,7 +26,8 @@ public class KafkaProducerConfig {
         props.put(JacksonJsonSerializer.TYPE_MAPPINGS, "mailDto:hr.fer.helpster.models.MailDTO");
         props.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 5000);
         props.put(ProducerConfig.REQUEST_TIMEOUT_MS_CONFIG, 5000);
-        props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 5000);
+        props.put(ProducerConfig.LINGER_MS_CONFIG, 1000);
+        props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, 6000);
         return props;
     }
 

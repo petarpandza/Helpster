@@ -13,4 +13,9 @@ public class KafkaTopicConfig {
         return TopicBuilder.name("emails").build();
     }
 
+    @Bean
+    public NewTopic emailsDltTopic() {
+        return TopicBuilder.name("emails.DLT").build();
+    }
+
 }

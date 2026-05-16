@@ -49,7 +49,7 @@ public class EmailService {
         try {
             emailTemplate.send(EMAIL_TOPIC, mailDTO).get(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } catch (Exception e) {
-            log.error("Failed to send email via Kafka within {}s: {}", SEND_TIMEOUT_SECONDS, e.getMessage());
+            log.error("Failed to send email via Kafka within {}s", SEND_TIMEOUT_SECONDS, e);
         }
     }
 

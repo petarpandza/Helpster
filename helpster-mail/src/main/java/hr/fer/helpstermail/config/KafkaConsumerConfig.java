@@ -1,6 +1,7 @@
 package hr.fer.helpstermail.config;
 
 import hr.fer.helpstermail.model.MailDTO;
+import jakarta.mail.internet.AddressException;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,8 +11,12 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.KafkaListenerContainerFactory;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
+import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
+import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
+import org.springframework.util.backoff.ExponentialBackOff;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,10 +44,21 @@ public class KafkaConsumerConfig {
     }
 
     @Bean
-    public KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, MailDTO>> kafkaListenerContainerFactory(ConsumerFactory<String, MailDTO> consumerFactory){
-        ConcurrentKafkaListenerContainerFactory<String, MailDTO> emailListenerContainerFactory = new ConcurrentKafkaListenerContainerFactory<>();
-        emailListenerContainerFactory.setConsumerFactory(consumerFactory);
-        return emailListenerContainerFactory;
+    public KafkaListenerContainerFactory<ConcurrentMessageListenerContainer<String, MailDTO>> kafkaListenerContainerFactory(
+            ConsumerFactory<String, MailDTO> consumerFactory,
+            KafkaTemplate<String, Object> kafkaTemplate) {
+
+        ExponentialBackOff backOff = new ExponentialBackOff(2000L, 2.0);
+        backOff.setMaxAttempts(3);
+
+        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate);
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
+        errorHandler.addNotRetryableExceptions(AddressException.class);
+
+        ConcurrentKafkaListenerContainerFactory<String, MailDTO> factory = new ConcurrentKafkaListenerContainerFactory<>();
+        factory.setConsumerFactory(consumerFactory);
+        factory.setCommonErrorHandler(errorHandler);
+        return factory;
     }
 
 }
