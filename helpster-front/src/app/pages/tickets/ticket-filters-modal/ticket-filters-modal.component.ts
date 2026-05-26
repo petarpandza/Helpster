@@ -1,7 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TicketStatusResponse } from '../../../core/api/v1';
@@ -17,13 +21,21 @@ export interface TicketFiltersModalResult {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule, MatFormFieldModule, MatSelectModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatSelectModule,
+  ],
   templateUrl: './ticket-filters-modal.component.html',
   styleUrl: './ticket-filters-modal.component.scss',
 })
 export class TicketFiltersModalComponent implements OnInit {
   protected readonly data = inject<TicketFiltersModalData>(MAT_DIALOG_DATA);
-  private readonly dialogRef = inject(MatDialogRef<TicketFiltersModalComponent, TicketFiltersModalResult>);
+  private readonly dialogRef = inject(
+    MatDialogRef<TicketFiltersModalComponent, TicketFiltersModalResult>,
+  );
 
   selectedStatusIds: number[] = [];
 

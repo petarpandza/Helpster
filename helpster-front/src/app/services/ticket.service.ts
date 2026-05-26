@@ -12,7 +12,6 @@ import {
   TicketResponse,
 } from '../core/api/v1';
 
-
 @Injectable({ providedIn: 'root' })
 export class TicketService {
   private readonly api = inject(TicketClientService);
@@ -29,7 +28,9 @@ export class TicketService {
     return this.api.assignAgent(request);
   }
 
-  sendToDevelopment(request: SendToDevelopmentRequest): Observable<TicketResponse> {
+  sendToDevelopment(
+    request: SendToDevelopmentRequest,
+  ): Observable<TicketResponse> {
     return this.api.sendToDevelopment(request);
   }
 
@@ -37,7 +38,9 @@ export class TicketService {
     return this.api.answerTicket(request);
   }
 
-  supplementTicket(request: SupplementTicketRequest): Observable<TicketResponse> {
+  supplementTicket(
+    request: SupplementTicketRequest,
+  ): Observable<TicketResponse> {
     return this.api.supplementTicket(request);
   }
 }
