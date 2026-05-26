@@ -292,3 +292,15 @@ INSERT INTO email_template (id, name, subject, body) VALUES
 (4, 'Received Answer for Ticket',
     'Ticket {{ticketId}} - you have received an answer',
     '<p>Dear {{authorName}},</p><p>An answer has been posted on your ticket <b>#{{ticketId}} - {{ticketTitle}}</b>.</p><p>You can review the response <a href="{{ticketUrl}}">here</a>. </p><p>Best regards,<br/>{{projectName}} Support</p>');
+
+-- 120 tickets for list/pagination testing (ids 6–125)
+INSERT INTO ticket (id, title, description, project_id, author_id, status_id)
+OVERRIDING SYSTEM VALUE
+SELECT
+    5 + i,
+    'Ticket ' || i,
+    'Description ' || i,
+    1,
+    2,
+    1
+FROM generate_series(1, 120) AS i;

@@ -6,8 +6,8 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
-  inject,
 } from '@angular/core';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ArticleResponse } from '../../../core/api/v1/model/articleResponse';
 import { ProjectResponse } from '../../../core/api/v1/model/projectResponse';
@@ -20,7 +20,7 @@ import { SupplementDraftArticleComponent } from './supplement-draft-article/supp
 @Component({
   selector: 'app-tickets-overview-tab',
   standalone: true,
-  imports: [CommonModule, MatTooltipModule, AnswerDraftArticleComponent, SupplementDraftArticleComponent],
+  imports: [CommonModule, MatTooltipModule, MatPaginatorModule, AnswerDraftArticleComponent, SupplementDraftArticleComponent],
   templateUrl: './tickets-overview-tab.component.html',
   styleUrl: './tickets-overview-tab.component.scss',
 })
@@ -31,6 +31,10 @@ export class TicketsOverviewTabComponent implements OnChanges {
   ) {}
 
   @Input() tickets: TicketResponse[] = [];
+  @Input() totalCount = 0;
+  @Input() pageIndex = 0;
+  @Input() pageSize = 25;
+  @Output() pageChange = new EventEmitter<number>();
   @Output() selectedTicketChange = new EventEmitter<TicketResponse | null>();
   @Output() ticketUpdated = new EventEmitter<TicketResponse>();
   selectedTicketId: number | null = null;
@@ -101,6 +105,10 @@ export class TicketsOverviewTabComponent implements OnChanges {
     this.updateProjectForSelectedTicket();
     this.selectedTicketChange.emit(this.selectedTicket);
     this.loadArticlesForSelectedTicket();
+  }
+
+  onPage(e: PageEvent): void {
+    this.pageChange.emit(e.pageIndex);
   }
 
   trackByTicketId(index: number, ticket: TicketResponse): number | string {

@@ -28,13 +28,16 @@ model/errorResponse.ts
 model/fieldValueRequest.ts
 model/fieldValueResponse.ts
 model/getTicketsRequest.ts
+model/getTicketsResponse.ts
 model/models.ts
 model/projectFieldResponse.ts
 model/projectRequest.ts
 model/projectResponse.ts
 model/sendToDevelopmentRequest.ts
 model/supplementTicketRequest.ts
+model/ticketFilter.ts
 model/ticketResponse.ts
+model/ticketSort.ts
 model/ticketStatusResponse.ts
 model/userFunctionOnProjectRequest.ts
 model/userFunctionOnProjectResponse.ts

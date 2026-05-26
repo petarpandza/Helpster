@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { TicketResponse } from '../../../core/api/v1';
+import { TicketResponse, TicketSort } from '../../../core/api/v1';
 
 @Component({
   selector: 'app-ticket-list-table',
@@ -11,28 +11,38 @@ import { TicketResponse } from '../../../core/api/v1';
   styleUrl: './ticket-list-table.component.scss',
 })
 export class TicketListTableComponent {
-  private _tickets: TicketResponse[] = [];
+  readonly sortField = TicketSort.FieldEnum;
+  readonly sortDirection = TicketSort.DirectionEnum;
 
-  @Input()
-  set tickets(value: TicketResponse[] | null | undefined) {
-    this._tickets = value ?? [];
-    this.pageIndex = 0;
-  }
-  get tickets(): TicketResponse[] {
-    return this._tickets;
-  }
+  @Input() tickets: TicketResponse[] = [];
+  @Input() totalCount = 0;
+  @Input() pageIndex = 0;
+  @Input() pageSize = 25;
+  @Input() sort: TicketSort = {
+    field: TicketSort.FieldEnum.CreatedAt,
+    direction: TicketSort.DirectionEnum.Desc,
+  };
 
-  readonly pageSize = 25;
-  pageIndex = 0; // 0-based (MatPaginator)
-
-  get pagedTickets(): TicketResponse[] {
-    const start = this.pageIndex * this.pageSize;
-    return this._tickets.slice(start, start + this.pageSize);
-  }
+  @Output() pageChange = new EventEmitter<number>();
+  @Output() sortChange = new EventEmitter<TicketSort>();
 
   onPage(e: PageEvent): void {
-    // Page size is fixed to 25, but we still respect the paginator output.
-    this.pageIndex = e.pageIndex;
+    this.pageChange.emit(e.pageIndex);
+  }
+
+  toggleSort(field: TicketSort.FieldEnum): void {
+    const direction =
+      this.sort.field === field && this.sort.direction === TicketSort.DirectionEnum.Asc
+        ? TicketSort.DirectionEnum.Desc
+        : TicketSort.DirectionEnum.Asc;
+    this.sortChange.emit({ field, direction });
+  }
+
+  sortIndicator(field: TicketSort.FieldEnum): string {
+    if (this.sort.field !== field) {
+      return '';
+    }
+    return this.sort.direction === TicketSort.DirectionEnum.Asc ? 'arrow_upward' : 'arrow_downward';
   }
 
   trackById(_index: number, t: TicketResponse): number {
@@ -49,7 +59,7 @@ export class TicketListTableComponent {
     const raw = (createdAt ?? '').trim();
     if (!raw) return '';
     const d = new Date(raw);
-    if (Number.isNaN(d.getTime())) return raw; // fallback if backend sends non-ISO
+    if (Number.isNaN(d.getTime())) return raw;
 
     const pad2 = (n: number) => String(n).padStart(2, '0');
     const dd = pad2(d.getDate());

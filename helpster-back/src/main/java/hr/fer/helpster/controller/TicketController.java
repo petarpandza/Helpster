@@ -8,8 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
@@ -17,13 +15,15 @@ public class TicketController implements TicketApi {
 
     private final TicketService ticketService;
 
-    public ResponseEntity<Void> createTicket(@RequestBody CreateTicketRequest request) {
+    public ResponseEntity<Void> createTicket(CreateTicketRequest request) {
         TicketValidator.validateCreate(request);
         ticketService.createTicket(request);
         return ResponseEntity.ok().build();
     }
 
-    public ResponseEntity<List<TicketResponse>> getTickets(@RequestBody GetTicketsRequest request) {
+    @Override
+    public ResponseEntity<GetTicketsResponse> getTickets(GetTicketsRequest request) {
+        TicketValidator.validateGetTickets(request);
         return ResponseEntity.ok(ticketService.getTickets(request));
     }
 

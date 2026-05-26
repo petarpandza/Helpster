@@ -7,9 +7,15 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TicketSort } from './ticketSort';
+import { TicketFilter } from './ticketFilter';
 
 
 export interface GetTicketsRequest { 
     projectId?: number;
+    offset?: number;
+    limit?: number;
+    sort?: TicketSort;
+    filter?: TicketFilter;
 }
 

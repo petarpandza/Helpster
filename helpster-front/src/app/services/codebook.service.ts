@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   CodebookClientService,
+  TicketStatusResponse,
   UserFunctionResponse,
 } from '../core/api/v1';
 import { Observable } from 'rxjs';
@@ -11,5 +12,9 @@ export class CodebookService {
 
   getUserFunctions(): Observable<UserFunctionResponse[]> {
     return this.codebookClientService.getUserFunctions();
+  }
+
+  getTicketStatuses(): Observable<TicketStatusResponse[]> {
+    return this.codebookClientService.getTicketStatuses();
   }
 }

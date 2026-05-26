@@ -2,7 +2,7 @@
   <aside class="panel panel--list">
     <header class="panel__header">
       <h3>Tickets</h3>
-      <span class="panel__count">{{ tickets.length }}</span>
+      <span class="panel__count">{{ totalCount }}</span>
     </header>
 
     <div class="ticket-list" *ngIf="tickets.length; else noTickets">
@@ -29,6 +29,19 @@
         </div>
       </button>
     </div>
+
+    <mat-paginator
+      *ngIf="totalCount > 0"
+      class="panel__paginator"
+      [length]="totalCount"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [hidePageSize]="true"
+      [showFirstLastButtons]="true"
+      (page)="onPage($event)"
+      aria-label="Overview tickets pagination"
+    >
+    </mat-paginator>
   </aside>
 
   <main class="panel panel--main">

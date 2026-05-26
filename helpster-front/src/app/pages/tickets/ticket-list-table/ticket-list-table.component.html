@@ -9,17 +9,42 @@
     <table class="table" aria-label="Tickets table">
       <thead>
         <tr>
-          <th class="col-id">ID</th>
-          <th>Title</th>
-          <th>Project</th>
-          <th>Ticket author</th>
-          <th>Date of creation</th>
+          <th class="col-id sortable">
+            <button type="button" class="sort-btn" (click)="toggleSort(sortField.Id)">
+              ID
+              <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.Id) }}</span>
+            </button>
+          </th>
+          <th class="sortable">
+            <button type="button" class="sort-btn" (click)="toggleSort(sortField.Title)">
+              Title
+              <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.Title) }}</span>
+            </button>
+          </th>
+          <th class="sortable">
+            <button type="button" class="sort-btn" (click)="toggleSort(sortField.ProjectShortName)">
+              Project
+              <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.ProjectShortName) }}</span>
+            </button>
+          </th>
+          <th class="sortable">
+            <button type="button" class="sort-btn" (click)="toggleSort(sortField.ClientUsername)">
+              Ticket author
+              <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.ClientUsername) }}</span>
+            </button>
+          </th>
+          <th class="sortable">
+            <button type="button" class="sort-btn" (click)="toggleSort(sortField.CreatedAt)">
+              Date of creation
+              <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.CreatedAt) }}</span>
+            </button>
+          </th>
           <th class="col-actions">Actions</th>
         </tr>
       </thead>
 
       <tbody>
-        <tr *ngFor="let t of pagedTickets; trackBy: trackById">
+        <tr *ngFor="let t of tickets; trackBy: trackById">
           <td class="mono">{{ t.id }}</td>
           <td class="truncate" [title]="t.title">
             {{ shortTitle(t.title!) }}
@@ -38,9 +63,9 @@
   </div>
 
   <mat-paginator
-    *ngIf="tickets.length > 0"
+    *ngIf="totalCount > 0"
     class="paginator"
-    [length]="tickets.length"
+    [length]="totalCount"
     [pageIndex]="pageIndex"
     [pageSize]="pageSize"
     [hidePageSize]="true"

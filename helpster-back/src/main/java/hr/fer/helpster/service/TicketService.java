@@ -9,7 +9,6 @@ import hr.fer.helpster.repository.TicketRepository;
 import hr.fer.helpster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -117,27 +116,31 @@ public class TicketService extends AbstractService {
         return result;
     }
 
-    public List<TicketResponse> getTickets(GetTicketsRequest request) {
-        if (request == null) {
-            throw new IllegalArgumentException("Request is required.");
-        }
-        if (request.getProjectId() < 0) {
-            throw new IllegalArgumentException("Invalid projectId.");
-        }
-
+    public GetTicketsResponse getTickets(GetTicketsRequest request) {
         long userId = getAuthUser().getId();
+        ensureCurrentUserAllocatedToProject(userId, request.getProjectId());
 
-        if (request.getProjectId() == 0) {
-            List<ProjectResponse> projects = projectRepository.getProjectsForUser(userId);
-            List<Long> projectIds = projects.stream().map(ProjectResponse::getId).toList();
-            if (projectIds.isEmpty()) {
-                return List.of();
-            }
-            return ticketRepository.getTicketsForProjects(projectIds);
+        int offset = request.getOffset() != null ? request.getOffset() : 0;
+        int limit = request.getLimit() != null ? request.getLimit() : 25;
+
+        List<Long> statusIds = null;
+        if (request.getFilter() != null
+                && request.getFilter().getStatusIds() != null
+                && !request.getFilter().getStatusIds().isEmpty()) {
+            statusIds = request.getFilter().getStatusIds();
         }
 
-        ensureCurrentUserAllocatedToProject(userId, request.getProjectId());
-        return ticketRepository.getTicketsForProjects(List.of(request.getProjectId()));
+        TicketPageResult page = ticketRepository.getTickets(
+                request.getProjectId(),
+                offset,
+                limit,
+                request.getSort(),
+                statusIds
+        );
+
+        return new GetTicketsResponse()
+                .tickets(page.tickets())
+                .totalCount(page.totalCount());
     }
 
     @Transactional

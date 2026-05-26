@@ -32,13 +32,11 @@ paths:
               $ref: "#/components/schemas/GetTicketsRequest"
       responses:
         "200":
-          description: List of tickets
+          description: Paginated list of tickets
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/TicketResponse"
+                $ref: "#/components/schemas/GetTicketsResponse"
 
   assignAgent:
     post:
@@ -134,6 +132,55 @@ components:
       type: object
       properties:
         projectId:
+          type: integer
+          format: int64
+        offset:
+          type: integer
+          format: int32
+        limit:
+          type: integer
+          format: int32
+        sort:
+          $ref: "#/components/schemas/TicketSort"
+        filter:
+          $ref: "#/components/schemas/TicketFilter"
+
+    TicketSort:
+      type: object
+      properties:
+        field:
+          type: string
+          enum:
+            - id
+            - title
+            - createdAt
+            - modifiedAt
+            - status
+            - projectShortName
+            - clientUsername
+        direction:
+          type: string
+          enum:
+            - asc
+            - desc
+
+    TicketFilter:
+      type: object
+      properties:
+        statusIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+
+    GetTicketsResponse:
+      type: object
+      properties:
+        tickets:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketResponse"
+        totalCount:
           type: integer
           format: int64
 

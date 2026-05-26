@@ -3,6 +3,7 @@ package hr.fer.helpster.validator;
 import hr.fer.helpster.models.AnswerTicketRequest;
 import hr.fer.helpster.models.AssignAgentRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
+import hr.fer.helpster.models.GetTicketsRequest;
 import hr.fer.helpster.models.SendToDevelopmentRequest;
 import hr.fer.helpster.models.SupplementTicketRequest;
 
@@ -62,5 +63,22 @@ public class TicketValidator {
             throw new IllegalArgumentException("Request is required.");
         if (request.getArticleId() == null || request.getArticleId() <= 0)
             throw new IllegalArgumentException("articleId is required.");
+    }
+
+    public static void validateGetTickets(GetTicketsRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getProjectId() == null || request.getProjectId() <= 0)
+            throw new IllegalArgumentException("projectId is required.");
+        if (request.getOffset() != null && request.getOffset() < 0)
+            throw new IllegalArgumentException("offset must be zero or greater.");
+        if (request.getLimit() != null && request.getLimit() <= 0)
+            throw new IllegalArgumentException("limit must be greater than zero.");
+        if (request.getFilter() != null && request.getFilter().getStatusIds() != null) {
+            for (Long statusId : request.getFilter().getStatusIds()) {
+                if (statusId == null || statusId <= 0)
+                    throw new IllegalArgumentException("statusIds contains an invalid id.");
+            }
+        }
     }
 }

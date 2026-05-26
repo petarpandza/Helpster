@@ -4,8 +4,58 @@
     <p>Browse tickets.</p>
   </header>
 
-  <div class="status" *ngIf="isLoadingTickets">
-    <div class="status__muted" *ngIf="isLoadingTickets">Loading tickets…</div>
+  <div class="filters">
+    <label class="filter-project" *ngIf="showProjectDropdown">
+      <span class="filter-project__label">Project</span>
+      <select
+        class="filter-project__control"
+        [value]="projectSelectValue"
+        (change)="onProjectChange($event)"
+        aria-label="Project"
+      >
+        <option value="" disabled>Select project</option>
+        <option *ngFor="let project of projects" [value]="project.id">
+          {{ project.shortName }} — {{ project.longName }}
+        </option>
+      </select>
+    </label>
+
+    <div class="filter-project filter-project--readonly" *ngIf="!showProjectDropdown && selectedProject">
+      <span class="filter-project__label">Project</span>
+      <span>{{ selectedProject.shortName }} — {{ selectedProject.longName }}</span>
+    </div>
+
+    <div class="filters__actions" *ngIf="selectedProjectId && ticketStatuses.length">
+      <button
+        type="button"
+        class="action-btn"
+        [class.action-btn--active]="hasActiveFilters"
+        [disabled]="isLoadingTickets"
+        title="Filter tickets"
+        aria-label="Filter tickets"
+        (click)="openFiltersModal()"
+      >
+        <span class="material-symbols-outlined action-btn__icon">filter_list</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="status status--err" *ngIf="projectsLoadError">
+    <div class="status__err">{{ projectsLoadError }}</div>
+  </div>
+
+  <div class="status" *ngIf="!isLoadingProjects && projects.length === 0">
+    <div class="status__muted">You don't have any projects allocated, so you can't browse tickets.</div>
+  </div>
+
+  <div class="status" *ngIf="showProjectDropdown && !selectedProjectId && projects.length > 1">
+    <div class="status__muted">Select a project to browse tickets.</div>
+  </div>
+
+  <div class="status" *ngIf="isLoadingProjects || isLoadingTickets">
+    <div class="status__muted">
+      {{ isLoadingProjects ? 'Loading projects…' : 'Loading tickets…' }}
+    </div>
   </div>
 
   <div class="tabs" role="tablist" aria-label="Ticket views">
@@ -31,7 +81,15 @@
 
   <div class="views">
     <div class="view" [class.view--hidden]="activeView !== 'list'">
-      <app-tickets-list-tab [tickets]="tickets"></app-tickets-list-tab>
+      <app-tickets-list-tab
+        [tickets]="tickets"
+        [totalCount]="totalCount"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        [sort]="sort"
+        (pageChange)="onPageChange($event)"
+        (sortChange)="onSortChange($event)"
+      ></app-tickets-list-tab>
     </div>
     <div class="view" [class.view--hidden]="activeView !== 'overview'">
       <div class="actions-header">
@@ -56,6 +114,10 @@
       </div>
       <app-tickets-overview-tab
         [tickets]="tickets"
+        [totalCount]="totalCount"
+        [pageIndex]="pageIndex"
+        [pageSize]="pageSize"
+        (pageChange)="onPageChange($event)"
         (selectedTicketChange)="onOverviewTicketSelected($event)"
         (ticketUpdated)="onOverviewTicketUpdated($event)"
       ></app-tickets-overview-tab>

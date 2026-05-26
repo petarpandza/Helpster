@@ -25,6 +25,8 @@ import { CreateTicketRequest } from '../model/createTicketRequest';
 // @ts-ignore
 import { GetTicketsRequest } from '../model/getTicketsRequest';
 // @ts-ignore
+import { GetTicketsResponse } from '../model/getTicketsResponse';
+// @ts-ignore
 import { SendToDevelopmentRequest } from '../model/sendToDevelopmentRequest';
 // @ts-ignore
 import { SupplementTicketRequest } from '../model/supplementTicketRequest';
@@ -248,9 +250,9 @@ export class TicketClientService extends BaseService {
      * @param reportProgress flag to report request and response progress.
      * @param options additional options
      */
-    public getTickets(getTicketsRequest: GetTicketsRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Array<TicketResponse>>;
-    public getTickets(getTicketsRequest: GetTicketsRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Array<TicketResponse>>>;
-    public getTickets(getTicketsRequest: GetTicketsRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Array<TicketResponse>>>;
+    public getTickets(getTicketsRequest: GetTicketsRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<GetTicketsResponse>;
+    public getTickets(getTicketsRequest: GetTicketsRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<GetTicketsResponse>>;
+    public getTickets(getTicketsRequest: GetTicketsRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<GetTicketsResponse>>;
     public getTickets(getTicketsRequest: GetTicketsRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
         if (getTicketsRequest === null || getTicketsRequest === undefined) {
             throw new Error('Required parameter getTicketsRequest was null or undefined when calling getTickets.');
@@ -292,7 +294,7 @@ export class TicketClientService extends BaseService {
 
         let localVarPath = `/ticket/getTickets`;
         const { basePath, withCredentials } = this.configuration;
-        return this.httpClient.request<Array<TicketResponse>>('post', `${basePath}${localVarPath}`,
+        return this.httpClient.request<GetTicketsResponse>('post', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 body: getTicketsRequest,

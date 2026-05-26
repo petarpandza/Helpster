@@ -1,7 +1,9 @@
 package hr.fer.helpster.repository;
 
 import hr.fer.helpster.models.CreateTicketRequest;
+import hr.fer.helpster.models.TicketPageResult;
 import hr.fer.helpster.models.TicketResponse;
+import hr.fer.helpster.models.TicketSort;
 import hr.fer.helpster.models.mapper.TicketResponseMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -69,7 +71,7 @@ public class TicketRepository extends AbstractRepository {
             WHERE id = :ticket_id
             """;
 
-    private static final String GET_TICKETS_FOR_PROJECTS = """
+    private static final String TICKET_SELECT_COLUMNS = """
             SELECT
                 t.id           AS id,
                 t.title        AS title,
@@ -84,13 +86,14 @@ public class TicketRepository extends AbstractRepository {
                 ts.icon        AS status_icon,
                 t.created_at   AS created_at,
                 t.modified_at  AS modified_at
+            """;
+
+    private static final String TICKET_FROM_JOINS = """
             FROM core.ticket t
             JOIN core.project p ON p.id = t.project_id
             LEFT JOIN core."user" u ON u.id = t.author_id
             LEFT JOIN core."user" a ON a.id = t.agent_id
             JOIN core.ticket_status ts ON ts.id = t.status_id
-            WHERE t.project_id IN (:project_ids)
-            ORDER BY t.id DESC
             """;
 
     public TicketRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
@@ -135,15 +138,69 @@ public class TicketRepository extends AbstractRepository {
         return getNamedParameterJdbcTemplate().queryForList(GET_FIELD_VALUE_TO_FIELD_ID_FOR_PROJECT, params);
     }
 
-    public List<TicketResponse> getTicketsForProjects(List<Long> projectIds) {
-        if (projectIds == null || projectIds.isEmpty()) {
-            return List.of();
+    public TicketPageResult getTickets(
+            long projectId,
+            int offset,
+            int limit,
+            TicketSort sort,
+            List<Long> statusIds
+    ) {
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("offset", offset)
+                .addValue("limit", limit);
+
+        StringBuilder whereClause = new StringBuilder(" WHERE t.project_id = :project_id ");
+        if (statusIds != null && !statusIds.isEmpty()) {
+            whereClause.append(" AND t.status_id IN (:status_ids) ");
+            params.addValue("status_ids", statusIds);
         }
-        var params = new MapSqlParameterSource("project_ids", projectIds);
-        return getNamedParameterJdbcTemplate().query(
-                GET_TICKETS_FOR_PROJECTS,
+
+        String countSql = "SELECT COUNT(*) " + TICKET_FROM_JOINS + whereClause;
+        Long totalCount = getNamedParameterJdbcTemplate().queryForObject(countSql, params, Long.class);
+        if (totalCount == null) {
+            totalCount = 0L;
+        }
+
+        String orderBy = buildOrderBy(sort);
+        String selectSql = TICKET_SELECT_COLUMNS + TICKET_FROM_JOINS + whereClause
+                + " ORDER BY " + orderBy + " OFFSET :offset LIMIT :limit";
+
+        List<TicketResponse> tickets = getNamedParameterJdbcTemplate().query(
+                selectSql,
                 params,
                 TICKET_RESPONSE_MAPPER);
+
+        return new TicketPageResult(tickets, totalCount);
+    }
+
+    private String buildOrderBy(TicketSort sort) {
+        String column = resolveSortColumn(sort);
+        String direction = resolveSortDirection(sort);
+        return column + " " + direction + ", t.id DESC";
+    }
+
+    private String resolveSortColumn(TicketSort sort) {
+        if (sort == null || sort.getField() == null) {
+            return "t.created_at";
+        }
+
+        return switch (sort.getField()) {
+            case ID -> "t.id";
+            case TITLE -> "t.title";
+            case CREATED_AT -> "t.created_at";
+            case MODIFIED_AT -> "t.modified_at";
+            case STATUS -> "ts.name";
+            case PROJECT_SHORT_NAME -> "p.short_name";
+            case CLIENT_USERNAME -> "u.username";
+        };
+    }
+
+    private String resolveSortDirection(TicketSort sort) {
+        if (sort != null && sort.getDirection() == TicketSort.DirectionEnum.ASC) {
+            return "ASC";
+        }
+        return "DESC";
     }
 
     public TicketResponse getTicketById(long ticketId) {

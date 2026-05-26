@@ -1,5 +1,11 @@
 <div class="card">
-  <app-ticket-list-table [tickets]="tickets"></app-ticket-list-table>
+  <app-ticket-list-table
+    [tickets]="tickets"
+    [totalCount]="totalCount"
+    [pageIndex]="pageIndex"
+    [pageSize]="pageSize"
+    [sort]="sort"
+    (pageChange)="pageChange.emit($event)"
+    (sortChange)="sortChange.emit($event)"
+  ></app-ticket-list-table>
 </div>
-
-

@@ -77,6 +77,38 @@
   white-space: nowrap;
 }
 
+.sortable {
+  padding: 0;
+}
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sort-btn:hover {
+  opacity: 1;
+}
+
+.sort-btn__icon {
+  font-size: 16px;
+  line-height: 1;
+  opacity: 0.9;
+}
+
 .paginator {
   margin-top: 0.75rem;
   border-radius: 12px;

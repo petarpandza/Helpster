@@ -5,6 +5,7 @@ import {
   AssignAgentRequest,
   CreateTicketRequest,
   GetTicketsRequest,
+  GetTicketsResponse,
   SendToDevelopmentRequest,
   SupplementTicketRequest,
   TicketClientService,
@@ -20,7 +21,7 @@ export class TicketService {
     return this.api.createTicket(request);
   }
 
-  getTickets(query: GetTicketsRequest): Observable<TicketResponse[]> {
+  getTickets(query: GetTicketsRequest): Observable<GetTicketsResponse> {
     return this.api.getTickets(query);
   }
 

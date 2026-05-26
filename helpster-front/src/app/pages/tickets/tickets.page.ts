@@ -1,11 +1,13 @@
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
-import { TicketResponse } from '../../core/api/v1';
+import { TicketResponse, TicketFilter, TicketSort, TicketStatusResponse, ProjectResponse } from '../../core/api/v1';
 import { TicketService } from '../../services/ticket.service';
 import { NotificationService } from '../../services/notification.service';
 import { AccessRightsService } from '../../services/access-rights.service';
 import { ArticleService } from '../../services/article.service';
+import { CodebookService } from '../../services/codebook.service';
+import { ProjectService } from '../../services/project.service';
 import { TicketsListTabComponent } from './tickets-list-tab/tickets-list-tab.component';
 import { TicketsOverviewTabComponent } from './tickets-overview-tab/tickets-overview-tab.component';
 import {
@@ -23,6 +25,11 @@ import {
   AddNoteModalData,
   AddNoteModalResult,
 } from './add-note-modal/add-note-modal.component';
+import {
+  TicketFiltersModalComponent,
+  TicketFiltersModalData,
+  TicketFiltersModalResult,
+} from './ticket-filters-modal/ticket-filters-modal.component';
 import { HelpsterConstants } from '../../helpster.constants';
 
 type TicketsView = 'list' | 'overview';
@@ -51,6 +58,8 @@ export class TicketsPageComponent implements OnInit {
   private readonly notificationService = inject(NotificationService);
   private readonly accessRightsService = inject(AccessRightsService);
   private readonly articleService = inject(ArticleService);
+  private readonly codebookService = inject(CodebookService);
+  private readonly projectService = inject(ProjectService);
   private readonly dialog = inject(MatDialog);
   @ViewChild(TicketsOverviewTabComponent)
   private readonly overviewTabComponent?: TicketsOverviewTabComponent;
@@ -59,6 +68,21 @@ export class TicketsPageComponent implements OnInit {
   tickets: TicketResponse[] = [];
   selectedOverviewTicket: TicketResponse | null = null;
   isLoadingTickets = false;
+  isLoadingProjects = false;
+  projectsLoadError: string | null = null;
+  projects: ProjectResponse[] = [];
+  selectedProjectId: number | null = null;
+  selectedProject?: ProjectResponse;
+  showProjectDropdown = false;
+  readonly pageSize = 25;
+  pageIndex = 0;
+  totalCount = 0;
+  sort: TicketSort = {
+    field: TicketSort.FieldEnum.CreatedAt,
+    direction: TicketSort.DirectionEnum.Desc,
+  };
+  filter: TicketFilter = {};
+  ticketStatuses: TicketStatusResponse[] = [];
   readonly actionOrder: TicketActionKey[] = [
     'addNote',
     'answerTicket',
@@ -78,11 +102,71 @@ export class TicketsPageComponent implements OnInit {
   actionStates: Record<TicketActionKey, TicketActionState> = this.createDefaultActionStates();
 
   ngOnInit(): void {
-    this.loadTickets({ projectId: 0 });
+    this.loadTicketStatuses();
+    this.loadProjects();
+  }
+
+  get projectSelectValue(): string {
+    return this.selectedProjectId != null ? String(this.selectedProjectId) : '';
+  }
+
+  get hasActiveFilters(): boolean {
+    return (this.filter.statusIds?.length ?? 0) > 0;
+  }
+
+  openFiltersModal(): void {
+    if (!this.selectedProjectId || !this.ticketStatuses.length) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open<
+      TicketFiltersModalComponent,
+      TicketFiltersModalData,
+      TicketFiltersModalResult
+    >(TicketFiltersModalComponent, {
+      width: '540px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: {
+        statuses: this.ticketStatuses,
+        selectedStatusIds: [...(this.filter.statusIds ?? [])],
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (!result) {
+        return;
+      }
+
+      this.filter = result.statusIds.length ? { statusIds: result.statusIds } : {};
+      this.pageIndex = 0;
+      this.loadTickets();
+    });
+  }
+
+  onProjectChange(event: Event): void {
+    const value = Number((event.target as HTMLSelectElement | null)?.value);
+    if (!Number.isFinite(value) || value <= 0) {
+      return;
+    }
+    this.selectProject(value);
   }
 
   setActiveView(view: TicketsView): void {
     this.activeView = view;
+  }
+
+  onPageChange(pageIndex: number): void {
+    this.pageIndex = pageIndex;
+    this.loadTickets();
+  }
+
+  onSortChange(sort: TicketSort): void {
+    this.sort = sort;
+    this.pageIndex = 0;
+    this.loadTickets();
   }
 
   onOverviewTicketSelected(ticket: TicketResponse | null): void {
@@ -162,11 +246,76 @@ export class TicketsPageComponent implements OnInit {
     });
   }
 
-  private loadTickets(query: { projectId: number }): void {
+  private loadTicketStatuses(): void {
+    this.codebookService.getTicketStatuses().subscribe({
+      next: (statuses) => {
+        this.ticketStatuses = statuses ?? [];
+      },
+      error: () => {
+        this.ticketStatuses = [];
+      },
+    });
+  }
+
+  private loadProjects(): void {
+    this.isLoadingProjects = true;
+    this.projectsLoadError = null;
+
+    this.projectService.getAllocatedProjects().subscribe({
+      next: (projects) => {
+        this.projects = projects ?? [];
+        this.isLoadingProjects = false;
+        this.showProjectDropdown = this.projects.length >= 2;
+
+        if (this.projects.length === 1) {
+          this.selectProject(this.projects[0].id!);
+          return;
+        }
+
+        this.selectedProjectId = null;
+        this.selectedProject = undefined;
+        this.tickets = [];
+        this.totalCount = 0;
+        this.selectedOverviewTicket = null;
+        this.actionStates = this.createDefaultActionStates();
+      },
+      error: (err: any) => {
+        this.projectsLoadError =
+          err?.error?.message ?? err?.message ?? 'Failed to load projects.';
+        this.isLoadingProjects = false;
+      },
+    });
+  }
+
+  private selectProject(projectId: number): void {
+    const projectChanged = this.selectedProjectId !== projectId;
+    this.selectedProjectId = projectId;
+    this.selectedProject = this.projects.find((project) => project.id === projectId);
+    this.pageIndex = 0;
+    if (projectChanged) {
+      this.filter = {};
+    }
+    this.loadTickets();
+  }
+
+  private loadTickets(): void {
+    if (this.selectedProjectId == null || this.selectedProjectId <= 0) {
+      return;
+    }
+
     this.isLoadingTickets = true;
-    this.ticketService.getTickets(query).subscribe({
-      next: (tickets) => {
-        this.tickets = tickets ?? [];
+    const request = {
+      projectId: this.selectedProjectId,
+      offset: this.pageIndex * this.pageSize,
+      limit: this.pageSize,
+      sort: this.sort,
+      filter: this.filter.statusIds?.length ? this.filter : undefined,
+    };
+
+    this.ticketService.getTickets(request).subscribe({
+      next: (response) => {
+        this.tickets = response.tickets ?? [];
+        this.totalCount = response.totalCount ?? this.tickets.length;
         this.isLoadingTickets = false;
         if (!this.tickets.length) {
           this.selectedOverviewTicket = null;
