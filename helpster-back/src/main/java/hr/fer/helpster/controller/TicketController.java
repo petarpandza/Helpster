@@ -53,6 +53,7 @@ public class TicketController implements TicketApi {
 
     @Override
     public ResponseEntity<ChangeFieldValuesResponse> changeFieldValues(ChangeFieldValuesRequest changeFieldValuesRequest) {
-        return TicketApi.super.changeFieldValues(changeFieldValuesRequest);
+        TicketValidator.validateChangeFieldValues(changeFieldValuesRequest);
+        return ResponseEntity.ok(ticketService.changeFieldValues(changeFieldValuesRequest));
     }
 }

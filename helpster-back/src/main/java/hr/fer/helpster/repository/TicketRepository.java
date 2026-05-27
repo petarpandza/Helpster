@@ -91,9 +91,7 @@ public class TicketRepository extends AbstractRepository {
             """;
 
     private static final String DELETE_TICKET_FIELD_VALUES = """
-            UPDATE core.ticket_x_field_value
-            SET active = 0,
-                modified_at = NOW()
+            DELETE FROM core.ticket_x_field_value
             WHERE ticket_id = :ticket_id
             """;
 

@@ -5,6 +5,7 @@ import hr.fer.helpster.models.AssignAgentRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.GetTicketsRequest;
 import hr.fer.helpster.models.SendToDevelopmentRequest;
+import hr.fer.helpster.models.ChangeFieldValuesRequest;
 import hr.fer.helpster.models.SupplementTicketRequest;
 
 public class TicketValidator {
@@ -63,6 +64,21 @@ public class TicketValidator {
             throw new IllegalArgumentException("Request is required.");
         if (request.getArticleId() == null || request.getArticleId() <= 0)
             throw new IllegalArgumentException("articleId is required.");
+    }
+
+    public static void validateChangeFieldValues(ChangeFieldValuesRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getTicketId() == null || request.getTicketId() <= 0)
+            throw new IllegalArgumentException("ticketId is required.");
+        if (request.getFieldValueIds() == null || request.getFieldValueIds().isEmpty()
+                || request.getFieldValueIds().size() > 6) {
+            throw new IllegalArgumentException("fieldValueIds must contain between 1 and 6 items.");
+        }
+        for (Long id : request.getFieldValueIds()) {
+            if (id == null || id <= 0)
+                throw new IllegalArgumentException("fieldValueIds contains an invalid id.");
+        }
     }
 
     public static void validateGetTickets(GetTicketsRequest request) {

@@ -160,6 +160,12 @@ export class TicketsOverviewTabComponent implements OnChanges {
     if (type.includes('new ticket')) {
       return 'article--new-ticket';
     }
+    if (type.includes('information change')) {
+      return 'article--information-change';
+    }
+    if (type.includes('agent change')) {
+      return 'article--agent-change';
+    }
     if (type.includes('development')) {
       return 'article--development';
     }

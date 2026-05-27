@@ -30,6 +30,11 @@ import {
   TicketFiltersModalData,
   TicketFiltersModalResult,
 } from './ticket-filters-modal/ticket-filters-modal.component';
+import {
+  ChangeFieldValuesModalComponent,
+  ChangeFieldValuesModalData,
+  ChangeFieldValuesModalResult,
+} from './change-field-values-modal/change-field-values-modal.component';
 import { HelpsterConstants } from '../../helpster.constants';
 
 type TicketsView = 'list' | 'overview';
@@ -212,6 +217,10 @@ export class TicketsPageComponent implements OnInit {
     }
     if (action === 'sendToDevelopment') {
       this.openSendToDevelopmentModal();
+      return;
+    }
+    if (action === 'changeTicketInfo') {
+      this.openChangeFieldValuesModal();
     }
   }
 
@@ -371,18 +380,59 @@ export class TicketsPageComponent implements OnInit {
       ticket.projectId!,
     );
     const isTicketAuthor = currentUserId !== null && ticket.clientId === currentUserId;
+    const canChangeTicketFields = this.accessRightsService.hasFunctionOnProject(
+      HelpsterConstants.FUNCTION_CHANGE_TICKET_FIELDS,
+      ticket.projectId!,
+    );
 
     this.actionStates = {
       addNote: { show: canAddNote, disabled: isClosedTicket || isNewTicket },
       answerTicket: { show: canAnswerTicket, disabled: isClosedTicket || !isCurrentAgent },
       supplementTicket: { show: canSupplementTicket && isTicketAuthor, disabled: isClosedTicket },
-      changeTicketInfo: { show: true, disabled: isClosedTicket },
+      changeTicketInfo: { show: canChangeTicketFields, disabled: isClosedTicket },
       assignAgent: { show: canAssignAgent, disabled: false },
       sendToDevelopment: {
         show: canSendToDevelopment,
         disabled: isClosedTicket || isNewTicket,
       },
     };
+  }
+
+  private openChangeFieldValuesModal(): void {
+    if (!this.selectedOverviewTicket || !this.selectedProject) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open<
+      ChangeFieldValuesModalComponent,
+      ChangeFieldValuesModalData,
+      ChangeFieldValuesModalResult
+    >(ChangeFieldValuesModalComponent, {
+      width: '540px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: {
+        ticket: this.selectedOverviewTicket,
+        project: this.selectedProject,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.updatedTicket) {
+        const idx = this.tickets.findIndex((t) => t.id === result.updatedTicket.id);
+        if (idx !== -1) {
+          this.tickets[idx] = result.updatedTicket;
+          this.tickets = [...this.tickets];
+        }
+        if (this.selectedOverviewTicket?.id === result.updatedTicket.id) {
+          this.selectedOverviewTicket = result.updatedTicket;
+          this.updateActionStates(result.updatedTicket);
+        }
+        this.overviewTabComponent?.refreshSelectedTicketArticles();
+      }
+    });
   }
 
   private openAddNoteModal(): void {

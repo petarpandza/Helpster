@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Log4j2
 @Service
@@ -46,34 +47,11 @@ public class TicketService extends AbstractService {
             throw new IllegalArgumentException("Project has no fields configured.");
         }
 
-        List<Long> ids = request.getFieldValueIds();
-        if (ids.size() != projectFields.size()) {
-            throw new IllegalArgumentException("fieldValueIds must include exactly one value per project field.");
-        }
-
-        List<Map<String, Object>> rows = ticketRepository.getFieldValueToFieldIdForProject(request.getProjectId(), ids);
-        if (rows.size() != ids.size()) {
-            throw new IllegalArgumentException("Some fieldValueIds do not belong to the selected project.");
-        }
-
-        Set<Long> fieldIdsSelected = new HashSet<>();
-        for (Map<String, Object> r : rows) {
-            long fieldId = ((Number) r.get("field_id")).longValue();
-            fieldIdsSelected.add(fieldId);
-        }
-        if (fieldIdsSelected.size() != ids.size()) {
-            throw new IllegalArgumentException("fieldValueIds must not contain multiple values for the same field.");
-        }
-
-        Set<Long> requiredFieldIds = projectFields.stream().map(ProjectFieldResponse::getId)
-                .collect(java.util.stream.Collectors.toSet());
-        if (!requiredFieldIds.equals(fieldIdsSelected)) {
-            throw new IllegalArgumentException("fieldValueIds must cover all fields for the selected project.");
-        }
+        validateFieldValueIdsForProject(request.getProjectId(), request.getFieldValueIds());
 
         long initialStatusId = 1L;
         long ticketId = ticketRepository.insertTicket(request, authorId, initialStatusId);
-        ticketRepository.insertTicketFieldValues(ticketId, ids);
+        ticketRepository.insertTicketFieldValues(ticketId, request.getFieldValueIds());
 
         ArticleRequest articleRequest = new ArticleRequest()
                 .title(request.getTitle())
@@ -409,6 +387,132 @@ public class TicketService extends AbstractService {
         sendSupplementEmail(updatedTicket);
 
         return withFieldValues(updatedTicket);
+    }
+
+    @Transactional
+    public ChangeFieldValuesResponse changeFieldValues(ChangeFieldValuesRequest request) {
+        long currentUserId = getAuthUser().getId();
+
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(request.getTicketId());
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
+        }
+
+        long projectId = ticket.getProjectId();
+        boolean canChangeFields = userService.hasFunctionOnProject(
+                currentUserId,
+                HelpsterConstants.FUNCTION_CHANGE_TICKET_FIELDS,
+                projectId
+        );
+        if (!canChangeFields) {
+            throw new IllegalArgumentException("You do not have permission to change ticket fields on this project.");
+        }
+
+        long statusId = ticket.getStatusId();
+        if (statusId == HelpsterConstants.STATUS_CLOSED || statusId == HelpsterConstants.STATUS_CANCELLED) {
+            throw new IllegalArgumentException("Cannot change field values on a closed or cancelled ticket.");
+        }
+
+        List<Long> newIds = request.getFieldValueIds();
+        validateFieldValueIdsForProject(projectId, newIds);
+
+        ticket = withFieldValues(ticket);
+        List<FieldValueResponse> currentValues = ticket.getFieldValues() != null ? ticket.getFieldValues() : List.of();
+        Set<Long> currentIdSet = currentValues.stream()
+                .map(FieldValueResponse::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+        if (currentIdSet.equals(new HashSet<>(newIds))) {
+            throw new IllegalArgumentException("Field values are unchanged.");
+        }
+
+        String articleDescription = buildFieldChangeDescription(currentValues, projectId, newIds);
+
+        ticketRepository.replaceTicketFieldValues(request.getTicketId(), newIds);
+
+        ArticleRequest articleRequest = new ArticleRequest()
+                .title("Information change")
+                .description(articleDescription)
+                .ticketId(request.getTicketId())
+                .articleTypeId(HelpsterConstants.ARTICLE_INFORMATION_CHANGE);
+        long articleId = articleRepository.insertArticle(articleRequest, currentUserId);
+        ArticleResponse createdArticle = articleRepository.getArticleById(articleId);
+
+        TicketResponse updatedTicket = withFieldValues(ticketRepository.getTicketById(request.getTicketId()));
+
+        return new ChangeFieldValuesResponse()
+                .ticketResponse(updatedTicket)
+                .createdArticle(createdArticle);
+    }
+
+    private void validateFieldValueIdsForProject(long projectId, List<Long> ids) {
+        List<ProjectFieldResponse> projectFields = projectRepository.getProjectFields(projectId);
+        if (projectFields.isEmpty()) {
+            throw new IllegalArgumentException("Project has no fields configured.");
+        }
+        if (ids.size() != projectFields.size()) {
+            throw new IllegalArgumentException("fieldValueIds must include exactly one value per project field.");
+        }
+
+        List<Map<String, Object>> rows = ticketRepository.getFieldValueToFieldIdForProject(projectId, ids);
+        if (rows.size() != ids.size()) {
+            throw new IllegalArgumentException("Some fieldValueIds do not belong to the selected project.");
+        }
+
+        Set<Long> fieldIdsSelected = new HashSet<>();
+        for (Map<String, Object> r : rows) {
+            long fieldId = ((Number) r.get("field_id")).longValue();
+            fieldIdsSelected.add(fieldId);
+        }
+        if (fieldIdsSelected.size() != ids.size()) {
+            throw new IllegalArgumentException("fieldValueIds must not contain multiple values for the same field.");
+        }
+
+        Set<Long> requiredFieldIds = projectFields.stream()
+                .map(ProjectFieldResponse::getId)
+                .collect(Collectors.toSet());
+        if (!requiredFieldIds.equals(fieldIdsSelected)) {
+            throw new IllegalArgumentException("fieldValueIds must cover all fields for the selected project.");
+        }
+    }
+
+    private String buildFieldChangeDescription(
+            List<FieldValueResponse> currentValues,
+            long projectId,
+            List<Long> newIds
+    ) {
+        Map<Long, FieldValueResponse> currentByFieldId = currentValues.stream()
+                .filter(v -> v.getFieldId() != null)
+                .collect(Collectors.toMap(FieldValueResponse::getFieldId, v -> v, (a, _b) -> a));
+
+        Map<Long, FieldValueResponse> newByFieldId = projectRepository.getFieldValues(projectId).stream()
+                .filter(v -> v.getId() != null && newIds.contains(v.getId()))
+                .filter(v -> v.getFieldId() != null)
+                .collect(Collectors.toMap(FieldValueResponse::getFieldId, v -> v, (a, _b) -> a));
+
+        Set<Long> fieldIds = new HashSet<>();
+        fieldIds.addAll(currentByFieldId.keySet());
+        fieldIds.addAll(newByFieldId.keySet());
+
+        StringBuilder sb = new StringBuilder();
+        for (Long fieldId : fieldIds.stream().sorted().toList()) {
+            FieldValueResponse oldVal = currentByFieldId.get(fieldId);
+            FieldValueResponse newVal = newByFieldId.get(fieldId);
+            if (newVal == null) {
+                continue;
+            }
+            if (oldVal != null && Objects.equals(oldVal.getId(), newVal.getId())) {
+                continue;
+            }
+            String fieldName = newVal.getFieldName() != null ? newVal.getFieldName() : "Field";
+            String oldName = oldVal != null && oldVal.getName() != null ? oldVal.getName() : "—";
+            sb.append(fieldName).append(": ").append(oldName).append(" → ").append(newVal.getName()).append('\n');
+        }
+
+        String description = sb.toString().trim();
+        return description.isEmpty() ? "Ticket field values updated." : description;
     }
 
     private void populateFieldValues(List<TicketResponse> tickets) {

@@ -3,6 +3,8 @@ import { Observable } from 'rxjs';
 import {
   AnswerTicketRequest,
   AssignAgentRequest,
+  ChangeFieldValuesRequest,
+  ChangeFieldValuesResponse,
   CreateTicketRequest,
   GetTicketsRequest,
   GetTicketsResponse,
@@ -42,5 +44,11 @@ export class TicketService {
     request: SupplementTicketRequest,
   ): Observable<TicketResponse> {
     return this.api.supplementTicket(request);
+  }
+
+  changeFieldValues(
+    request: ChangeFieldValuesRequest,
+  ): Observable<ChangeFieldValuesResponse> {
+    return this.api.changeFieldValues(request);
   }
 }
