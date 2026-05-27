@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @Log4j2
@@ -145,8 +146,11 @@ public class TicketService extends AbstractService {
                 statusIds
         );
 
+        List<TicketResponse> tickets = page.tickets();
+        populateFieldValues(tickets);
+
         return new GetTicketsResponse()
-                .tickets(page.tickets())
+                .tickets(tickets)
                 .totalCount(page.totalCount());
     }
 
@@ -196,7 +200,7 @@ public class TicketService extends AbstractService {
                 .articleTypeId(HelpsterConstants.ARTICLE_AGENT_CHANGE);
         articleRepository.insertArticle(articleRequest, currentUserId);
 
-        return ticketRepository.getTicketById(request.getTicketId());
+        return withFieldValues(ticketRepository.getTicketById(request.getTicketId()));
     }
 
     @Transactional
@@ -241,7 +245,7 @@ public class TicketService extends AbstractService {
                 .articleTypeId(HelpsterConstants.ARTICLE_DEVELOPMENT);
         articleRepository.insertArticle(articleRequest, currentUserId);
 
-        return ticketRepository.getTicketById(request.getTicketId());
+        return withFieldValues(ticketRepository.getTicketById(request.getTicketId()));
     }
 
     private String buildAgentChangeDescription(String previousAgent, String newAgent, String assignMessage) {
@@ -340,7 +344,7 @@ public class TicketService extends AbstractService {
 
         sendAnswerEmail(updatedTicket);
 
-        return updatedTicket;
+        return withFieldValues(updatedTicket);
     }
 
     @Transactional
@@ -404,7 +408,36 @@ public class TicketService extends AbstractService {
 
         sendSupplementEmail(updatedTicket);
 
-        return updatedTicket;
+        return withFieldValues(updatedTicket);
+    }
+
+    private void populateFieldValues(List<TicketResponse> tickets) {
+        if (tickets == null || tickets.isEmpty()) {
+            return;
+        }
+
+        List<Long> ticketIds = tickets.stream()
+                .map(TicketResponse::getId)
+                .filter(Objects::nonNull)
+                .toList();
+        if (ticketIds.isEmpty()) {
+            return;
+        }
+
+        Map<Long, List<FieldValueResponse>> fieldValuesByTicket =
+                ticketRepository.getFieldValuesForTickets(ticketIds);
+        for (TicketResponse ticket : tickets) {
+            List<FieldValueResponse> values = fieldValuesByTicket.get(ticket.getId());
+            ticket.setFieldValues(values != null ? values : List.of());
+        }
+    }
+
+    private TicketResponse withFieldValues(TicketResponse ticket) {
+        if (ticket == null) {
+            return null;
+        }
+        populateFieldValues(List.of(ticket));
+        return ticket;
     }
 
     private void sendSupplementEmail(TicketResponse ticket) {

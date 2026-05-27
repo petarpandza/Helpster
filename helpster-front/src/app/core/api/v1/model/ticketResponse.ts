@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { FieldValueResponse } from './fieldValueResponse';
 
 
 export interface TicketResponse { 
@@ -23,5 +24,6 @@ export interface TicketResponse {
     statusIcon?: string;
     createdAt?: string;
     modifiedAt?: string;
+    fieldValues?: Array<FieldValueResponse>;
 }
 

@@ -110,6 +110,36 @@ paths:
               schema:
                 $ref: "#/components/schemas/TicketResponse"
 
+  changeFieldValues:
+    post:
+      tags: [ticket]
+      operationId: changeFieldValues
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeFieldValuesRequest"
+      responses:
+        "200":
+          description: Field values changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangeFieldValuesResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     CreateTicketRequest:
@@ -261,4 +291,27 @@ components:
         modifiedAt:
           type: string
           format: date-time
-
+        fieldValues:
+          type: array
+          items:
+            $ref: "./project.yaml#/components/schemas/FieldValueResponse"
+  
+    ChangeFieldValuesRequest:
+      type: object
+      properties:
+        ticketId:
+          type: integer
+          format: int64
+        fieldValueIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          
+    ChangeFieldValuesResponse:
+      type: object
+      properties:
+        ticketResponse:
+          $ref: "#/components/schemas/TicketResponse"
+        createdArticle:
+          $ref: "./article.yaml#/components/schemas/ArticleResponse"

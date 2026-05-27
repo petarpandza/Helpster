@@ -3,6 +3,7 @@ package hr.fer.helpster.repository;
 import hr.fer.helpster.models.FieldValueResponse;
 import hr.fer.helpster.models.ProjectResponse;
 import hr.fer.helpster.models.ProjectFieldResponse;
+import hr.fer.helpster.models.mapper.FieldValueResponseMapper;
 import hr.fer.helpster.models.mapper.ProjectResponseMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -20,6 +21,8 @@ import java.util.Objects;
 
 @Repository
 public class ProjectRepository extends AbstractRepository {
+
+        private static final FieldValueResponseMapper FIELD_VALUE_RESPONSE_MAPPER = new FieldValueResponseMapper();
 
         private static final String GET_ALL_PROJECTS = """
                         SELECT id, short_name, long_name, created_at, modified_at
@@ -116,6 +119,7 @@ public class ProjectRepository extends AbstractRepository {
         private static final String GET_FIELD_VALUES = """
                         SELECT
                             fv.id          AS id,
+                            fv.field_id    AS field_id,
                             fv.name        AS name,
                             p.short_name   AS project_short_name,
                             f.name         AS field_name,
@@ -162,6 +166,7 @@ public class ProjectRepository extends AbstractRepository {
         private static final String GET_FIELD_VALUE_BY_ID = """
                         SELECT
                             fv.id          AS id,
+                            fv.field_id    AS field_id,
                             fv.name        AS name,
                             p.short_name   AS project_short_name,
                             f.name         AS field_name,
@@ -295,7 +300,7 @@ public class ProjectRepository extends AbstractRepository {
                 return getNamedParameterJdbcTemplate().query(
                                 GET_FIELD_VALUES,
                                 params,
-                                (rs, _rowNum) -> mapFieldValueResponse(rs));
+                                FIELD_VALUE_RESPONSE_MAPPER);
         }
 
         public FieldValueResponse getFieldValueById(long id) {
@@ -303,7 +308,7 @@ public class ProjectRepository extends AbstractRepository {
                 return getNamedParameterJdbcTemplate().queryForObject(
                                 GET_FIELD_VALUE_BY_ID,
                                 params,
-                                (rs, _rowNum) -> mapFieldValueResponse(rs));
+                                FIELD_VALUE_RESPONSE_MAPPER);
         }
 
         public long insertFieldValue(long fieldId, String name) {
@@ -331,17 +336,6 @@ public class ProjectRepository extends AbstractRepository {
                                 .addValue("id", fieldValueId)
                                 .addValue("name", name);
                 return getNamedParameterJdbcTemplate().update(UPDATE_FIELD_VALUE_NAME, params);
-        }
-
-        private FieldValueResponse mapFieldValueResponse(java.sql.ResultSet rs) throws java.sql.SQLException {
-                return new FieldValueResponse()
-                                .id(rs.getLong("id"))
-                                .name(rs.getString("name"))
-                                .projectShortName(rs.getString("project_short_name"))
-                                .fieldName(rs.getString("field_name"))
-                                .inUse(rs.getBoolean("in_use"))
-                                .createdAt(toOffsetDateTime(rs.getTimestamp("created_at")))
-                                .modifiedAt(toOffsetDateTime(rs.getTimestamp("modified_at")));
         }
 
         private OffsetDateTime toOffsetDateTime(Timestamp ts) {

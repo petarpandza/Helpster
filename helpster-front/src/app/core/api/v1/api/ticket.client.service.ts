@@ -21,7 +21,13 @@ import { AnswerTicketRequest } from '../model/answerTicketRequest';
 // @ts-ignore
 import { AssignAgentRequest } from '../model/assignAgentRequest';
 // @ts-ignore
+import { ChangeFieldValuesRequest } from '../model/changeFieldValuesRequest';
+// @ts-ignore
+import { ChangeFieldValuesResponse } from '../model/changeFieldValuesResponse';
+// @ts-ignore
 import { CreateTicketRequest } from '../model/createTicketRequest';
+// @ts-ignore
+import { ErrorResponse } from '../model/errorResponse';
 // @ts-ignore
 import { GetTicketsRequest } from '../model/getTicketsRequest';
 // @ts-ignore
@@ -169,6 +175,71 @@ export class TicketClientService extends BaseService {
             {
                 context: localVarHttpContext,
                 body: assignAgentRequest,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * @endpoint post /ticket/changeFieldValues
+     * @param changeFieldValuesRequest 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public changeFieldValues(changeFieldValuesRequest: ChangeFieldValuesRequest, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<ChangeFieldValuesResponse>;
+    public changeFieldValues(changeFieldValuesRequest: ChangeFieldValuesRequest, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<ChangeFieldValuesResponse>>;
+    public changeFieldValues(changeFieldValuesRequest: ChangeFieldValuesRequest, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<ChangeFieldValuesResponse>>;
+    public changeFieldValues(changeFieldValuesRequest: ChangeFieldValuesRequest, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        if (changeFieldValuesRequest === null || changeFieldValuesRequest === undefined) {
+            throw new Error('Required parameter changeFieldValuesRequest was null or undefined when calling changeFieldValues.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/ticket/changeFieldValues`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ChangeFieldValuesResponse>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: changeFieldValuesRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

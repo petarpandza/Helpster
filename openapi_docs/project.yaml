@@ -301,6 +301,9 @@ components:
         id:
           type: integer
           format: int64
+        fieldId:
+          type: integer
+          format: int64
         name:
           type: string
         projectShortName:

@@ -11,6 +11,7 @@
 
 export interface FieldValueResponse { 
     id?: number;
+    fieldId?: number;
     name?: string;
     projectShortName?: string;
     fieldName?: string;

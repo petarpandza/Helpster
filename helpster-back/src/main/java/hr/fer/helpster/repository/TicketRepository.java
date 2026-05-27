@@ -1,21 +1,26 @@
 package hr.fer.helpster.repository;
 
 import hr.fer.helpster.models.CreateTicketRequest;
+import hr.fer.helpster.models.FieldValueResponse;
 import hr.fer.helpster.models.TicketPageResult;
 import hr.fer.helpster.models.TicketResponse;
 import hr.fer.helpster.models.TicketSort;
+import hr.fer.helpster.models.mapper.FieldValueResponseMapper;
 import hr.fer.helpster.models.mapper.TicketResponseMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Repository
 public class TicketRepository extends AbstractRepository {
     private static final TicketResponseMapper TICKET_RESPONSE_MAPPER = new TicketResponseMapper();
+    private static final FieldValueResponseMapper FIELD_VALUE_RESPONSE_MAPPER = new FieldValueResponseMapper();
 
     private static final String INSERT_TICKET = """
             INSERT INTO core.ticket(title, description, project_id, author_id, status_id)
@@ -69,6 +74,47 @@ public class TicketRepository extends AbstractRepository {
             UPDATE core.ticket
             SET status_id = :status_id, modified_at = NOW()
             WHERE id = :ticket_id
+            """;
+
+    private static final String TOUCH_TICKET_MODIFIED = """
+            UPDATE core.ticket
+            SET modified_at = NOW()
+            WHERE id = :ticket_id
+            """;
+
+    private static final String GET_TICKET_FIELD_VALUE_IDS = """
+            SELECT txfv.field_value_id AS field_value_id
+            FROM core.ticket_x_field_value txfv
+            WHERE txfv.ticket_id = :ticket_id
+              AND txfv.active = 1
+            ORDER BY txfv.field_value_id
+            """;
+
+    private static final String DELETE_TICKET_FIELD_VALUES = """
+            UPDATE core.ticket_x_field_value
+            SET active = 0,
+                modified_at = NOW()
+            WHERE ticket_id = :ticket_id
+            """;
+
+    private static final String GET_FIELD_VALUES_FOR_TICKETS = """
+            SELECT
+                txfv.ticket_id AS ticket_id,
+                fv.id          AS id,
+                fv.field_id    AS field_id,
+                fv.name        AS name,
+                p.short_name   AS project_short_name,
+                f.name         AS field_name,
+                fv.created_at  AS created_at,
+                fv.modified_at AS modified_at,
+                TRUE           AS in_use
+            FROM core.ticket_x_field_value txfv
+            JOIN core.field_value fv ON fv.id = txfv.field_value_id
+            JOIN core.field f ON f.id = fv.field_id
+            JOIN core.project p ON p.id = f.project_id
+            WHERE txfv.ticket_id IN (:ticket_ids)
+              AND txfv.active = 1
+            ORDER BY txfv.ticket_id, f.id
             """;
 
     private static final String TICKET_SELECT_COLUMNS = """
@@ -220,5 +266,41 @@ public class TicketRepository extends AbstractRepository {
                 .addValue("ticket_id", ticketId)
                 .addValue("status_id", statusId);
         getNamedParameterJdbcTemplate().update(UPDATE_TICKET_STATUS, params);
+    }
+
+    public List<Long> getTicketFieldValueIds(long ticketId) {
+        var params = new MapSqlParameterSource("ticket_id", ticketId);
+        return getNamedParameterJdbcTemplate().query(
+                GET_TICKET_FIELD_VALUE_IDS,
+                params,
+                (rs, _rowNum) -> rs.getLong("field_value_id"));
+    }
+
+    public void replaceTicketFieldValues(long ticketId, List<Long> fieldValueIds) {
+        var deleteParams = new MapSqlParameterSource("ticket_id", ticketId);
+        getNamedParameterJdbcTemplate().update(DELETE_TICKET_FIELD_VALUES, deleteParams);
+        insertTicketFieldValues(ticketId, fieldValueIds);
+        touchTicketModified(ticketId);
+    }
+
+    public void touchTicketModified(long ticketId) {
+        getNamedParameterJdbcTemplate().update(
+                TOUCH_TICKET_MODIFIED,
+                new MapSqlParameterSource("ticket_id", ticketId));
+    }
+
+    public Map<Long, List<FieldValueResponse>> getFieldValuesForTickets(List<Long> ticketIds) {
+        if (ticketIds == null || ticketIds.isEmpty()) {
+            return Map.of();
+        }
+        var params = new MapSqlParameterSource("ticket_ids", ticketIds);
+        Map<Long, List<FieldValueResponse>> result = new HashMap<>();
+        getNamedParameterJdbcTemplate().query(GET_FIELD_VALUES_FOR_TICKETS, params, (rs, _rowNum) -> {
+            long ticketId = rs.getLong("ticket_id");
+            result.computeIfAbsent(ticketId, _id -> new ArrayList<>())
+                    .add(FIELD_VALUE_RESPONSE_MAPPER.mapRow(rs, _rowNum));
+            return null;
+        });
+        return result;
     }
 }
