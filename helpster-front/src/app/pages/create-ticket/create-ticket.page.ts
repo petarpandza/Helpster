@@ -11,6 +11,7 @@ import { TicketService } from '../../services/ticket.service';
 import {
   ProjectService,
 } from '../../services/project.service';
+import { NotificationService } from '../../services/notification.service';
 import { ProjectFieldResponse } from '../../core/api/v1/model/projectFieldResponse';
 import { ProjectResponse } from '../../core/api/v1';
 
@@ -37,6 +38,7 @@ export class CreateTicketPageComponent implements OnInit {
     private ticketService: TicketService
   ) {}
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly notificationService = inject(NotificationService);
 
   projects: ProjectResponse[] = [];
   selectedProjectId: number | null = null;
@@ -211,8 +213,9 @@ export class CreateTicketPageComponent implements OnInit {
     this.isSubmitting = true;
     this.ticketService.createTicket(payload).subscribe({
       next: () => {
-        // this.createdTicketId = res.id;
         this.isSubmitting = false;
+        this.notificationService.success('Ticket created successfully.');
+        this.resetForm();
       },
       error: (err) => {
         this.submitError = err?.message ?? 'Failed to create ticket.';

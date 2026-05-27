@@ -74,6 +74,13 @@ public class TicketService extends AbstractService {
         long ticketId = ticketRepository.insertTicket(request, authorId, initialStatusId);
         ticketRepository.insertTicketFieldValues(ticketId, ids);
 
+        ArticleRequest articleRequest = new ArticleRequest()
+                .title(request.getTitle())
+                .description(request.getDescription())
+                .ticketId(ticketId)
+                .articleTypeId(HelpsterConstants.ARTICLE_NEW_TICKET);
+        articleRepository.insertArticle(articleRequest, authorId);
+
         sendNewTicketEmails(ticketId, request.getTitle(), request.getProjectId(), authorId);
     }
 
