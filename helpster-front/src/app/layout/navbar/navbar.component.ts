@@ -1,12 +1,16 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { OAuthService } from 'angular-oauth2-oidc';
+import { HelpsterConstants } from '../../helpster.constants';
+import { AccessRightsService } from '../../services/access-rights.service';
 
 type NavItem = {
   label: string;
   icon: string;
   link: string;
+  visible: () => boolean;
 };
 
 @Component({
@@ -16,20 +20,65 @@ type NavItem = {
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   private readonly oauthService = inject(OAuthService);
+  private readonly accessRightsService = inject(AccessRightsService);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly items: NavItem[] = [
-    { label: 'Create Ticket', icon: 'add_circle', link: '/tickets/create' },
-    { label: 'Tickets', icon: 'confirmation_number', link: '/tickets/list' },
-    // { label: 'Dummy 1', icon: 'dashboard', link: '/dummy-1' },
-    // { label: 'Dummy 2', icon: 'assignment', link: '/dummy-2' },
-    { label: 'User Admin', icon: 'manage_accounts', link: '/admin/users' },
-    { label: 'Project Admin', icon: 'folder', link: '/admin/projects' },
-    // { label: 'Dummy 4', icon: 'settings', link: '/dummy-4' },
+  private readonly allItems: NavItem[] = [
+    {
+      label: 'Create Ticket',
+      icon: 'add_circle',
+      link: '/tickets/create',
+      visible: () =>
+        this.accessRightsService.hasFunctionOnAnyProject(
+          HelpsterConstants.FUNCTION_CREATE_TICKET,
+        ),
+    },
+    {
+      label: 'Tickets',
+      icon: 'confirmation_number',
+      link: '/tickets/list',
+      visible: () =>
+        this.accessRightsService.hasAnyFunctionOnAnyProject(
+          HelpsterConstants.FUNCTION_TICKET_LIST,
+          HelpsterConstants.FUNCTION_TICKET_OVERVIEW,
+        ),
+    },
+    {
+      label: 'User Admin',
+      icon: 'manage_accounts',
+      link: '/admin/users',
+      visible: () =>
+        this.accessRightsService.hasFunctionOnAnyProject(HelpsterConstants.FUNCTION_USER_ADMIN),
+    },
+    {
+      label: 'Project Admin',
+      icon: 'folder',
+      link: '/admin/projects',
+      visible: () =>
+        this.accessRightsService.hasFunctionOnAnyProject(
+          HelpsterConstants.FUNCTION_PROJECT_ADMIN,
+        ),
+    },
   ];
+
+  items: Omit<NavItem, 'visible'>[] = [];
+
+  ngOnInit(): void {
+    this.refreshItems();
+    this.accessRightsService.projectFunctions$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.refreshItems());
+  }
 
   logout(): void {
     this.oauthService.logOut();
+  }
+
+  private refreshItems(): void {
+    this.items = this.allItems
+      .filter((item) => item.visible())
+      .map(({ label, icon, link }) => ({ label, icon, link }));
   }
 }

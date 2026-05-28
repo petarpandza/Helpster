@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, map, tap } from 'rxjs';
+import { BehaviorSubject, Observable, map, tap } from 'rxjs';
 import { CurrentUserResponse, UserFunctionOnProjectResponse } from '../core/api/v1';
 import { UserService } from './user.service';
 
@@ -18,6 +18,8 @@ export class AccessRightsService {
   private static readonly USER_SESSION_KEY = 'currentUserInfo';
   private currentUserProjectFunctions: ProjectFunctionsMap = {};
   private currentUserInfo: CurrentUserInfo | null = null;
+  private readonly projectFunctionsChanged = new BehaviorSubject<void>(undefined);
+  readonly projectFunctions$ = this.projectFunctionsChanged.asObservable();
 
   constructor(private readonly userService: UserService) {
     this.currentUserProjectFunctions = this.readFromSession();
@@ -75,6 +77,16 @@ export class AccessRightsService {
     );
   }
 
+  hasFunctionOnAnyProject(functionId: number): boolean {
+    return Object.values(this.currentUserProjectFunctions).some((functions) =>
+      functions.some((f) => f.userFunctionId === functionId && f.selected !== false),
+    );
+  }
+
+  hasAnyFunctionOnAnyProject(...functionIds: number[]): boolean {
+    return functionIds.some((functionId) => this.hasFunctionOnAnyProject(functionId));
+  }
+
   hasFunctionNameOnProject(projectId: number, functionName: string): boolean {
     const normalizedFunctionName = functionName.trim().toLowerCase();
     if (!normalizedFunctionName) {
@@ -93,6 +105,7 @@ export class AccessRightsService {
     this.currentUserInfo = null;
     sessionStorage.removeItem(AccessRightsService.SESSION_KEY);
     sessionStorage.removeItem(AccessRightsService.USER_SESSION_KEY);
+    this.projectFunctionsChanged.next();
   }
 
   private setProjectFunctionsMap(projectFunctionsMap: ProjectFunctionsMap): void {
@@ -101,6 +114,7 @@ export class AccessRightsService {
       AccessRightsService.SESSION_KEY,
       JSON.stringify(this.currentUserProjectFunctions),
     );
+    this.projectFunctionsChanged.next();
   }
 
   private buildProjectFunctionsMap(
