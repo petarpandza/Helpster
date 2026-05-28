@@ -221,7 +221,8 @@ public class TicketRepository extends AbstractRepository {
     private String buildOrderBy(TicketSort sort) {
         String column = resolveSortColumn(sort);
         String direction = resolveSortDirection(sort);
-        return column + " " + direction + ", t.id DESC";
+        return "CASE WHEN t.status_id = 1 THEN 0 ELSE 1 END, "
+                + column + " " + direction + ", t.id DESC";
     }
 
     private String resolveSortColumn(TicketSort sort) {
