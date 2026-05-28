@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { TicketResponse, TicketSort } from '../../../core/api/v1';
+import { HelpsterConstants } from '../../../helpster.constants';
 
 @Component({
   selector: 'app-ticket-list-table',
@@ -47,6 +48,10 @@ export class TicketListTableComponent {
 
   trackById(_index: number, t: TicketResponse): number {
     return t.id!;
+  }
+
+  isNewTicket(ticket: TicketResponse): boolean {
+    return ticket.statusId === HelpsterConstants.STATUS_NEW_TICKET;
   }
 
   shortTitle(title: string, maxLen = 60): string {

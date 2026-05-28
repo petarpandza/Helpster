@@ -10,6 +10,7 @@
         type="button"
         class="ticket-item"
         *ngFor="let ticket of tickets; trackBy: trackByTicketId"
+        [class.ticket-item--new]="isNewTicket(ticket)"
         [class.ticket-item--selected]="ticket.id === selectedTicketId"
         (click)="selectTicket(ticket)"
       >

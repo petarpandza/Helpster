@@ -16,6 +16,7 @@ import { ArticleService } from '../../../services/article.service';
 import { NotificationService } from '../../../services/notification.service';
 import { AnswerDraftArticleComponent } from './answer-draft-article/answer-draft-article.component';
 import { SupplementDraftArticleComponent } from './supplement-draft-article/supplement-draft-article.component';
+import { HelpsterConstants } from '../../../helpster.constants';
 
 @Component({
   selector: 'app-tickets-overview-tab',
@@ -113,6 +114,10 @@ export class TicketsOverviewTabComponent implements OnChanges {
 
   trackByTicketId(index: number, ticket: TicketResponse): number | string {
     return ticket.id ?? `ticket-${index}`;
+  }
+
+  isNewTicket(ticket: TicketResponse): boolean {
+    return ticket.statusId === HelpsterConstants.STATUS_NEW_TICKET;
   }
 
   trackByArticleId(index: number, article: ArticleResponse): number | string {

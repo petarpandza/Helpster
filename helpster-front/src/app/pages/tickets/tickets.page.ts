@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TicketResponse, TicketFilter, TicketSort, TicketStatusResponse, ProjectResponse } from '../../core/api/v1';
 import { TicketService } from '../../services/ticket.service';
 import { NotificationService } from '../../services/notification.service';
@@ -54,7 +55,7 @@ interface TicketActionState {
 @Component({
   selector: 'app-tickets-page',
   standalone: true,
-  imports: [CommonModule, TicketsListTabComponent, TicketsOverviewTabComponent],
+  imports: [CommonModule, MatTooltipModule, TicketsListTabComponent, TicketsOverviewTabComponent],
   templateUrl: './tickets.page.html',
   styleUrl: './tickets.page.scss',
 })
@@ -89,12 +90,12 @@ export class TicketsPageComponent implements OnInit {
   filter: TicketFilter = {};
   ticketStatuses: TicketStatusResponse[] = [];
   readonly actionOrder: TicketActionKey[] = [
-    'addNote',
-    'answerTicket',
     'supplementTicket',
-    'changeTicketInfo',
     'assignAgent',
     'sendToDevelopment',
+    'changeTicketInfo',
+    'addNote',
+    'answerTicket',
   ];
   readonly actionMeta: Record<TicketActionKey, { icon: string; label: string }> = {
     addNote: { icon: 'note_add', label: 'Add note' },

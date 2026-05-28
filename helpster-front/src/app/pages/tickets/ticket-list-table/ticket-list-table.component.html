@@ -44,7 +44,7 @@
       </thead>
 
       <tbody>
-        <tr *ngFor="let t of tickets; trackBy: trackById">
+        <tr *ngFor="let t of tickets; trackBy: trackById" [class.table-row--new]="isNewTicket(t)">
           <td class="mono">{{ t.id }}</td>
           <td class="truncate" [title]="t.title">
             {{ shortTitle(t.title!) }}
