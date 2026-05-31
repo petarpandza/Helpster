@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { AccessRightsService } from '../../services/access-rights.service';
 import { CommonModule } from '@angular/common';
 import {
   FormControl,
@@ -12,6 +13,7 @@ import {
   ProjectService,
 } from '../../services/project.service';
 import { NotificationService } from '../../services/notification.service';
+import { HelpsterConstants } from '../../helpster.constants';
 import { ProjectFieldResponse } from '../../core/api/v1/model/projectFieldResponse';
 import { ProjectResponse } from '../../core/api/v1';
 
@@ -35,10 +37,11 @@ export class CreateTicketPageComponent implements OnInit {
 
   constructor(
     private projectService: ProjectService,
-    private ticketService: TicketService
+    private ticketService: TicketService,
   ) {}
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly notificationService = inject(NotificationService);
+  private readonly accessRightsService = inject(AccessRightsService);
 
   projects: ProjectResponse[] = [];
   selectedProjectId: number | null = null;
@@ -85,13 +88,21 @@ export class CreateTicketPageComponent implements OnInit {
 
     this.projectService.getAllocatedProjects().subscribe({
       next: (projects) => {
-        this.projects = projects;
+        const eligibleProjects = projects.filter(
+          (p) =>
+            p.id != null &&
+            this.accessRightsService.hasFunctionOnProject(
+              HelpsterConstants.FUNCTION_CREATE_TICKET,
+              p.id,
+            ),
+        );
+        this.projects = eligibleProjects;
         this.isLoadingProjects = false;
-        this.showProjectDropdown = projects.length >= 2;
+        this.showProjectDropdown = eligibleProjects.length >= 2;
 
-        if (projects.length === 1) {
-          this.selectProject(projects[0].id!);
-        } else if (projects.length === 0) {
+        if (eligibleProjects.length === 1) {
+          this.selectProject(eligibleProjects[0].id!);
+        } else if (eligibleProjects.length === 0) {
           this.selectedProjectId = null;
           this.selectedProject = undefined;
         }

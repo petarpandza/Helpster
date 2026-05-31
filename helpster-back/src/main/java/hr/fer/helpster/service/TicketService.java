@@ -42,6 +42,15 @@ public class TicketService extends AbstractService {
         long authorId = getAuthUser().getId();
         ensureCurrentUserAllocatedToProject(authorId, request.getProjectId());
 
+        boolean canCreateTicket = userService.hasFunctionOnProject(
+                authorId,
+                HelpsterConstants.FUNCTION_CREATE_TICKET,
+                request.getProjectId()
+        );
+        if (!canCreateTicket) {
+            throw new IllegalArgumentException("You do not have permission to create tickets on this project.");
+        }
+
         List<ProjectFieldResponse> projectFields = projectRepository.getProjectFields(request.getProjectId());
         if (projectFields.isEmpty()) {
             throw new IllegalArgumentException("Project has no fields configured.");

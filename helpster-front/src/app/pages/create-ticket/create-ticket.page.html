@@ -35,7 +35,7 @@
       class="field__error"
       *ngIf="!isLoadingProjects && projects.length === 0"
     >
-      You don’t have any projects allocated, so you can’t create a ticket.
+      You don't have permission to create tickets on any of your projects.
     </div>
 
     <div class="field field--full" *ngIf="isLoadingProjects">
