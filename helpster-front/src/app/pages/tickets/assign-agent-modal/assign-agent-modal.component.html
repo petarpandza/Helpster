@@ -28,16 +28,23 @@
             {{ agent.firstName }} {{ agent.lastName }} ({{ agent.username }})
           </option>
         </select>
-        <button
-          type="button"
-          class="assign-self-btn"
-          (click)="onAssignToMyself()"
-          [disabled]="isLoadingAgents || isSubmitting"
-          title="Assign to myself"
+        <span
+          class="assign-self-btn-wrap"
+          [matTooltip]="assignToMyselfTooltip"
+          [matTooltipShowDelay]="50"
+          [matTooltipHideDelay]="0"
         >
-          <span class="material-symbols-outlined">person</span>
-          Assign to me
-        </button>
+          <button
+            type="button"
+            class="assign-self-btn"
+            (click)="onAssignToMyself()"
+            [disabled]="!canAssignToMyself"
+            [attr.aria-label]="assignToMyselfTooltip"
+          >
+            <span class="material-symbols-outlined">person</span>
+            Assign to me
+          </button>
+        </span>
       </div>
     </div>
 

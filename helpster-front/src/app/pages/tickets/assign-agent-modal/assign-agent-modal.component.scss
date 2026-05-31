@@ -114,6 +114,11 @@
 
 // ── Assign-to-self button ──
 
+.assign-self-btn-wrap {
+  display: inline-flex;
+  align-items: stretch;
+}
+
 .assign-self-btn {
   display: inline-flex;
   align-items: center;

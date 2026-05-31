@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { UserResponse, TicketResponse } from '../../../core/api/v1';
 import { UserService } from '../../../services/user.service';
 import { TicketService } from '../../../services/ticket.service';
@@ -18,7 +19,7 @@ export interface AssignAgentModalResult {
 
 @Component({
   standalone: true,
-  imports: [CommonModule, FormsModule, MatDialogModule],
+  imports: [CommonModule, FormsModule, MatDialogModule, MatTooltipModule],
   templateUrl: './assign-agent-modal.component.html',
   styleUrl: './assign-agent-modal.component.scss',
 })
@@ -38,18 +39,41 @@ export class AssignAgentModalComponent implements OnInit {
 
   readonly maxMessageLength = 5000;
 
+  get canAssignToMyself(): boolean {
+    if (this.isLoadingAgents || this.isSubmitting) {
+      return false;
+    }
+    const currentUserId = this.accessRightsService.getCurrentUserId();
+    return currentUserId != null && this.agents.some((a) => a.id === currentUserId);
+  }
+
+  get assignToMyselfTooltip(): string {
+    if (this.isLoadingAgents) {
+      return 'Loading agents…';
+    }
+    if (this.isSubmitting) {
+      return 'Assignment in progress…';
+    }
+    const currentUserId = this.accessRightsService.getCurrentUserId();
+    if (currentUserId != null && this.data.ticket.agentId === currentUserId) {
+      return 'You are already assigned to this ticket.';
+    }
+    if (!this.canAssignToMyself) {
+      return 'You are not available as an agent for this project.';
+    }
+    return 'Assign to myself';
+  }
+
   ngOnInit(): void {
     this.loadAgents();
   }
 
   onAssignToMyself(): void {
-    const currentUserId = this.accessRightsService.getCurrentUserId();
-    const myself = this.agents.find((a) => a.id === currentUserId);
-    if (myself?.id != null) {
-      this.selectedAgentId = myself.id;
-    } else {
-      this.notification.warn('You are not available as an agent for this project.');
+    if (!this.canAssignToMyself) {
+      return;
     }
+    const currentUserId = this.accessRightsService.getCurrentUserId();
+    this.selectedAgentId = currentUserId;
   }
 
   onSubmit(): void {
@@ -94,7 +118,8 @@ export class AssignAgentModalComponent implements OnInit {
     this.isLoadingAgents = true;
     this.userService.getAgentsForProject(projectId).subscribe({
       next: (agents) => {
-        this.agents = agents ?? [];
+        const currentAgentId = this.data.ticket.agentId;
+        this.agents = (agents ?? []).filter((a) => a.id !== currentAgentId);
         this.isLoadingAgents = false;
       },
       error: (err: any) => {
