@@ -1,5 +1,7 @@
 package hr.fer.helpster.constant;
 
+import java.util.Set;
+
 public class HelpsterConstants {
 
     // ---- Ticket Statuses ----
@@ -56,4 +58,17 @@ public class HelpsterConstants {
     public static final int STATUS_INACTIVE = 2;
     /** Soft-deleted; hidden from all listings. */
     public static final int STATUS_DELETED = 0;
+
+    public static final Set<Long> DRAFT_ARTICLE_TYPES = Set.of(
+            HelpsterConstants.ARTICLE_ADDITIONAL_INFO_DRAFT,
+            HelpsterConstants.ARTICLE_ANSWER_DRAFT
+    );
+
+    public static final Set<Long> AGENT_ONLY_ARTICLE_TYPES = Set.of(
+            HelpsterConstants.ARTICLE_AGENT_CHANGE,
+            HelpsterConstants.ARTICLE_DEVELOPMENT,
+            HelpsterConstants.ARTICLE_ANSWER_DRAFT,
+            HelpsterConstants.ARTICLE_WORKLOG,
+            HelpsterConstants.ARTICLE_INTERNAL_NOTE
+    );
 }

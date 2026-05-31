@@ -1,28 +1,57 @@
 package hr.fer.helpster.service;
 
+import hr.fer.helpster.constant.HelpsterConstants;
 import hr.fer.helpster.models.ArticleRequest;
 import hr.fer.helpster.models.ArticleResponse;
+import hr.fer.helpster.models.TicketResponse;
 import hr.fer.helpster.repository.ArticleRepository;
-import hr.fer.helpster.repository.UserRepository;
+import hr.fer.helpster.repository.TicketRepository;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static hr.fer.helpster.constant.HelpsterConstants.AGENT_ONLY_ARTICLE_TYPES;
+import static hr.fer.helpster.constant.HelpsterConstants.DRAFT_ARTICLE_TYPES;
+
 @Service
+@AllArgsConstructor
 public class ArticleService extends AbstractService {
 
     private final ArticleRepository articleRepository;
-    private final UserRepository userRepository;
-
-    public ArticleService(ArticleRepository articleRepository, UserRepository userRepository) {
-        this.articleRepository = articleRepository;
-        this.userRepository = userRepository;
-    }
+    private final TicketRepository ticketRepository;
+    private final UserService userService;
 
     public List<ArticleResponse> getArticlesForTicket(long ticketId) {
         if (ticketId <= 0)
             throw new IllegalArgumentException("Invalid ticket id.");
-        return articleRepository.getArticlesForTicket(ticketId);
+
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(ticketId);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
+        }
+
+        List<ArticleResponse> articles = articleRepository.getArticlesForTicket(ticketId);
+
+        long userId = getAuthUser().getId();
+        boolean canAnswer = userService.hasFunctionOnProject(
+                userId,
+                HelpsterConstants.FUNCTION_ANSWER_TICKET,
+                ticket.getProjectId()
+        );
+
+        return articles.stream()
+                .filter(article -> isVisibleToUser(article, userId, canAnswer))
+                .toList();
+    }
+
+    private static boolean isVisibleToUser(ArticleResponse article, long userId, boolean canAnswer) {
+        if (DRAFT_ARTICLE_TYPES.contains(article.getArticleTypeId())) {
+            return article.getCreatorId() == userId;
+        }
+        return canAnswer || !AGENT_ONLY_ARTICLE_TYPES.contains(article.getArticleTypeId());
     }
 
     public ArticleResponse createArticle(ArticleRequest request) {
@@ -44,13 +73,5 @@ public class ArticleService extends AbstractService {
         int deleted = articleRepository.deleteArticle(id);
         if (deleted == 0)
             throw new IllegalArgumentException("Article not found.");
-    }
-
-    private long getCurrentUserIdFromDb() {
-        String email = getAuthEmail();
-        String username = getAuthUsername();
-        return userRepository.findUserIdByEmail(email)
-                .or(() -> userRepository.findUserIdByUsername(username))
-                .orElseThrow(() -> new IllegalArgumentException("User not found in database."));
     }
 }
