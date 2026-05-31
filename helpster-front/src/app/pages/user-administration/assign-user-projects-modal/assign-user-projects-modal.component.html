@@ -1,0 +1,54 @@
+<div class="modal">
+  <header class="modal__header">
+    <h2 class="modal__title" mat-dialog-title>Assign projects</h2>
+    <button type="button" class="icon-btn" (click)="close()" aria-label="Close">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </header>
+
+  <div class="modal__body" mat-dialog-content>
+    <p class="modal__user">
+      <span class="modal__user-label">User</span>
+      {{ data.user.firstName }} {{ data.user.lastName }}
+      <span class="mono">({{ data.user.username }})</span>
+    </p>
+
+    <div class="status status--muted" *ngIf="isLoadingProjects">Loading projects…</div>
+
+    <p class="status status--muted" *ngIf="!isLoadingProjects && adminProjects.length === 0">
+      You have no projects where you can administer users.
+    </p>
+
+    <ul class="project-list" *ngIf="!isLoadingProjects && adminProjects.length > 0">
+      <li *ngFor="let project of adminProjects" class="project-list__item">
+        <label class="project-check">
+          <input
+            type="checkbox"
+            [checked]="isChecked(project.id!)"
+            [disabled]="isSubmitting"
+            (change)="toggleProject(project.id!, $any($event.target).checked)"
+          />
+          <span class="project-check__text">
+            <span class="project-check__short">{{ project.shortName }}</span>
+            <span class="project-check__long">{{ project.longName }}</span>
+          </span>
+        </label>
+      </li>
+    </ul>
+  </div>
+
+  <div class="modal__actions" mat-dialog-actions>
+    <button type="button" class="secondary" (click)="close()" [disabled]="isSubmitting">
+      Cancel
+    </button>
+    <button
+      type="button"
+      class="primary"
+      (click)="onSubmit()"
+      [disabled]="isLoadingProjects || isSubmitting || adminProjects.length === 0"
+    >
+      <span class="material-symbols-outlined">save</span>
+      {{ isSubmitting ? 'Applying…' : 'Apply' }}
+    </button>
+  </div>
+</div>

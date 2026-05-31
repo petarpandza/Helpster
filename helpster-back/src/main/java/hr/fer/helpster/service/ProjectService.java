@@ -1,8 +1,11 @@
 package hr.fer.helpster.service;
 
+import hr.fer.helpster.constant.HelpsterConstants;
 import hr.fer.helpster.models.*;
 import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.UserRepository;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,16 +28,9 @@ public class ProjectService extends AbstractService {
     }
 
     public List<ProjectResponse> getAllocatedProjectsForCurrentUser() {
-        Long userId = getCurrentUserIdFromDb();
+        Long userId = getAuthUser().getId();
         List<ProjectResponse> projects = projectRepository.getProjectsForUser(userId);
         return attachFields(projects);
-    }
-
-    public List<FieldValueResponse> getFieldValues(Long projectId) {
-        if (projectId != null && projectId <= 0) {
-            throw new IllegalArgumentException("Invalid project id.");
-        }
-        return projectRepository.getFieldValues(projectId);
     }
 
     public List<FieldValueResponse> getFieldValuesForCurrentUser(Long projectId) {
@@ -96,8 +92,25 @@ public class ProjectService extends AbstractService {
             projectRepository.insertProjectField(projectId, f.trim());
         }
 
+        Long creatorUserId = getAuthUser().getId();
+        userRepository.assignUserToProjects(creatorUserId, List.of(projectId));
+
+        List<SqlParameterSource> creatorFunctionParams = List.of(
+                new MapSqlParameterSource()
+                        .addValue("user_id", creatorUserId)
+                        .addValue("project_id", projectId)
+                        .addValue("user_function_id", HelpsterConstants.FUNCTION_PROJECT_ADMIN)
+                        .addValue("active", 1),
+                new MapSqlParameterSource()
+                        .addValue("user_id", creatorUserId)
+                        .addValue("project_id", projectId)
+                        .addValue("user_function_id", HelpsterConstants.FUNCTION_USER_ADMIN)
+                        .addValue("active", 1)
+        );
+        userRepository.upsertUserFunctionsOnProject(creatorUserId, creatorFunctionParams);
+
         ProjectResponse project = projectRepository.getProjectById(projectId);
-        return attachFields(List.of(project)).get(0);
+        return attachFields(List.of(project)).getFirst();
     }
 
     public List<ProjectFieldResponse> getProjectFields(long projectId) {
@@ -141,7 +154,7 @@ public class ProjectService extends AbstractService {
         }
 
         ProjectResponse project = projectRepository.getProjectById(projectId);
-        return attachFields(List.of(project)).get(0);
+        return attachFields(List.of(project)).getFirst();
     }
 
     private void validateCreateProject(ProjectRequest r) {
@@ -186,17 +199,8 @@ public class ProjectService extends AbstractService {
         }
     }
 
-    private Long getCurrentUserIdFromDb() {
-        String email = getAuthEmail();
-        String username = getAuthUsername();
-
-        return userRepository.findUserIdByEmail(email)
-                .or(() -> userRepository.findUserIdByUsername(username))
-                .orElseThrow(() -> new IllegalArgumentException("User not found in database."));
-    }
-
     private void ensureCurrentUserAllocatedToProject(long projectId) {
-        Long userId = getCurrentUserIdFromDb();
+        Long userId = getAuthUser().getId();
         if (!projectRepository.isUserAllocatedToProject(userId, projectId)) {
             throw new IllegalArgumentException("User is not allocated to this project.");
         }

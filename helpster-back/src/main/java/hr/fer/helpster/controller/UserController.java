@@ -3,6 +3,7 @@ package hr.fer.helpster.controller;
 import hr.fer.helpster.api.UserApi;
 import hr.fer.helpster.models.*;
 import hr.fer.helpster.service.UserService;
+import hr.fer.helpster.validator.UserValidator;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ public class UserController implements UserApi {
 
     @Override
     public ResponseEntity<UserResponse> createUser(UserRequest request) {
+        UserValidator.validateCreate(request);
         UserResponse created = userService.createUser(request);
         return ResponseEntity.ok(created);
     }
@@ -62,5 +64,11 @@ public class UserController implements UserApi {
     @Override
     public ResponseEntity<List<UserFunctionOnProjectResponse>> setUserFunctionsForUser(Long userId, List<@Valid UserFunctionOnProjectRequest> userFunctionOnProjectRequest) {
         return ResponseEntity.ok(userService.setUserFunctionsForUser(userId, userFunctionOnProjectRequest));
+    }
+
+    @Override
+    public ResponseEntity<UserResponse> assignUserToProjects(AssignUserToProjectsRequest assignUserToProjectsRequest) {
+        UserValidator.validateAssignUserToProjects(assignUserToProjectsRequest);
+        return ResponseEntity.ok(userService.assignUserToProjects(assignUserToProjectsRequest));
     }
 }

@@ -5,6 +5,7 @@ export * from './articleRequest';
 export * from './articleResponse';
 export * from './articleTypeResponse';
 export * from './assignAgentRequest';
+export * from './assignUserToProjectsRequest';
 export * from './changeFieldValuesRequest';
 export * from './changeFieldValuesResponse';
 export * from './checkUserUniqueResponse';

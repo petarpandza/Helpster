@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -171,6 +172,19 @@ public class UserRepository extends AbstractRepository {
             DO UPDATE SET active = :active, modified_at = NOW()
             """;
 
+    private static final String UPSERT_USER_ON_PROJECT = """
+            INSERT INTO core.user_x_project (user_id, project_id, active, created_at, modified_at)
+            VALUES (:user_id, :project_id, 1, NOW(), NOW())
+            ON CONFLICT (user_id, project_id)
+            DO UPDATE SET active = 1, modified_at = NOW()
+            """;
+
+    private static final String DELETE_USER_FROM_PROJECT = """
+            DELETE FROM core.user_x_project
+            WHERE user_id = :user_id
+              AND project_id = :project_id
+            """;
+
     public UserRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
         super(jdbcTemplate, namedParameterJdbcTemplate);
     }
@@ -258,5 +272,29 @@ public class UserRepository extends AbstractRepository {
 
     public void upsertUserFunctionsOnProject(long userId, List<SqlParameterSource> batchParams) {
         getNamedParameterJdbcTemplate().batchUpdate(UPSERT_USER_FUNCTION_ON_PROJECT, batchParams.toArray(new SqlParameterSource[0]));
+    }
+
+    public void assignUserToProjects(long userId, Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return;
+        }
+        SqlParameterSource[] batchParams = projectIds.stream()
+                .map(projectId -> new MapSqlParameterSource()
+                        .addValue("user_id", userId)
+                        .addValue("project_id", projectId))
+                .toArray(SqlParameterSource[]::new);
+        getNamedParameterJdbcTemplate().batchUpdate(UPSERT_USER_ON_PROJECT, batchParams);
+    }
+
+    public void unassignUserFromProjects(long userId, Collection<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return;
+        }
+        SqlParameterSource[] batchParams = projectIds.stream()
+                .map(projectId -> new MapSqlParameterSource()
+                        .addValue("user_id", userId)
+                        .addValue("project_id", projectId))
+                .toArray(SqlParameterSource[]::new);
+        getNamedParameterJdbcTemplate().batchUpdate(DELETE_USER_FROM_PROJECT, batchParams);
     }
 }

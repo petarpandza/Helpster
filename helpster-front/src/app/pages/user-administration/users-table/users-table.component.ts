@@ -1,25 +1,42 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Component, inject, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, finalize, tap } from 'rxjs/operators';
-import { UserService } from '../../../services/user.service';
 import { UserResponse } from '../../../core/api/v1';
+import { HelpsterConstants } from '../../../helpster.constants';
+import { AccessRightsService } from '../../../services/access-rights.service';
+import { UserService } from '../../../services/user.service';
+import {
+  AssignUserProjectsModalComponent,
+  AssignUserProjectsModalData,
+  AssignUserProjectsModalResult,
+} from '../assign-user-projects-modal/assign-user-projects-modal.component';
 
 @Component({
   selector: 'app-users-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatTooltipModule],
   templateUrl: './users-table.component.html',
   styleUrl: './users-table.component.scss',
 })
 export class UsersTableComponent implements OnInit {
-  users$: Observable<UserResponse[]> = of([]);
+  private readonly userService = inject(UserService);
+  private readonly dialog = inject(MatDialog);
+  private readonly accessRightsService = inject(AccessRightsService);
+
+  private readonly usersSubject = new BehaviorSubject<UserResponse[]>([]);
+  users$: Observable<UserResponse[]> = this.usersSubject.asObservable();
+
   isLoading = true;
   loadError: string | null = null;
   lastActionMsg: string | null = null;
   deletingIds = new Set<number>();
 
-  constructor(private userService: UserService) {}
+  readonly canManageProjectAssignments = this.accessRightsService.hasFunctionOnAnyProject(
+    HelpsterConstants.FUNCTION_USER_ADMIN,
+  );
 
   ngOnInit(): void {
     this.reload();
@@ -27,18 +44,23 @@ export class UsersTableComponent implements OnInit {
 
   reload(): void {
     this.isLoading = true;
-    this.users$ = this.userService.getAllUsers().pipe(
-      tap(() => {
-        this.loadError = null;
-      }),
-      catchError(() => {
-        this.loadError = 'Failed to load users.';
-        return of([]);
-      }),
-      finalize(() => {
-        this.isLoading = false;
-      })
-    );
+    this.userService
+      .getAllUsers()
+      .pipe(
+        tap(() => {
+          this.loadError = null;
+        }),
+        catchError(() => {
+          this.loadError = 'Failed to load users.';
+          return of([]);
+        }),
+        finalize(() => {
+          this.isLoading = false;
+        }),
+      )
+      .subscribe((users) => {
+        this.usersSubject.next(users);
+      });
   }
 
   fullName(u: UserResponse): string {
@@ -53,11 +75,37 @@ export class UsersTableComponent implements OnInit {
     return u.id!;
   }
 
+  openAssignProjects(u: UserResponse): void {
+    if (!this.canManageProjectAssignments) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open<
+      AssignUserProjectsModalComponent,
+      AssignUserProjectsModalData,
+      AssignUserProjectsModalResult
+    >(AssignUserProjectsModalComponent, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: { user: u },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.updatedUser) {
+        this.updateUserInTable(result.updatedUser);
+        this.lastActionMsg = `Updated project assignments for user #${result.updatedUser.id}.`;
+      }
+    });
+  }
+
   deleteUser(u: UserResponse): void {
     this.lastActionMsg = null;
 
     const ok = window.confirm(
-      `Delete user "${u.username}" (db id: ${u.id})?\n\nThis will delete the user from Keycloak and the database.`
+      `Delete user "${u.username}" (db id: ${u.id})?\n\nThis will delete the user from Keycloak and the database.`,
     );
     if (!ok) return;
 
@@ -67,7 +115,7 @@ export class UsersTableComponent implements OnInit {
       .pipe(
         finalize(() => {
           this.deletingIds.delete(u.id!);
-        })
+        }),
       )
       .subscribe({
         next: () => {
@@ -79,6 +127,11 @@ export class UsersTableComponent implements OnInit {
         },
       });
   }
+
+  private updateUserInTable(updatedUser: UserResponse): void {
+    const users = this.usersSubject.value.map((user) =>
+      user.id === updatedUser.id ? updatedUser : user,
+    );
+    this.usersSubject.next(users);
+  }
 }
-
-

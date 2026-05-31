@@ -194,6 +194,36 @@ paths:
                 items:
                   $ref: "#/components/schemas/UserFunctionOnProjectResponse"
 
+  assignUserToProjects:
+    post:
+      tags: [user]
+      operationId: assignUserToProjects
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignUserToProjectsRequest"
+      responses:
+        "200":
+          description: User assigned to projects
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: User or project not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
   setUserFunctionsForUser/{userId}:
     post:
       tags: [user]
@@ -238,6 +268,23 @@ components:
           type: boolean
         usernameTaken:
           type: boolean
+
+    AssignUserToProjectsRequest:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        selectedProjectIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+        deselectedProjectIds:
+          type: array
+          items:
+            type: integer
+            format: int64
 
     UserRequest:
       type: object

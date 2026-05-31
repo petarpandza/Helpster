@@ -14,10 +14,13 @@ import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 @Repository
 public class ProjectRepository extends AbstractRepository {
@@ -189,6 +192,12 @@ public class ProjectRepository extends AbstractRepository {
                         WHERE id = :id
                         """;
 
+        private static final String COUNT_PROJECTS_BY_IDS = """
+                        SELECT COUNT(*)
+                        FROM core.project
+                        WHERE id IN (:project_ids)
+                        """;
+
         public ProjectRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
                 super(jdbcTemplate, namedParameterJdbcTemplate);
         }
@@ -336,6 +345,21 @@ public class ProjectRepository extends AbstractRepository {
                                 .addValue("id", fieldValueId)
                                 .addValue("name", name);
                 return getNamedParameterJdbcTemplate().update(UPDATE_FIELD_VALUE_NAME, params);
+        }
+
+        public void ensureAllProjectsExist(Collection<Long> projectIds) {
+                if (projectIds == null || projectIds.isEmpty()) {
+                        return;
+                }
+                Set<Long> distinctIds = new HashSet<>(projectIds);
+                var params = new MapSqlParameterSource("project_ids", distinctIds);
+                Integer count = getNamedParameterJdbcTemplate().queryForObject(
+                                COUNT_PROJECTS_BY_IDS,
+                                params,
+                                Integer.class);
+                if (!Objects.equals(count, distinctIds.size())) {
+                        throw new IllegalArgumentException("One or more projects not found.");
+                }
         }
 
         private OffsetDateTime toOffsetDateTime(Timestamp ts) {

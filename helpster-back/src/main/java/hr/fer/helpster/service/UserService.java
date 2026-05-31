@@ -1,6 +1,8 @@
 package hr.fer.helpster.service;
 
+import hr.fer.helpster.constant.HelpsterConstants;
 import hr.fer.helpster.models.*;
+import hr.fer.helpster.repository.ProjectRepository;
 import hr.fer.helpster.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -10,13 +12,17 @@ import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class UserService extends AbstractService {
     private final UserRepository userRepository;
+    private final ProjectRepository projectRepository;
     private final KeycloakAdminService keycloakAdminService;
 
     public CheckUserUniqueResponse checkUnique(String email, String username) {
@@ -36,7 +42,6 @@ public class UserService extends AbstractService {
     }
 
     public UserResponse createUser(UserRequest request) {
-        validate(request);
         String bearer = getBearerToken();
 
         var unique = checkUnique(request.getEmail(), request.getUsername());
@@ -136,6 +141,37 @@ public class UserService extends AbstractService {
     }
 
     @Transactional
+    public UserResponse assignUserToProjects(AssignUserToProjectsRequest request) {
+        long targetUserId = request.getUserId();
+        List<Long> toAssign = normalizeProjectIds(request.getSelectedProjectIds());
+        List<Long> toUnassign = normalizeProjectIds(request.getDeselectedProjectIds());
+
+        try {
+            userRepository.getUserById(targetUserId);
+        } catch (EmptyResultDataAccessException e) {
+            throw new IllegalArgumentException("User not found");
+        }
+
+        Set<Long> allProjectIds = new HashSet<>();
+        allProjectIds.addAll(toAssign);
+        allProjectIds.addAll(toUnassign);
+        projectRepository.ensureAllProjectsExist(allProjectIds);
+
+        long currentUserId = getAuthUser().getId();
+        for (Long projectId : toAssign) {
+            ensureUserAdminOnProject(currentUserId, projectId, true);
+        }
+        for (Long projectId : toUnassign) {
+            ensureUserAdminOnProject(currentUserId, projectId, false);
+        }
+
+        userRepository.assignUserToProjects(targetUserId, toAssign);
+        userRepository.unassignUserFromProjects(targetUserId, toUnassign);
+
+        return userRepository.getUserById(targetUserId);
+    }
+
+    @Transactional
     public List<UserFunctionOnProjectResponse> setUserFunctionsForUser(long userId, List<UserFunctionOnProjectRequest> requests) {
         if (requests == null || requests.isEmpty()) {
             return getUserFunctionsForUser(userId);
@@ -154,25 +190,23 @@ public class UserService extends AbstractService {
         return getUserFunctionsForUser(userId);
     }
 
-    private void validate(UserRequest r) {
-        if (r == null)
-            throw new IllegalArgumentException("Request is required");
-
-        if (isBlank(r.getFirstName()) || r.getFirstName().length() > 30) {
-            throw new IllegalArgumentException("firstName is required (max 30)");
-        }
-        if (isBlank(r.getLastName()) || r.getLastName().length() > 30) {
-            throw new IllegalArgumentException("lastName is required (max 30)");
-        }
-        if (isBlank(r.getEmail()) || r.getEmail().length() > 255) {
-            throw new IllegalArgumentException("email is required (max 255)");
-        }
-        if (isBlank(r.getUsername()) || r.getUsername().length() > 255) {
-            throw new IllegalArgumentException("username is required (max 255)");
+    private void ensureUserAdminOnProject(long currentUserId, long projectId, boolean assign) {
+        boolean hasUserAdmin = hasFunctionOnProject(
+                currentUserId,
+                HelpsterConstants.FUNCTION_USER_ADMIN,
+                projectId
+        );
+        if (!hasUserAdmin) {
+            String action = assign ? "assign users to" : "unassign users from";
+            throw new IllegalArgumentException(
+                    "You do not have permission to " + action + " project " + projectId + ".");
         }
     }
 
-    private boolean isBlank(String s) {
-        return s == null || s.isBlank();
+    private List<Long> normalizeProjectIds(List<Long> projectIds) {
+        if (projectIds == null || projectIds.isEmpty()) {
+            return List.of();
+        }
+        return new ArrayList<>(new HashSet<>(projectIds));
     }
 }

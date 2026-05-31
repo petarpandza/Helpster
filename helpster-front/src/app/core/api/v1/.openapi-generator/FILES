@@ -21,6 +21,7 @@ model/articleRequest.ts
 model/articleResponse.ts
 model/articleTypeResponse.ts
 model/assignAgentRequest.ts
+model/assignUserToProjectsRequest.ts
 model/changeFieldValuesRequest.ts
 model/changeFieldValuesResponse.ts
 model/checkUserUniqueResponse.ts

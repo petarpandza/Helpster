@@ -80,12 +80,19 @@
 }
 
 .col-actions {
-  width: 170px;
+  width: 110px;
   text-align: right;
 }
 
 .table td.col-actions {
   text-align: right;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
 }
 
 .empty {
@@ -94,25 +101,43 @@
   opacity: 0.85;
 }
 
-button.danger {
+.icon-action {
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid rgba(255, 140, 140, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d7dbff;
   cursor: pointer;
-  font-weight: 800;
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  padding: 0;
+}
+
+.icon-action:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.icon-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.icon-action--danger {
   color: #2b0b0b;
+  background: #ffb4b4;
+  border-color: rgba(255, 140, 140, 0.8);
+}
+
+.icon-action--danger:hover:not(:disabled) {
+  filter: brightness(0.98);
   background: #ffb4b4;
 }
 
-button.danger:hover {
-  filter: brightness(0.98);
-}
-
-button.danger .material-symbols-outlined {
-  font-size: 18px;
+.icon-action .material-symbols-outlined {
+  font-size: 20px;
   line-height: 1;
 }
 

@@ -31,15 +31,28 @@
           <td>{{ u.email }}</td>
           <td class="mono col-num">{{ allocatedProjectsCount(u) }}</td>
           <td class="col-actions">
-            <button
-              type="button"
-              class="danger"
-              [disabled]="deletingIds.has(u.id!)"
-              (click)="deleteUser(u)"
-            >
-              <span class="material-symbols-outlined">delete</span>
-              {{ deletingIds.has(u.id!) ? 'Deleting…' : 'Delete' }}
-            </button>
+            <div class="actions">
+              <button
+                *ngIf="canManageProjectAssignments"
+                type="button"
+                class="icon-action"
+                (click)="openAssignProjects(u)"
+                matTooltip="Assign projects"
+                aria-label="Assign projects"
+              >
+                <span class="material-symbols-outlined">folder_shared</span>
+              </button>
+              <button
+                type="button"
+                class="icon-action icon-action--danger"
+                [disabled]="deletingIds.has(u.id!)"
+                (click)="deleteUser(u)"
+                [matTooltip]="deletingIds.has(u.id!) ? 'Deleting…' : 'Delete user'"
+                aria-label="Delete user"
+              >
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
           </td>
         </tr>
 
@@ -50,5 +63,3 @@
     </table>
   </div>
 </section>
-
-

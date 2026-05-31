@@ -85,6 +85,8 @@ paths:
     $ref: "user.yaml#/paths/createUser"
   /user/getAllUsers:
     $ref: "user.yaml#/paths/getAllUsers"
+  /user/assignUserToProjects:
+    $ref: "user.yaml#/paths/assignUserToProjects"
   /user/getUsersByProjectId/{projectId}:
     $ref: "user.yaml#/paths/getUsersByProjectId~1{projectId}"
   /user/getAgentsForProject/{projectId}:
