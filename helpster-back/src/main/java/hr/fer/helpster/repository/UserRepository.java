@@ -13,7 +13,9 @@ import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -165,6 +167,26 @@ public class UserRepository extends AbstractRepository {
             ORDER BY u.id
             """;
 
+    private static final String GET_AUTO_ASSIGN_AGENTS_FOR_PROJECT = """
+            SELECT u.id AS user_id, u.username AS username
+            FROM core."user" u
+            JOIN core.user_x_project uxp
+                ON uxp.user_id = u.id
+               AND uxp.project_id = :project_id
+            JOIN core.user_function_on_project answer_fn
+                ON answer_fn.user_id = u.id
+               AND answer_fn.project_id = :project_id
+               AND answer_fn.user_function_id = :answer_function_id
+               AND answer_fn.active = 1
+            JOIN core.user_function_on_project auto_assign_fn
+                ON auto_assign_fn.user_id = u.id
+               AND auto_assign_fn.project_id = :project_id
+               AND auto_assign_fn.user_function_id = :auto_assign_function_id
+               AND auto_assign_fn.active = 1
+            WHERE u.active = 1
+            ORDER BY u.id
+            """;
+
     private static final String UPSERT_USER_FUNCTION_ON_PROJECT = """
             INSERT INTO core.user_function_on_project (project_id, user_function_id, user_id, active, created_at, modified_at)
             VALUES (:project_id, :user_function_id, :user_id, :active, NOW(), NOW())
@@ -268,6 +290,24 @@ public class UserRepository extends AbstractRepository {
                 .addValue("project_id", projectId)
                 .addValue("user_function_id", agentFunctionId);
         return getNamedParameterJdbcTemplate().query(GET_AGENTS_FOR_PROJECT, params, new UserResponseMapper());
+    }
+
+    /**
+     * Returns id -> username for active users on the project that have both the
+     * answerTicket and autoAssignEnabled functions active on that project.
+     */
+    public Map<Long, String> getAutoAssignAgentsForProject(long projectId) {
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("answer_function_id", HelpsterConstants.FUNCTION_ANSWER_TICKET)
+                .addValue("auto_assign_function_id", HelpsterConstants.FUNCTION_AUTO_ASSIGN_ENABLED);
+
+        Map<Long, String> agents = new LinkedHashMap<>();
+        getNamedParameterJdbcTemplate().query(GET_AUTO_ASSIGN_AGENTS_FOR_PROJECT, params, (rs, _rowNum) -> {
+            agents.put(rs.getLong("user_id"), rs.getString("username"));
+            return null;
+        });
+        return agents;
     }
 
     public void upsertUserFunctionsOnProject(long userId, List<SqlParameterSource> batchParams) {

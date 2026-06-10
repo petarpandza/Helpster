@@ -194,6 +194,14 @@ public class ProjectRepository extends AbstractRepository {
                         WHERE id = :id
                         """;
 
+        private static final String GET_AUTO_ASSIGN_PROJECTS = """
+                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, created_at, modified_at
+                        FROM core.project
+                        WHERE auto_assign_enabled = TRUE
+                          AND auto_assign_delay_minutes IS NOT NULL
+                        ORDER BY id
+                        """;
+
         private static final String COUNT_PROJECTS_BY_IDS = """
                         SELECT COUNT(*)
                         FROM core.project
@@ -206,6 +214,10 @@ public class ProjectRepository extends AbstractRepository {
 
         public List<ProjectResponse> getAllProjects() {
                 return getNamedParameterJdbcTemplate().query(GET_ALL_PROJECTS, new ProjectResponseMapper());
+        }
+
+        public List<ProjectResponse> getAutoAssignProjects() {
+                return getNamedParameterJdbcTemplate().query(GET_AUTO_ASSIGN_PROJECTS, new ProjectResponseMapper());
         }
 
         public ProjectResponse getProjectById(long projectId) {

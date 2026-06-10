@@ -4,6 +4,10 @@ import java.util.Set;
 
 public class HelpsterConstants {
 
+    // ---- System User ----
+    /** Technical user used as the creator of automatically generated content (e.g. auto-assign articles). */
+    public static final long SYSTEM_USER_ID = -100000L;
+
     // ---- Ticket Statuses ----
     public static final long STATUS_NEW_TICKET = 1L;
     public static final long STATUS_IN_ANALYSIS = 2L;

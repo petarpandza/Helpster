@@ -115,6 +115,23 @@ public class TicketRepository extends AbstractRepository {
             ORDER BY txfv.ticket_id, f.id
             """;
 
+    private static final String GET_UNASSIGNED_TICKETS_OLDER_THAN = """
+            SELECT t.id AS id, t.status_id AS status_id
+            FROM core.ticket t
+            WHERE t.project_id = :project_id
+              AND t.agent_id IS NULL
+              AND t.created_at <= NOW() - (:delay_minutes * INTERVAL '1 minute')
+            ORDER BY t.created_at, t.id
+            """;
+
+    private static final String GET_OPEN_TICKET_COUNTS_BY_AGENT = """
+            SELECT t.agent_id AS agent_id, COUNT(*) AS ticket_count
+            FROM core.ticket t
+            WHERE t.project_id = :project_id
+              AND t.agent_id IN (:agent_ids)
+            GROUP BY t.agent_id
+            """;
+
     private static final String TICKET_SELECT_COLUMNS = """
             SELECT
                 t.id           AS id,
@@ -286,6 +303,41 @@ public class TicketRepository extends AbstractRepository {
         getNamedParameterJdbcTemplate().update(
                 TOUCH_TICKET_MODIFIED,
                 new MapSqlParameterSource("ticket_id", ticketId));
+    }
+
+    /**
+     * Returns rows of {id, status_id} for unassigned tickets on the project that
+     * were created at least {@code delayMinutes} minutes ago, excluding the given statuses.
+     */
+    public List<Map<String, Object>> getUnassignedTicketsOlderThan(
+            long projectId,
+            int delayMinutes,
+            List<Long> excludedStatusIds
+    ) {
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("delay_minutes", delayMinutes);
+        return getNamedParameterJdbcTemplate().queryForList(GET_UNASSIGNED_TICKETS_OLDER_THAN, params);
+    }
+
+    public Map<Long, Long> getOpenTicketCountsByAgent(
+            long projectId,
+            List<Long> agentIds,
+            List<Long> excludedStatusIds
+    ) {
+        if (agentIds == null || agentIds.isEmpty()) {
+            return Map.of();
+        }
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("agent_ids", agentIds);
+
+        Map<Long, Long> counts = new HashMap<>();
+        getNamedParameterJdbcTemplate().query(GET_OPEN_TICKET_COUNTS_BY_AGENT, params, (rs, _rowNum) -> {
+            counts.put(rs.getLong("agent_id"), rs.getLong("ticket_count"));
+            return null;
+        });
+        return counts;
     }
 
     public Map<Long, List<FieldValueResponse>> getFieldValuesForTickets(List<Long> ticketIds) {

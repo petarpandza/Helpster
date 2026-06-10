@@ -146,6 +146,7 @@ CREATE TABLE ticket_x_field_value (
 -- 1. Users
 INSERT INTO "user" (id, email, username, first_name, last_name)
 OVERRIDING SYSTEM VALUE VALUES
+(-100000, 'system@helpster.com', 'system', 'Helpster', 'System'),
 (1, 'marko@helpster.com', 'shoppy_agent', 'Marko', 'Marulic'),
 (2, 'pero@mail.com', 'shoppy_client', 'Pero', 'Peric');
 
