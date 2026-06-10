@@ -247,6 +247,11 @@ components:
           type: array
           items:
             type: string
+        autoAssignEnabled:
+          type: boolean
+        autoAssignDelayMinutes:
+          type: integer
+          format: int32
 
     ProjectResponse:
       type: object
@@ -262,6 +267,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ProjectFieldResponse"
+        autoAssignEnabled:
+          type: boolean
+        autoAssignDelayMinutes:
+          type: integer
+          format: int32
         createdAt:
           type: string
           format: date-time

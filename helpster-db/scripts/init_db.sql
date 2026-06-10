@@ -18,6 +18,8 @@ CREATE TABLE project (
     id BIGINT GENERATED ALWAYS AS IDENTITY (START WITH 100000) PRIMARY KEY,
     short_name VARCHAR(15) NOT NULL,
     long_name VARCHAR(100) NOT NULL,
+    auto_assign_enabled BOOLEAN DEFAULT FALSE,
+    auto_assign_delay_minutes INTEGER NULL,
     active INTEGER DEFAULT 1,
     created_at TIMESTAMP DEFAULT NOW(),
     modified_at TIMESTAMP DEFAULT NOW()

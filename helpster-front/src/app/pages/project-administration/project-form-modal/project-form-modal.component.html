@@ -1,0 +1,181 @@
+<app-modal [title]="title" (closed)="closed.emit()">
+  <form
+    class="create-form"
+    [formGroup]="projectForm"
+    (ngSubmit)="submitProject()"
+  >
+    <div class="status status--muted" *ngIf="isLoadingFields">
+      Loading project fields...
+    </div>
+
+    <section class="modal-section">
+      <h3 class="modal-section__title">Project details</h3>
+
+      <div class="fields-grid">
+        <label class="field">
+          <span class="field__header">
+            <span class="field__label">Short name</span>
+            <span class="field__counter">{{ shortNameCount }}/15</span>
+          </span>
+          <input
+            class="field__control"
+            type="text"
+            formControlName="shortName"
+            maxlength="15"
+            placeholder="E.g. SHOP"
+          />
+          <span
+            class="field__error"
+            *ngIf="
+              projectForm.controls.shortName.touched &&
+              projectForm.controls.shortName.invalid
+            "
+          >
+            Short name is required (max 15 characters).
+          </span>
+        </label>
+
+        <label class="field">
+          <span class="field__header">
+            <span class="field__label">Long name</span>
+            <span class="field__counter">{{ longNameCount }}/100</span>
+          </span>
+          <input
+            class="field__control"
+            type="text"
+            formControlName="longName"
+            maxlength="100"
+            placeholder="E.g. Shoppy Webshop"
+          />
+          <span
+            class="field__error"
+            *ngIf="
+              projectForm.controls.longName.touched &&
+              projectForm.controls.longName.invalid
+            "
+          >
+            Long name is required (max 100 characters).
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="modal-section">
+      <h3 class="modal-section__title">Automatic assignment</h3>
+
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="autoAssignEnabled" />
+        <span>
+          <span class="field__label">Automatically assign new tickets</span>
+          <span class="field__hint">
+            Tickets without an agent will be assigned after the configured delay.
+          </span>
+        </span>
+      </label>
+
+      <label class="field field--delay" *ngIf="autoAssignEnabled">
+        <span class="field__label">Delay before assignment (minutes)</span>
+        <input
+          class="field__control"
+          type="number"
+          formControlName="autoAssignDelayMinutes"
+          min="1"
+          placeholder="E.g. 60"
+        />
+        <span
+          class="field__error"
+          *ngIf="
+            projectForm.controls.autoAssignDelayMinutes.touched &&
+            projectForm.controls.autoAssignDelayMinutes.invalid
+          "
+        >
+          Delay is required and must be greater than 0 minutes.
+        </span>
+      </label>
+    </section>
+
+    <section class="modal-section" formArrayName="fields">
+      <div class="modal-section__header">
+        <h3 class="modal-section__title">Project fields</h3>
+        <button
+          type="button"
+          class="secondary"
+          (click)="addProjectField()"
+          [disabled]="projectFields.length >= 6 || isLoadingFields"
+        >
+          <span class="material-symbols-outlined">add</span>
+          Add field
+        </button>
+      </div>
+
+      <div class="field-rows">
+        <div
+          class="field-row"
+          *ngFor="let c of projectFields.controls; let i = index"
+        >
+          <div class="field field--full">
+            <span class="field__header">
+              <span class="field__label">Field {{ i + 1 }}</span>
+              <span class="field__counter">
+                {{ c.value?.length ?? 0 }}/100
+              </span>
+            </span>
+            <div class="field-row__controls">
+              <input
+                class="field__control"
+                type="text"
+                [formControlName]="i"
+                maxlength="100"
+                placeholder="E.g. Browser"
+              />
+              <button
+                type="button"
+                class="icon-danger"
+                aria-label="Remove field"
+                (click)="removeProjectField(i)"
+                [disabled]="
+                  projectFields.length <= 1 ||
+                  (mode === 'edit' && editingFieldMeta[i]?.hasValues)
+                "
+              >
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </div>
+            <span class="field__error" *ngIf="c.touched && c.invalid">
+              Field name is required (max 100 characters).
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint">{{ projectFields.length }}/6 fields</p>
+      <p class="hint" *ngIf="hasLockedFields">
+        Some fields can't be deleted because they already have values.
+      </p>
+    </section>
+
+    <div class="modal-actions">
+      <button type="button" class="secondary" (click)="closed.emit()">
+        Cancel
+      </button>
+      <button
+        type="submit"
+        class="primary"
+        [disabled]="projectForm.invalid || isSaving || isLoadingFields"
+      >
+        <span class="material-symbols-outlined">
+          {{ mode === "edit" ? "save" : "add" }}
+        </span>
+        {{
+          isSaving
+            ? mode === "edit"
+              ? "Saving..."
+              : "Creating..."
+            : mode === "edit"
+            ? "Save changes"
+            : "Create project"
+        }}
+      </button>
+    </div>
+  </form>
+</app-modal>

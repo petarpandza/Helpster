@@ -83,10 +83,13 @@ public class ProjectService extends AbstractService {
     @Transactional
     public ProjectResponse createProject(ProjectRequest request) {
         validateCreateProject(request);
+        boolean autoAssignEnabled = isAutoAssignEnabled(request);
 
         long projectId = projectRepository.insertProject(
                 request.getShortName().trim(),
-                request.getLongName().trim());
+                request.getLongName().trim(),
+                autoAssignEnabled,
+                autoAssignEnabled ? request.getAutoAssignDelayMinutes() : null);
 
         for (String f : request.getFields()) {
             projectRepository.insertProjectField(projectId, f.trim());
@@ -124,11 +127,14 @@ public class ProjectService extends AbstractService {
         if (projectId <= 0)
             throw new IllegalArgumentException("Invalid project id.");
         validateCreateProject(request);
+        boolean autoAssignEnabled = isAutoAssignEnabled(request);
 
         int updated = projectRepository.updateProject(
                 projectId,
                 request.getShortName().trim(),
-                request.getLongName().trim());
+                request.getLongName().trim(),
+                autoAssignEnabled,
+                autoAssignEnabled ? request.getAutoAssignDelayMinutes() : null);
         if (updated == 0)
             throw new IllegalArgumentException("Project not found.");
 
@@ -170,6 +176,10 @@ public class ProjectService extends AbstractService {
         if (r.getFields() == null || r.getFields().isEmpty() || r.getFields().size() > 6) {
             throw new IllegalArgumentException("fields must contain between 1 and 6 items");
         }
+        if (isAutoAssignEnabled(r)
+                && (r.getAutoAssignDelayMinutes() == null || r.getAutoAssignDelayMinutes() <= 0)) {
+            throw new IllegalArgumentException("autoAssignDelayMinutes is required when auto assign is enabled");
+        }
         for (String f : r.getFields()) {
             if (isBlank(f) || f.trim().length() > 100) {
                 throw new IllegalArgumentException("field name is required (max 100)");
@@ -179,6 +189,10 @@ public class ProjectService extends AbstractService {
 
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    private boolean isAutoAssignEnabled(ProjectRequest r) {
+        return Boolean.TRUE.equals(r.getAutoAssignEnabled());
     }
 
     private void validateCreateFieldValue(FieldValueRequest r) {
@@ -219,6 +233,8 @@ public class ProjectService extends AbstractService {
                         .shortName(p.getShortName())
                         .longName(p.getLongName())
                         .fields(byProject.getOrDefault(p.getId(), List.of()))
+                        .autoAssignEnabled(p.getAutoAssignEnabled())
+                        .autoAssignDelayMinutes(p.getAutoAssignDelayMinutes())
                         .createdAt(p.getCreatedAt())
                         .modifiedAt(p.getModifiedAt()))
                 .toList();

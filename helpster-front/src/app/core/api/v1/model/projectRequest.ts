@@ -13,5 +13,7 @@ export interface ProjectRequest {
     shortName?: string;
     longName?: string;
     fields?: Array<string>;
+    autoAssignEnabled?: boolean;
+    autoAssignDelayMinutes?: number;
 }
 

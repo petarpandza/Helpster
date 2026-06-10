@@ -28,7 +28,7 @@ public class ProjectRepository extends AbstractRepository {
         private static final FieldValueResponseMapper FIELD_VALUE_RESPONSE_MAPPER = new FieldValueResponseMapper();
 
         private static final String GET_ALL_PROJECTS = """
-                        SELECT id, short_name, long_name, created_at, modified_at
+                        SELECT *
                         FROM core.project
                         ORDER BY id
                         """;
@@ -39,8 +39,8 @@ public class ProjectRepository extends AbstractRepository {
                         """;
 
         private static final String INSERT_PROJECT = """
-                        INSERT INTO core.project(short_name, long_name)
-                        VALUES (:short_name, :long_name)
+                        INSERT INTO core.project(short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes)
+                        VALUES (:short_name, :long_name, :auto_assign_enabled, :auto_assign_delay_minutes)
                         RETURNING id
                         """;
 
@@ -86,6 +86,8 @@ public class ProjectRepository extends AbstractRepository {
                         UPDATE core.project
                         SET short_name = :short_name,
                             long_name  = :long_name,
+                            auto_assign_enabled = :auto_assign_enabled,
+                            auto_assign_delay_minutes = :auto_assign_delay_minutes,
                             modified_at = NOW()
                         WHERE id = :id
                         """;
@@ -103,7 +105,7 @@ public class ProjectRepository extends AbstractRepository {
                         """;
 
         private static final String GET_PROJECTS_FOR_USER = """
-                        SELECT p.id, p.short_name, p.long_name, p.created_at, p.modified_at
+                        SELECT *
                         FROM core.user_x_project uxp
                         JOIN core.project p ON p.id = uxp.project_id
                         WHERE uxp.user_id = :user_id
@@ -187,7 +189,7 @@ public class ProjectRepository extends AbstractRepository {
                         """;
 
         private static final String GET_PROJECT_BY_ID = """
-                        SELECT id, short_name, long_name, created_at, modified_at
+                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, created_at, modified_at
                         FROM core.project
                         WHERE id = :id
                         """;
@@ -218,10 +220,13 @@ public class ProjectRepository extends AbstractRepository {
                                 new MapSqlParameterSource("id", projectId));
         }
 
-        public long insertProject(String shortName, String longName) {
+        public long insertProject(String shortName, String longName, boolean autoAssignEnabled,
+                        Integer autoAssignDelayMinutes) {
                 var params = new MapSqlParameterSource()
                                 .addValue("short_name", shortName)
-                                .addValue("long_name", longName);
+                                .addValue("long_name", longName)
+                                .addValue("auto_assign_enabled", autoAssignEnabled)
+                                .addValue("auto_assign_delay_minutes", autoAssignDelayMinutes);
                 Long id = getNamedParameterJdbcTemplate().queryForObject(INSERT_PROJECT, params, Long.class);
                 return Objects.requireNonNull(id);
         }
@@ -270,11 +275,14 @@ public class ProjectRepository extends AbstractRepository {
                 return result;
         }
 
-        public int updateProject(long projectId, String shortName, String longName) {
+        public int updateProject(long projectId, String shortName, String longName, boolean autoAssignEnabled,
+                        Integer autoAssignDelayMinutes) {
                 var params = new MapSqlParameterSource()
                                 .addValue("id", projectId)
                                 .addValue("short_name", shortName)
-                                .addValue("long_name", longName);
+                                .addValue("long_name", longName)
+                                .addValue("auto_assign_enabled", autoAssignEnabled)
+                                .addValue("auto_assign_delay_minutes", autoAssignDelayMinutes);
                 return getNamedParameterJdbcTemplate().update(UPDATE_PROJECT, params);
         }
 

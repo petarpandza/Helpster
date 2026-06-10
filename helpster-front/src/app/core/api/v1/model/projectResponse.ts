@@ -15,6 +15,8 @@ export interface ProjectResponse {
     shortName?: string;
     longName?: string;
     fields?: Array<ProjectFieldResponse>;
+    autoAssignEnabled?: boolean;
+    autoAssignDelayMinutes?: number;
     createdAt?: string;
     modifiedAt?: string;
 }

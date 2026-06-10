@@ -17,6 +17,8 @@ public class ProjectResponseMapper implements MyRowMapper<ProjectResponse> {
                 .id(rs.getLong("id"))
                 .shortName(rs.getString("short_name"))
                 .longName(rs.getString("long_name"))
+                .autoAssignEnabled(rs.getBoolean("auto_assign_enabled"))
+                .autoAssignDelayMinutes(rs.getObject("auto_assign_delay_minutes", Integer.class))
                 .createdAt(toDateTime(rs, "created_at"))
                 .modifiedAt(toDateTime(rs, "modified_at"));
     }
