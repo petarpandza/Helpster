@@ -1,0 +1,84 @@
+<div class="modal">
+  <header class="modal__header">
+    <h2 class="modal__title" mat-dialog-title>Add worklog</h2>
+  </header>
+
+  <div class="modal__body" mat-dialog-content>
+    <p class="state-text" *ngIf="isLoading">Loading worklog...</p>
+
+    <section class="summary" *ngIf="!isLoading">
+      <div class="summary__item">
+        <span class="summary__label">Ticket total</span>
+        <strong>{{ totalMinutes }} min</strong>
+      </div>
+      <div class="summary__item">
+        <span class="summary__label">Your total</span>
+        <strong>{{ currentUserMinutes }} min</strong>
+      </div>
+    </section>
+
+    <section class="entries" *ngIf="!isLoading">
+      <h3 class="section-title">Worklog entries</h3>
+      <div class="entry" *ngFor="let article of worklogArticles">
+        <div class="entry__header">
+          <strong>{{ article.title || 'Worklog' }}</strong>
+          <span>{{ (article.createdAt | date: 'dd.MM.yyyy HH:mm') || 'n/a' }}</span>
+        </div>
+        <p class="entry__description">{{ article.description || 'No description.' }}</p>
+        <div class="entry__meta">
+          {{ article.creatorUsername || 'Unknown user' }}
+        </div>
+      </div>
+      <p class="state-text" *ngIf="!worklogArticles.length">No worklog entries for this ticket.</p>
+    </section>
+
+    <section class="form">
+      <h3 class="section-title">New entry</h3>
+      <div class="field">
+        <label class="field__label" for="worklogMinutes">
+          Minutes
+          <span class="field__hint">(use a negative value to subtract your own worklog)</span>
+        </label>
+        <input
+          id="worklogMinutes"
+          class="field__input"
+          type="number"
+          step="1"
+          [(ngModel)]="minutes"
+          [disabled]="isSubmitting"
+          placeholder="Example: 30 or -15"
+        />
+        <span class="field__hint" *ngIf="isNegativeEntry">
+          You can subtract up to {{ currentUserMinutes }} min from your own worklog.
+        </span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="worklogDescription">
+          Description
+          <span class="field__hint">(optional, max {{ maxDescriptionLength }} chars)</span>
+        </label>
+        <textarea
+          id="worklogDescription"
+          class="field__textarea"
+          [(ngModel)]="description"
+          [maxlength]="maxDescriptionLength"
+          [disabled]="isSubmitting"
+          placeholder="Describe the work..."
+          rows="5"
+        ></textarea>
+        <span class="field__counter">{{ description.length }} / {{ maxDescriptionLength }}</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal__actions" mat-dialog-actions>
+    <button type="button" class="secondary" mat-dialog-close [disabled]="isSubmitting">
+      Close
+    </button>
+    <button type="button" class="primary" (click)="onSubmit()" [disabled]="!canSubmit">
+      <span class="material-symbols-outlined">timer</span>
+      {{ isSubmitting ? 'Saving...' : 'Add worklog' }}
+    </button>
+  </div>
+</div>

@@ -14,6 +14,8 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/addWorklogRequest.ts
+model/addWorklogResponse.ts
 model/answerTemplateRequest.ts
 model/answerTemplateResponse.ts
 model/answerTicketRequest.ts
@@ -47,6 +49,7 @@ model/userFunctionOnProjectResponse.ts
 model/userFunctionResponse.ts
 model/userRequest.ts
 model/userResponse.ts
+model/worklogEntryResponse.ts
 model/worklogResponse.ts
 param.ts
 provide-api.ts

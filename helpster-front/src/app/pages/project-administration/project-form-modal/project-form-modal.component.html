@@ -135,7 +135,7 @@
                 (click)="removeProjectField(i)"
                 [disabled]="
                   projectFields.length <= 1 ||
-                  (mode === 'edit' && editingFieldMeta[i]?.hasValues)
+                  (mode === 'edit' && editingFieldMeta[i].hasValues)
                 "
               >
                 <span class="material-symbols-outlined">delete</span>

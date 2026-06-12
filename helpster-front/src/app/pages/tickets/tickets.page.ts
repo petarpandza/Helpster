@@ -27,6 +27,11 @@ import {
   AddNoteModalResult,
 } from './add-note-modal/add-note-modal.component';
 import {
+  AddWorklogModalComponent,
+  AddWorklogModalData,
+  AddWorklogModalResult,
+} from './add-worklog-modal/add-worklog-modal.component';
+import {
   TicketFiltersModalComponent,
   TicketFiltersModalData,
   TicketFiltersModalResult,
@@ -41,6 +46,7 @@ import { HelpsterConstants } from '../../helpster.constants';
 type TicketsView = 'list' | 'overview';
 type TicketActionKey =
   | 'addNote'
+  | 'addWorklog'
   | 'answerTicket'
   | 'supplementTicket'
   | 'changeTicketInfo'
@@ -94,11 +100,13 @@ export class TicketsPageComponent implements OnInit {
     'assignAgent',
     'sendToDevelopment',
     'changeTicketInfo',
+    'addWorklog',
     'addNote',
     'answerTicket',
   ];
   readonly actionMeta: Record<TicketActionKey, { icon: string; label: string }> = {
     addNote: { icon: 'note_add', label: 'Add note' },
+    addWorklog: { icon: 'timer', label: 'Add worklog' },
     answerTicket: { icon: 'reply', label: 'Answer ticket' },
     supplementTicket: { icon: 'post_add', label: 'Supplement ticket' },
     changeTicketInfo: { icon: 'edit_square', label: 'Change ticket info' },
@@ -202,6 +210,10 @@ export class TicketsPageComponent implements OnInit {
   onAction(action: TicketActionKey): void {
     if (action === 'addNote') {
       this.openAddNoteModal();
+      return;
+    }
+    if (action === 'addWorklog') {
+      this.openAddWorklogModal();
       return;
     }
     if (action === 'answerTicket') {
@@ -347,6 +359,7 @@ export class TicketsPageComponent implements OnInit {
       answerTicket: { show: false, disabled: true },
       supplementTicket: { show: false, disabled: true },
       changeTicketInfo: { show: false, disabled: true },
+      addWorklog: { show: false, disabled: true },
       assignAgent: { show: false, disabled: true },
       sendToDevelopment: { show: false, disabled: true },
     };
@@ -385,9 +398,15 @@ export class TicketsPageComponent implements OnInit {
       HelpsterConstants.FUNCTION_CHANGE_TICKET_FIELDS,
       ticket.projectId!,
     );
+    const canAddWorklog = this.accessRightsService.hasFunctionOnProject(
+      HelpsterConstants.FUNCTION_ADD_WORKLOG,
+      ticket.projectId!,
+    );
+    const isAssigned = ticket.agentId !== null && ticket.agentId !== undefined;
 
     this.actionStates = {
       addNote: { show: canAddNote, disabled: isClosedTicket || isNewTicket },
+      addWorklog: { show: canAddWorklog, disabled: !isAssigned },
       answerTicket: { show: canAnswerTicket, disabled: isClosedTicket || !isCurrentAgent },
       supplementTicket: { show: canSupplementTicket && isTicketAuthor, disabled: isClosedTicket },
       changeTicketInfo: { show: canChangeTicketFields, disabled: isClosedTicket },
@@ -445,6 +464,29 @@ export class TicketsPageComponent implements OnInit {
       AddNoteModalResult
     >(AddNoteModalComponent, {
       width: '540px',
+      maxWidth: 'calc(100vw - 2rem)',
+      panelClass: 'app-dialog',
+      autoFocus: 'dialog',
+      restoreFocus: true,
+      data: { ticket: this.selectedOverviewTicket },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result?.success) {
+        this.overviewTabComponent?.refreshSelectedTicketArticles();
+      }
+    });
+  }
+
+  private openAddWorklogModal(): void {
+    if (!this.selectedOverviewTicket) return;
+
+    const dialogRef = this.dialog.open<
+      AddWorklogModalComponent,
+      AddWorklogModalData,
+      AddWorklogModalResult
+    >(AddWorklogModalComponent, {
+      width: '640px',
       maxWidth: 'calc(100vw - 2rem)',
       panelClass: 'app-dialog',
       autoFocus: 'dialog',

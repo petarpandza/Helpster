@@ -41,15 +41,28 @@ public class ArticleService extends AbstractService {
                 HelpsterConstants.FUNCTION_ANSWER_TICKET,
                 ticket.getProjectId()
         );
+        boolean canAddWorklog = userService.hasFunctionOnProject(
+                userId,
+                HelpsterConstants.FUNCTION_ADD_WORKLOG,
+                ticket.getProjectId()
+        );
 
         return articles.stream()
-                .filter(article -> isVisibleToUser(article, userId, canAnswer))
+                .filter(article -> isVisibleToUser(article, userId, canAnswer, canAddWorklog))
                 .toList();
     }
 
-    private static boolean isVisibleToUser(ArticleResponse article, long userId, boolean canAnswer) {
+    private static boolean isVisibleToUser(
+            ArticleResponse article,
+            long userId,
+            boolean canAnswer,
+            boolean canAddWorklog
+    ) {
         if (DRAFT_ARTICLE_TYPES.contains(article.getArticleTypeId())) {
             return article.getCreatorId() == userId;
+        }
+        if (article.getArticleTypeId() == HelpsterConstants.ARTICLE_WORKLOG) {
+            return canAnswer || canAddWorklog;
         }
         return canAnswer || !AGENT_ONLY_ARTICLE_TYPES.contains(article.getArticleTypeId());
     }

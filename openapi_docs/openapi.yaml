@@ -55,6 +55,8 @@ paths:
   # ── Worklog ──
   /worklog/getWorklogByTicket/{ticketId}:
     $ref: "worklog.yaml#/paths/getWorklogByTicket~1{ticketId}"
+  /worklog/addWorklog:
+    $ref: "worklog.yaml#/paths/addWorklog"
 
   # ── Codebook ──
   /codebook/getTicketStatuses:

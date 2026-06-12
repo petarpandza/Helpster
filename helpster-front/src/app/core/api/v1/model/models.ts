@@ -1,3 +1,5 @@
+export * from './addWorklogRequest';
+export * from './addWorklogResponse';
 export * from './answerTemplateRequest';
 export * from './answerTemplateResponse';
 export * from './answerTicketRequest';
@@ -30,4 +32,5 @@ export * from './userFunctionOnProjectResponse';
 export * from './userFunctionResponse';
 export * from './userRequest';
 export * from './userResponse';
+export * from './worklogEntryResponse';
 export * from './worklogResponse';

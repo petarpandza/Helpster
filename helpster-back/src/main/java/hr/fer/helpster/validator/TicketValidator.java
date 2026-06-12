@@ -2,6 +2,7 @@ package hr.fer.helpster.validator;
 
 import hr.fer.helpster.models.AnswerTicketRequest;
 import hr.fer.helpster.models.AssignAgentRequest;
+import hr.fer.helpster.models.AddWorklogRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.GetTicketsRequest;
 import hr.fer.helpster.models.SendToDevelopmentRequest;
@@ -64,6 +65,17 @@ public class TicketValidator {
             throw new IllegalArgumentException("Request is required.");
         if (request.getArticleId() == null || request.getArticleId() <= 0)
             throw new IllegalArgumentException("articleId is required.");
+    }
+
+    public static void validateAddWorklog(AddWorklogRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getTicketId() == null || request.getTicketId() <= 0)
+            throw new IllegalArgumentException("ticketId is required.");
+        if (request.getMinutes() == null || request.getMinutes() == 0)
+            throw new IllegalArgumentException("minutes must be different than zero.");
+        if (request.getDescription() != null && request.getDescription().length() > 10000)
+            throw new IllegalArgumentException("description must be at most 10000 characters.");
     }
 
     public static void validateChangeFieldValues(ChangeFieldValuesRequest request) {

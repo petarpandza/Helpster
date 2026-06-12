@@ -26,6 +26,48 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/WorklogResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  addWorklog:
+    post:
+      tags: [worklog]
+      operationId: addWorklog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddWorklogRequest"
+      responses:
+        "200":
+          description: Worklog entry added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AddWorklogResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
 components:
   schemas:
@@ -39,6 +81,55 @@ components:
           type: string
         minutes:
           type: integer
+          format: int32
+        createdAt:
+          type: string
+          format: date-time
+        modifiedAt:
+          type: string
+          format: date-time
+
+    AddWorklogRequest:
+      type: object
+      required:
+        - ticketId
+        - minutes
+      properties:
+        ticketId:
+          type: integer
+          format: int64
+        minutes:
+          type: integer
+          format: int32
+          description: Positive values add worklog; negative values subtract from the authenticated user's existing worklog on the ticket.
+        description:
+          type: string
+
+    AddWorklogResponse:
+      type: object
+      properties:
+        article:
+          $ref: "./article.yaml#/components/schemas/ArticleResponse"
+        worklog:
+          $ref: "#/components/schemas/WorklogEntryResponse"
+
+    WorklogEntryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        ticketId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        minutes:
+          type: integer
+          format: int32
         createdAt:
           type: string
           format: date-time
