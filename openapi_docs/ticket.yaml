@@ -202,6 +202,22 @@ components:
           items:
             type: integer
             format: int64
+        createdAtStart:
+          type: string
+          format: date-time
+        createdAtEnd:
+          type: string
+          format: date-time
+        clientIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+        agentIds:
+          type: array
+          items:
+            type: integer
+            format: int64
 
     GetTicketsResponse:
       type: object

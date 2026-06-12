@@ -39,6 +39,10 @@ export class UserService {
     return this.userClientService.getAgentsForProject(projectId);
   }
 
+  getTicketCreatorsForProject(projectId: number): Observable<UserResponse[]> {
+    return this.userClientService.getTicketCreatorsForProject(projectId);
+  }
+
   deleteUser(userId: number): Observable<void> {
     return this.userClientService.deleteUser(userId);
   }

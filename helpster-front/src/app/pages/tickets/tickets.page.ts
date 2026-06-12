@@ -2,13 +2,14 @@ import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TicketResponse, TicketFilter, TicketSort, TicketStatusResponse, ProjectResponse } from '../../core/api/v1';
+import { TicketResponse, TicketFilter, TicketSort, TicketStatusResponse, ProjectResponse, UserResponse } from '../../core/api/v1';
 import { TicketService } from '../../services/ticket.service';
 import { NotificationService } from '../../services/notification.service';
 import { AccessRightsService } from '../../services/access-rights.service';
 import { ArticleService } from '../../services/article.service';
 import { CodebookService } from '../../services/codebook.service';
 import { ProjectService } from '../../services/project.service';
+import { UserService } from '../../services/user.service';
 import { TicketsListTabComponent } from './tickets-list-tab/tickets-list-tab.component';
 import { TicketsOverviewTabComponent } from './tickets-overview-tab/tickets-overview-tab.component';
 import {
@@ -72,6 +73,7 @@ export class TicketsPageComponent implements OnInit {
   private readonly articleService = inject(ArticleService);
   private readonly codebookService = inject(CodebookService);
   private readonly projectService = inject(ProjectService);
+  private readonly userService = inject(UserService);
   private readonly dialog = inject(MatDialog);
   @ViewChild(TicketsOverviewTabComponent)
   private readonly overviewTabComponent?: TicketsOverviewTabComponent;
@@ -95,6 +97,8 @@ export class TicketsPageComponent implements OnInit {
   };
   filter: TicketFilter = {};
   ticketStatuses: TicketStatusResponse[] = [];
+  ticketCreators: UserResponse[] = [];
+  ticketAgents: UserResponse[] = [];
   readonly actionOrder: TicketActionKey[] = [
     'supplementTicket',
     'assignAgent',
@@ -125,7 +129,7 @@ export class TicketsPageComponent implements OnInit {
   }
 
   get hasActiveFilters(): boolean {
-    return (this.filter.statusIds?.length ?? 0) > 0;
+    return this.hasAnyFilter(this.filter);
   }
 
   openFiltersModal(): void {
@@ -146,6 +150,16 @@ export class TicketsPageComponent implements OnInit {
       data: {
         statuses: this.ticketStatuses,
         selectedStatusIds: [...(this.filter.statusIds ?? [])],
+        creators: this.ticketCreators,
+        selectedClientIds: [...(this.filter.clientIds ?? [])],
+        agents: this.ticketAgents,
+        selectedAgentIds: [...(this.filter.agentIds ?? [])],
+        selectedCreatedAtStart: this.dateTimeToDateInput(this.filter.createdAtStart),
+        selectedCreatedAtEnd: this.dateTimeToDateInput(this.filter.createdAtEnd),
+        showAgentFilter: this.accessRightsService.hasFunctionOnProject(
+          HelpsterConstants.FUNCTION_ANSWER_TICKET,
+          this.selectedProjectId,
+        ),
       },
     });
 
@@ -154,7 +168,7 @@ export class TicketsPageComponent implements OnInit {
         return;
       }
 
-      this.filter = result.statusIds.length ? { statusIds: result.statusIds } : {};
+      this.filter = this.buildTicketFilter(result);
       this.pageIndex = 0;
       this.loadTickets();
     });
@@ -279,6 +293,74 @@ export class TicketsPageComponent implements OnInit {
     });
   }
 
+  private loadFilterUsers(projectId: number): void {
+    this.userService.getTicketCreatorsForProject(projectId).subscribe({
+      next: (creators) => {
+        this.ticketCreators = creators ?? [];
+      },
+      error: () => {
+        this.ticketCreators = [];
+        this.notificationService.error('Failed to load ticket creators.');
+      },
+    });
+
+    if (!this.accessRightsService.hasFunctionOnProject(HelpsterConstants.FUNCTION_ANSWER_TICKET, projectId)) {
+      this.ticketAgents = [];
+      return;
+    }
+
+    this.userService.getAgentsForProject(projectId).subscribe({
+      next: (agents) => {
+        this.ticketAgents = agents ?? [];
+      },
+      error: () => {
+        this.ticketAgents = [];
+        this.notificationService.error('Failed to load ticket agents.');
+      },
+    });
+  }
+
+  private buildTicketFilter(result: TicketFiltersModalResult): TicketFilter {
+    const filter: TicketFilter = {};
+
+    if (result.statusIds.length) {
+      filter.statusIds = result.statusIds;
+    }
+    if (result.createdAtStart) {
+      filter.createdAtStart = this.toDayBoundaryIso(result.createdAtStart, false);
+    }
+    if (result.createdAtEnd) {
+      filter.createdAtEnd = this.toDayBoundaryIso(result.createdAtEnd, true);
+    }
+    if (result.clientIds.length) {
+      filter.clientIds = result.clientIds;
+    }
+    if (result.agentIds.length) {
+      filter.agentIds = result.agentIds;
+    }
+
+    return filter;
+  }
+
+  private hasAnyFilter(filter?: TicketFilter): boolean {
+    return !!filter && (
+      (filter.statusIds?.length ?? 0) > 0 ||
+      !!filter.createdAtStart ||
+      !!filter.createdAtEnd ||
+      (filter.clientIds?.length ?? 0) > 0 ||
+      (filter.agentIds?.length ?? 0) > 0
+    );
+  }
+
+  private dateTimeToDateInput(value?: string): string {
+    return value?.slice(0, 10) ?? '';
+  }
+
+  private toDayBoundaryIso(date: string, endOfDay: boolean): string {
+    const time = endOfDay ? 'T23:59:59.999' : 'T00:00:00.000';
+    return new Date(`${date}${time}`).toISOString();
+  }
+
   private loadProjects(): void {
     this.isLoadingProjects = true;
     this.projectsLoadError = null;
@@ -316,7 +398,10 @@ export class TicketsPageComponent implements OnInit {
     this.pageIndex = 0;
     if (projectChanged) {
       this.filter = {};
+      this.ticketCreators = [];
+      this.ticketAgents = [];
     }
+    this.loadFilterUsers(projectId);
     this.loadTickets();
   }
 
@@ -331,7 +416,7 @@ export class TicketsPageComponent implements OnInit {
       offset: this.pageIndex * this.pageSize,
       limit: this.pageSize,
       sort: this.sort,
-      filter: this.filter.statusIds?.length ? this.filter : undefined,
+      filter: this.hasAnyFilter(this.filter) ? this.filter : undefined,
     };
 
     this.ticketService.getTickets(request).subscribe({

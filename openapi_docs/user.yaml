@@ -134,6 +134,45 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
+  getTicketCreatorsForProject/{projectId}:
+    get:
+      tags: [user]
+      operationId: getTicketCreatorsForProject
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: List of all ticket creators for the project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
   deleteUser/{id}:
     post:
       tags: [user]

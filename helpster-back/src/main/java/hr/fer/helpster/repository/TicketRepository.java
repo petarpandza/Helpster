@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -204,7 +205,11 @@ public class TicketRepository extends AbstractRepository {
             int offset,
             int limit,
             TicketSort sort,
-            List<Long> statusIds
+            List<Long> statusIds,
+            OffsetDateTime createdAtStart,
+            OffsetDateTime createdAtEnd,
+            List<Long> clientIds,
+            List<Long> agentIds
     ) {
         var params = new MapSqlParameterSource()
                 .addValue("project_id", projectId)
@@ -215,6 +220,22 @@ public class TicketRepository extends AbstractRepository {
         if (statusIds != null && !statusIds.isEmpty()) {
             whereClause.append(" AND t.status_id IN (:status_ids) ");
             params.addValue("status_ids", statusIds);
+        }
+        if (createdAtStart != null) {
+            whereClause.append(" AND t.created_at >= :created_at_start ");
+            params.addValue("created_at_start", createdAtStart);
+        }
+        if (createdAtEnd != null) {
+            whereClause.append(" AND t.created_at <= :created_at_end ");
+            params.addValue("created_at_end", createdAtEnd);
+        }
+        if (clientIds != null && !clientIds.isEmpty()) {
+            whereClause.append(" AND t.author_id IN (:client_ids) ");
+            params.addValue("client_ids", clientIds);
+        }
+        if (agentIds != null && !agentIds.isEmpty()) {
+            whereClause.append(" AND t.agent_id IN (:agent_ids) ");
+            params.addValue("agent_ids", agentIds);
         }
 
         String countSql = "SELECT COUNT(*) " + TICKET_FROM_JOINS + whereClause;

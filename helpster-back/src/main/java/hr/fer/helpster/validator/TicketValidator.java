@@ -102,10 +102,25 @@ public class TicketValidator {
             throw new IllegalArgumentException("offset must be zero or greater.");
         if (request.getLimit() != null && request.getLimit() <= 0)
             throw new IllegalArgumentException("limit must be greater than zero.");
-        if (request.getFilter() != null && request.getFilter().getStatusIds() != null) {
-            for (Long statusId : request.getFilter().getStatusIds()) {
-                if (statusId == null || statusId <= 0)
-                    throw new IllegalArgumentException("statusIds contains an invalid id.");
+        if (request.getFilter() != null) {
+            validateIds(request.getFilter().getStatusIds(), "statusIds");
+            validateIds(request.getFilter().getClientIds(), "clientIds");
+            validateIds(request.getFilter().getAgentIds(), "agentIds");
+            if (request.getFilter().getCreatedAtStart() != null
+                    && request.getFilter().getCreatedAtEnd() != null
+                    && request.getFilter().getCreatedAtStart().isAfter(request.getFilter().getCreatedAtEnd())) {
+                throw new IllegalArgumentException("createdAtStart must be before createdAtEnd.");
+            }
+        }
+    }
+
+    private static void validateIds(java.util.List<Long> ids, String fieldName) {
+        if (ids == null) {
+            return;
+        }
+        for (Long id : ids) {
+            if (id == null || id <= 0) {
+                throw new IllegalArgumentException(fieldName + " contains an invalid id.");
             }
         }
     }

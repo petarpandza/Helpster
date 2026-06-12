@@ -14,6 +14,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -118,11 +119,24 @@ public class TicketService extends AbstractService {
         int offset = request.getOffset() != null ? request.getOffset() : 0;
         int limit = request.getLimit() != null ? request.getLimit() : 25;
 
+        TicketFilter filter = request.getFilter();
         List<Long> statusIds = null;
-        if (request.getFilter() != null
-                && request.getFilter().getStatusIds() != null
-                && !request.getFilter().getStatusIds().isEmpty()) {
-            statusIds = request.getFilter().getStatusIds();
+        OffsetDateTime createdAtStart = null;
+        OffsetDateTime createdAtEnd = null;
+        List<Long> clientIds = null;
+        List<Long> agentIds = null;
+        if (filter != null) {
+            if (filter.getStatusIds() != null && !filter.getStatusIds().isEmpty()) {
+                statusIds = filter.getStatusIds();
+            }
+            createdAtStart = filter.getCreatedAtStart();
+            createdAtEnd = filter.getCreatedAtEnd();
+            if (filter.getClientIds() != null && !filter.getClientIds().isEmpty()) {
+                clientIds = filter.getClientIds();
+            }
+            if (filter.getAgentIds() != null && !filter.getAgentIds().isEmpty()) {
+                agentIds = filter.getAgentIds();
+            }
         }
 
         TicketPageResult page = ticketRepository.getTickets(
@@ -130,7 +144,11 @@ public class TicketService extends AbstractService {
                 offset,
                 limit,
                 request.getSort(),
-                statusIds
+                statusIds,
+                createdAtStart,
+                createdAtEnd,
+                clientIds,
+                agentIds
         );
 
         List<TicketResponse> tickets = page.tickets();

@@ -9,7 +9,7 @@
   <div class="modal__body" mat-dialog-content>
     <div class="field">
       <label class="field__label" for="statusFilter">Status</label>
-      <mat-form-field appearance="outline" class="status-select">
+      <mat-form-field appearance="outline" class="filter-control">
         <mat-select
           id="statusFilter"
           multiple
@@ -22,6 +22,70 @@
         </mat-select>
       </mat-form-field>
       <p class="field__hint">Select one or more statuses to narrow the ticket list.</p>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label class="field__label" for="createdAtStart">Created from</label>
+        <mat-form-field appearance="outline" class="filter-control">
+          <input
+            id="createdAtStart"
+            matInput
+            [matDatepicker]="createdAtStartPicker"
+            [(ngModel)]="createdAtStart"
+            placeholder="Any date"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="createdAtStartPicker"></mat-datepicker-toggle>
+          <mat-datepicker #createdAtStartPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="createdAtEnd">Created to</label>
+        <mat-form-field appearance="outline" class="filter-control">
+          <input
+            id="createdAtEnd"
+            matInput
+            [matDatepicker]="createdAtEndPicker"
+            [(ngModel)]="createdAtEnd"
+            placeholder="Any date"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="createdAtEndPicker"></mat-datepicker-toggle>
+          <mat-datepicker #createdAtEndPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="clientFilter">Client</label>
+      <mat-form-field appearance="outline" class="filter-control">
+        <mat-select
+          id="clientFilter"
+          multiple
+          [(ngModel)]="selectedClientIds"
+          placeholder="All clients"
+        >
+          <mat-option *ngFor="let creator of data.creators" [value]="creator.id">
+            {{ userLabel(creator) }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="field" *ngIf="data.showAgentFilter">
+      <label class="field__label" for="agentFilter">Assigned agent</label>
+      <mat-form-field appearance="outline" class="filter-control">
+        <mat-select
+          id="agentFilter"
+          multiple
+          [(ngModel)]="selectedAgentIds"
+          placeholder="All agents"
+        >
+          <mat-option *ngFor="let agent of data.agents" [value]="agent.id">
+            {{ userLabel(agent) }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
     </div>
   </div>
 

@@ -11,6 +11,9 @@
 
 export interface AddWorklogRequest { 
     ticketId: number;
+    /**
+     * Positive values add worklog; negative values subtract from the authenticated user\'s existing worklog on the ticket.
+     */
     minutes: number;
     description?: string;
 }

@@ -141,7 +141,7 @@ public class UserRepository extends AbstractRepository {
               AND ufop.active  = 1
             """;
 
-    private static final String GET_AGENTS_FOR_PROJECT = """
+    private static final String GET_USERS_FOR_PROJECT_BY_FUNCTION = """
             SELECT
                 u.id         AS user_id,
                 u.email      AS email,
@@ -289,7 +289,15 @@ public class UserRepository extends AbstractRepository {
         var params = new MapSqlParameterSource()
                 .addValue("project_id", projectId)
                 .addValue("user_function_id", agentFunctionId);
-        return getNamedParameterJdbcTemplate().query(GET_AGENTS_FOR_PROJECT, params, new UserResponseMapper());
+        return getNamedParameterJdbcTemplate().query(GET_USERS_FOR_PROJECT_BY_FUNCTION, params, new UserResponseMapper());
+    }
+
+    public List<UserResponse> getTicketCreatorsForProject(long projectId) {
+        Long createTicketFunctionId = HelpsterConstants.FUNCTION_CREATE_TICKET;
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("user_function_id", createTicketFunctionId);
+        return getNamedParameterJdbcTemplate().query(GET_USERS_FOR_PROJECT_BY_FUNCTION, params, new UserResponseMapper());
     }
 
     /**

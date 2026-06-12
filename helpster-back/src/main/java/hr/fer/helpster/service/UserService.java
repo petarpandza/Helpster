@@ -80,6 +80,10 @@ public class UserService extends AbstractService {
         return userRepository.getAgentsForProject(projectId);
     }
 
+    public List<UserResponse> getTicketCreatorsForProject(long projectId) {
+        return userRepository.getTicketCreatorsForProject(projectId);
+    }
+
     @Transactional
     public void deleteUser(long userId) {
         UserResponse foundUser;

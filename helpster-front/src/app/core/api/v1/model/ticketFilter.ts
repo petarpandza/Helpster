@@ -11,5 +11,9 @@
 
 export interface TicketFilter { 
     statusIds?: Array<number>;
+    createdAtStart?: string;
+    createdAtEnd?: string;
+    clientIds?: Array<number>;
+    agentIds?: Array<number>;
 }
 
