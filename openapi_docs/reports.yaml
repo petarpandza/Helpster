@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Helpster Reports API
+  version: 1.0.0
+tags:
+  - name: reports
+
+paths:
+  getTicketRegister:
+    post:
+      tags: [reports]
+      operationId: getTicketRegister
+      summary: Ticket register report data
+      description: >
+        Returns ticket register report metadata, executive summary, and one row per ticket
+        created within the requested date range. When userId is omitted, the report covers
+        the whole project; when set, it is limited to tickets the user created or is assigned to.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "200":
+          description: Ticket register report payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTicketRegisterResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks ticketRegisterReport permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  exportTicketRegister:
+    post:
+      tags: [reports]
+      operationId: exportTicketRegister
+      summary: Export ticket register report as Excel
+      description: >
+        Generates an Excel workbook (.xlsx) for the ticket register report. Includes a summary
+        sheet and a ticket listing for tickets created within the requested date range.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+      responses:
+        "200":
+          description: Ticket register report workbook
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: >
+                Attachment filename, for example
+                attachment; filename="ticket-register-SHOP-2025-06-01-2025-06-10.xlsx"
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks ticketRegisterReport permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    ReportRequest:
+      type: object
+      properties:
+        projectId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+          description: >
+            When set, limits the report to tickets the user created or is assigned to.
+            When omitted, the report covers all tickets on the project.
+        startDate:
+          type: string
+          format: date-time
+          description: Inclusive start of the report period
+        endDate:
+          type: string
+          format: date-time
+          description: Inclusive end of the report period
+
+    ReportScope:
+      type: string
+      enum: [my, project]
+      description: Whether the report covers personal tickets or the whole project
+
+    TicketRegisterEntry:
+      type: object
+      properties:
+        ticketId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        authorUsername:
+          type: string
+        agentUsername:
+          type: string
+        statusName:
+          type: string
+        fieldValues:
+          type: string
+          description: Semicolon-separated field labels
+        totalWorklogMinutes:
+          type: integer
+          format: int64
+        modifiedAt:
+          type: string
+          format: date-time
+
+    GetTicketRegisterResponse:
+      type: object
+      properties:
+        projectId:
+          type: integer
+          format: int64
+        projectShortName:
+          type: string
+        projectLongName:
+          type: string
+        scope:
+          $ref: "#/components/schemas/ReportScope"
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        generatedAt:
+          type: string
+          format: date-time
+        totalTickets:
+          type: integer
+          format: int64
+        totalWorklogMinutes:
+          type: integer
+          format: int64
+          description: Sum of logged work across all tickets in the report
+        statuses:
+          type: array
+          description: Current status distribution of tickets created in the period
+          items:
+            $ref: "./statistics.yaml#/components/schemas/TicketStatusCount"
+        tickets:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketRegisterEntry"

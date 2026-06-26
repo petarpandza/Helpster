@@ -56,6 +56,15 @@ export class NavbarComponent implements OnInit {
         ),
     },
     {
+      label: 'Reports',
+      icon: 'description',
+      link: '/reports',
+      visible: () =>
+        this.accessRightsService.hasFunctionOnAnyProject(
+          HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
+        ),
+    },
+    {
       label: 'User Admin',
       icon: 'manage_accounts',
       link: '/admin/users',

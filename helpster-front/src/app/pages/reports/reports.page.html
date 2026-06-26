@@ -1,0 +1,84 @@
+<section class="page reports">
+  <header class="page__header">
+    <h1>Reports</h1>
+    <p>Generate downloadable project reports for a selected date range.</p>
+  </header>
+
+  <div class="status status--err" *ngIf="projectsLoadError">
+    <div class="status__err">{{ projectsLoadError }}</div>
+  </div>
+
+  <div class="status" *ngIf="!isLoadingProjects && !canCreateReports">
+    <div class="status__muted">You do not have permission to create reports on any project.</div>
+  </div>
+
+  <div
+    class="status"
+    *ngIf="!isLoadingProjects && visibleProjects.length === 0 && canCreateReports"
+  >
+    <div class="status__muted">No projects are available for report generation.</div>
+  </div>
+
+  <form class="card" *ngIf="hasSelectedProject" (ngSubmit)="generateReport()">
+    <label class="field field--full" *ngIf="showProjectDropdown">
+      <span class="field__label">Project</span>
+      <select
+        class="field__control"
+        [value]="projectSelectValue"
+        (change)="onProjectChange($event)"
+        aria-label="Project"
+      >
+        <option value="" disabled>Select project</option>
+        <option *ngFor="let project of visibleProjects" [value]="project.id">
+          {{ project.shortName }} - {{ project.longName }}
+        </option>
+      </select>
+    </label>
+
+    <label class="field field--full">
+      <span class="field__label">Report type</span>
+      <select
+        class="field__control"
+        [value]="selectedReportType"
+        (change)="onReportTypeChange($event)"
+        aria-label="Report type"
+      >
+        <option *ngFor="let reportType of reportTypes" [value]="reportType.value">
+          {{ reportType.label }}
+        </option>
+      </select>
+      <span class="field__hint">{{ selectedReportDescription }}</span>
+    </label>
+
+    <div class="date-row">
+      <label class="field">
+        <span class="field__label">Start date</span>
+        <input
+          class="field__control"
+          type="date"
+          [value]="startDateInput"
+          (change)="startDateInput = $any($event.target).value; formError = null"
+        />
+      </label>
+
+      <label class="field">
+        <span class="field__label">End date</span>
+        <input
+          class="field__control"
+          type="date"
+          [value]="endDateInput"
+          (change)="endDateInput = $any($event.target).value; formError = null"
+        />
+      </label>
+    </div>
+
+    <div class="field__error" *ngIf="formError">{{ formError }}</div>
+
+    <div class="actions">
+      <button class="primary" type="submit" [disabled]="isGenerating">
+        <span class="material-symbols-outlined">download</span>
+        {{ isGenerating ? 'Generating...' : 'Generate Excel report' }}
+      </button>
+    </div>
+  </form>
+</section>

@@ -7,6 +7,7 @@ api/api.ts
 api/article.client.service.ts
 api/codebook.client.service.ts
 api/project.client.service.ts
+api/reports.client.service.ts
 api/statistics.client.service.ts
 api/ticket.client.service.ts
 api/user.client.service.ts
@@ -37,6 +38,7 @@ model/fieldValueRequest.ts
 model/fieldValueResponse.ts
 model/fieldValueTicketCount.ts
 model/getAgentWorkloadResponse.ts
+model/getTicketRegisterResponse.ts
 model/getTicketStatusDistributionResponse.ts
 model/getTicketsByFieldResponse.ts
 model/getTicketsCreatedOverTimeResponse.ts
@@ -47,11 +49,14 @@ model/models.ts
 model/projectFieldResponse.ts
 model/projectRequest.ts
 model/projectResponse.ts
+model/reportRequest.ts
+model/reportScope.ts
 model/sendToDevelopmentRequest.ts
 model/statisticsRequest.ts
 model/supplementTicketRequest.ts
 model/ticketCreatorEntry.ts
 model/ticketFilter.ts
+model/ticketRegisterEntry.ts
 model/ticketResponse.ts
 model/ticketSort.ts
 model/ticketStatusCount.ts

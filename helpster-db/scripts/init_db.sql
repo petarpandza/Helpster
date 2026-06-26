@@ -141,6 +141,94 @@ CREATE TABLE ticket_x_field_value (
 );
 
 -- ============================================================
+-- FUNCTIONS
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION get_ticket_register(
+    p_project_id BIGINT,
+    p_start_date TIMESTAMP,
+    p_end_date TIMESTAMP,
+    p_user_id BIGINT DEFAULT NULL
+)
+RETURNS TABLE (
+    ticket_id BIGINT,
+    title VARCHAR(200),
+    created_at TIMESTAMP,
+    author_username VARCHAR(255),
+    agent_username VARCHAR(255),
+    status_name VARCHAR(50),
+    field_values TEXT,
+    total_worklog_minutes BIGINT,
+    modified_at TIMESTAMP
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        t.id AS ticket_id,
+        t.title,
+        t.created_at,
+        author.username AS author_username,
+        agent.username AS agent_username,
+        ts.name AS status_name,
+        (
+            SELECT string_agg(f.name || ': ' || fv.name, '; ' ORDER BY f.id, fv.id)
+            FROM ticket_x_field_value txfv
+            JOIN field_value fv ON fv.id = txfv.field_value_id AND fv.active = 1
+            JOIN field f ON f.id = fv.field_id AND f.active = 1
+            WHERE txfv.ticket_id = t.id
+              AND txfv.active = 1
+        ) AS field_values,
+        COALESCE((
+            SELECT SUM(w.minutes)
+            FROM worklog w
+            WHERE w.ticket_id = t.id
+              AND w.active = 1
+        ), 0) AS total_worklog_minutes,
+        t.modified_at
+    FROM ticket t
+    JOIN ticket_status ts ON ts.id = t.status_id
+    LEFT JOIN "user" author ON author.id = t.author_id
+    LEFT JOIN "user" agent ON agent.id = t.agent_id
+    WHERE t.project_id = p_project_id
+      AND t.active = 1
+      AND t.created_at >= p_start_date
+      AND t.created_at <= p_end_date
+      AND (p_user_id IS NULL OR t.author_id = p_user_id OR t.agent_id = p_user_id)
+    ORDER BY t.created_at, t.id;
+$$;
+
+CREATE OR REPLACE FUNCTION get_ticket_register_summary(
+    p_project_id BIGINT,
+    p_start_date TIMESTAMP,
+    p_end_date TIMESTAMP,
+    p_user_id BIGINT DEFAULT NULL
+)
+RETURNS TABLE (
+    total_tickets BIGINT,
+    total_worklog_minutes BIGINT
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        COUNT(t.id) AS total_tickets,
+        COALESCE(SUM(wl.total_minutes), 0) AS total_worklog_minutes
+    FROM ticket t
+    LEFT JOIN LATERAL (
+        SELECT SUM(w.minutes) AS total_minutes
+        FROM worklog w
+        WHERE w.ticket_id = t.id
+          AND w.active = 1
+    ) wl ON TRUE
+    WHERE t.project_id = p_project_id
+      AND t.active = 1
+      AND t.created_at >= p_start_date
+      AND t.created_at <= p_end_date
+      AND (p_user_id IS NULL OR t.author_id = p_user_id OR t.agent_id = p_user_id);
+$$;
+
+-- ============================================================
 -- SEED DATA
 -- ============================================================
 
@@ -256,7 +344,8 @@ INSERT INTO user_function (id, name, description) VALUES
 (20, 'templateAdmin',      'Administer answer templates'),
 (21, 'userAdmin',          'Administer users'),
 (22, 'myStatistics',       'View personal statistics on a project'),
-(23, 'projectStatistics',  'View project-wide statistics and reports');
+(23, 'projectStatistics',  'View project-wide statistics on a project'),
+(24, 'ticketRegisterReport', 'Create ticket register report on a project');
 
 -- 12. User Functions on Project
 -- Marko (user 1): Agent + all functions except createTicket and supplementTicket
@@ -279,13 +368,15 @@ INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VAL
 (1, 21, 1),
 (1, 22, 1),
 (1, 23, 1),
+(1, 24, 1),
 -- Pero (user 2): Client + createTicket, supplementTicket, ticketList, ticketOverview, printTicket
 (1, 4,  2),
 (1, 5,  2),
 (1, 6,  2),
 (1, 7,  2),
 (1, 14, 2),
-(1, 22, 2);
+(1, 22, 2),
+(1, 24, 2);
 
 -- 13. Email Templates
 INSERT INTO email_template (id, name, subject, body) VALUES
