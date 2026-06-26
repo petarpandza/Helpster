@@ -1,0 +1,157 @@
+<section class="page statistics">
+  <header class="page__header">
+    <h1>Statistics</h1>
+    <p>Review ticket activity for the selected project and date range.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Statistics views">
+    <button
+      type="button"
+      class="tab"
+      *ngIf="canViewMyStatistics"
+      [class.active]="activeView === 'my'"
+      (click)="setActiveView('my')"
+    >
+      <span class="material-symbols-outlined tab__icon">person</span>
+      My statistics
+    </button>
+    <button
+      type="button"
+      class="tab"
+      *ngIf="canViewProjectStatistics"
+      [class.active]="activeView === 'project'"
+      (click)="setActiveView('project')"
+    >
+      <span class="material-symbols-outlined tab__icon">query_stats</span>
+      Project statistics
+    </button>
+  </div>
+
+  <div class="filters">
+    <label class="filter-control" *ngIf="showProjectDropdown">
+      <span class="filter-control__label">Project</span>
+      <select
+        class="filter-control__input"
+        [value]="projectSelectValue"
+        (change)="onProjectChange($event)"
+        aria-label="Project"
+      >
+        <option value="" disabled>Select project</option>
+        <option *ngFor="let project of visibleProjects" [value]="project.id">
+          {{ project.shortName }} - {{ project.longName }}
+        </option>
+      </select>
+    </label>
+
+    <div class="filter-control filter-control--readonly" *ngIf="!showProjectDropdown && selectedProject">
+      <span class="filter-control__label">Project</span>
+      <span>{{ selectedProject.shortName }} - {{ selectedProject.longName }}</span>
+    </div>
+
+    <label class="filter-control">
+      <span class="filter-control__label">Start date</span>
+      <input
+        class="filter-control__input"
+        type="date"
+        [value]="startDateInput"
+        (change)="startDateInput = $any($event.target).value; onDateRangeChange()"
+      />
+    </label>
+
+    <label class="filter-control">
+      <span class="filter-control__label">End date</span>
+      <input
+        class="filter-control__input"
+        type="date"
+        [value]="endDateInput"
+        (change)="endDateInput = $any($event.target).value; onDateRangeChange()"
+      />
+    </label>
+  </div>
+
+  <div class="status status--err" *ngIf="projectsLoadError">
+    <div class="status__err">{{ projectsLoadError }}</div>
+  </div>
+
+  <div class="status status--err" *ngIf="statisticsLoadError">
+    <div class="status__err">{{ statisticsLoadError }}</div>
+  </div>
+
+  <div class="status" *ngIf="isLoadingProjects || isLoadingStatistics">
+    <div class="status__muted">
+      {{ isLoadingProjects ? 'Loading projects...' : 'Loading statistics...' }}
+    </div>
+  </div>
+
+  <div class="status" *ngIf="!isLoadingProjects && !canViewMyStatistics && !canViewProjectStatistics">
+    <div class="status__muted">You do not have access to statistics on any project.</div>
+  </div>
+
+  <div class="status" *ngIf="!isLoadingProjects && visibleProjects.length === 0 && (canViewMyStatistics || canViewProjectStatistics)">
+    <div class="status__muted">No projects are available for this statistics view.</div>
+  </div>
+
+  <div class="status" *ngIf="hiddenAgentGraphsMessage">
+    <div class="status__muted">{{ hiddenAgentGraphsMessage }}</div>
+  </div>
+
+  <div class="summary" *ngIf="hasSelectedProject">
+    <article class="summary-card">
+      <span class="summary-card__label">Tickets</span>
+      <strong>{{ totalTickets }}</strong>
+    </article>
+    <article class="summary-card" *ngIf="showWorkloadGraph">
+      <span class="summary-card__label">Worklog</span>
+      <strong>{{ totalWorklogLabel }}</strong>
+    </article>
+    <article class="summary-card" *ngIf="showTopCreatorsGraph">
+      <span class="summary-card__label">Top creator</span>
+      <strong>{{ topCreator }}</strong>
+    </article>
+  </div>
+
+  <div class="chart-grid" *ngIf="hasSelectedProject">
+    <app-statistics-chart
+      title="Ticket status distribution"
+      subtitle="Current ticket statuses in the selected period"
+      type="doughnut"
+      [labels]="statusLabels"
+      [datasets]="statusDatasets"
+    ></app-statistics-chart>
+
+    <app-statistics-chart
+      title="Tickets created over time"
+      subtitle="Daily ticket volume for the selected period"
+      type="line"
+      [labels]="createdLabels"
+      [datasets]="createdDatasets"
+    ></app-statistics-chart>
+
+    <app-statistics-chart
+      *ngIf="showWorkloadGraph"
+      title="Agent workload"
+      [subtitle]="workloadSubtitle"
+      type="bar"
+      [labels]="workloadLabels"
+      [datasets]="workloadDatasets"
+    ></app-statistics-chart>
+
+    <app-statistics-chart
+      *ngIf="showTopCreatorsGraph"
+      title="Top ticket creators"
+      subtitle="Users ranked by tickets created"
+      type="bar"
+      [labels]="creatorLabels"
+      [datasets]="creatorDatasets"
+    ></app-statistics-chart>
+
+    <app-statistics-chart
+      *ngFor="let fieldChart of fieldCharts"
+      [title]="fieldChart.title"
+      subtitle="Tickets grouped by field value"
+      type="doughnut"
+      [labels]="fieldChart.labels"
+      [datasets]="fieldChart.datasets"
+    ></app-statistics-chart>
+  </div>
+</section>

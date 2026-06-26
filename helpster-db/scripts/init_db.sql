@@ -254,7 +254,9 @@ INSERT INTO user_function (id, name, description) VALUES
 (18, 'viewProject',        'View project details'),
 (19, 'fieldValueAdmin',    'Administer field values'),
 (20, 'templateAdmin',      'Administer answer templates'),
-(21, 'userAdmin',          'Administer users');
+(21, 'userAdmin',          'Administer users'),
+(22, 'myStatistics',       'View personal statistics on a project'),
+(23, 'projectStatistics',  'View project-wide statistics and reports');
 
 -- 12. User Functions on Project
 -- Marko (user 1): Agent + all functions except createTicket and supplementTicket
@@ -275,12 +277,15 @@ INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VAL
 (1, 19, 1),
 (1, 20, 1),
 (1, 21, 1),
+(1, 22, 1),
+(1, 23, 1),
 -- Pero (user 2): Client + createTicket, supplementTicket, ticketList, ticketOverview, printTicket
 (1, 4,  2),
 (1, 5,  2),
 (1, 6,  2),
 (1, 7,  2),
-(1, 14, 2);
+(1, 14, 2),
+(1, 22, 2);
 
 -- 13. Email Templates
 INSERT INTO email_template (id, name, subject, body) VALUES

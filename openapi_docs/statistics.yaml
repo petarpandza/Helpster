@@ -1,0 +1,291 @@
+openapi: 3.0.3
+info:
+  title: Helpster Statistics API
+  version: 1.0.0
+tags:
+  - name: statistics
+
+paths:
+  getTicketStatusDistribution:
+    post:
+      tags: [statistics]
+      operationId: getTicketStatusDistribution
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatisticsRequest"
+      responses:
+        "200":
+          description: Ticket counts grouped by current status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTicketStatusDistributionResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks statistics permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  getTicketsCreatedOverTime:
+    post:
+      tags: [statistics]
+      operationId: getTicketsCreatedOverTime
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatisticsRequest"
+      responses:
+        "200":
+          description: Daily ticket creation counts within the requested date range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTicketsCreatedOverTimeResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks statistics permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  getTicketsByField:
+    post:
+      tags: [statistics]
+      operationId: getTicketsByField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatisticsRequest"
+      responses:
+        "200":
+          description: Per-field ticket counts grouped by field value
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTicketsByFieldResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks statistics permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  getAgentWorkload:
+    post:
+      tags: [statistics]
+      operationId: getAgentWorkload
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatisticsRequest"
+      responses:
+        "200":
+          description: Total worklog minutes per agent within the requested date range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetAgentWorkloadResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks statistics permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+  getTopTicketCreators:
+    post:
+      tags: [statistics]
+      operationId: getTopTicketCreators
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatisticsRequest"
+      responses:
+        "200":
+          description: Users ranked by number of tickets created within the requested date range
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetTopTicketCreatorsResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks statistics permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
+components:
+  schemas:
+    StatisticsRequest:
+      type: object
+      properties:
+        projectId:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        startDate:
+          type: string
+          format: date-time
+          description: Inclusive start of the statistics period
+        endDate:
+          type: string
+          format: date-time
+          description: Inclusive end of the statistics period
+
+    TicketStatusCount:
+      type: object
+      properties:
+        statusId:
+          type: integer
+          format: int64
+        statusName:
+          type: string
+        statusIcon:
+          type: string
+        ticketCount:
+          type: integer
+          format: int64
+
+    GetTicketStatusDistributionResponse:
+      type: object
+      properties:
+        statuses:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketStatusCount"
+
+    TicketsCreatedDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+          description: Calendar day (UTC) for the data point
+        ticketCount:
+          type: integer
+          format: int64
+
+    GetTicketsCreatedOverTimeResponse:
+      type: object
+      properties:
+        dataPoints:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketsCreatedDataPoint"
+
+    FieldValueTicketCount:
+      type: object
+      properties:
+        fieldValueId:
+          type: integer
+          format: int64
+        fieldValueName:
+          type: string
+        ticketCount:
+          type: integer
+          format: int64
+
+    FieldTicketDistribution:
+      type: object
+      properties:
+        fieldId:
+          type: integer
+          format: int64
+        fieldName:
+          type: string
+        values:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldValueTicketCount"
+
+    GetTicketsByFieldResponse:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldTicketDistribution"
+
+    AgentWorkloadEntry:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        totalMinutes:
+          type: integer
+          format: int64
+
+    GetAgentWorkloadResponse:
+      type: object
+      properties:
+        agents:
+          type: array
+          items:
+            $ref: "#/components/schemas/AgentWorkloadEntry"
+
+    TicketCreatorEntry:
+      type: object
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        ticketCount:
+          type: integer
+          format: int64
+
+    GetTopTicketCreatorsResponse:
+      type: object
+      properties:
+        creators:
+          type: array
+          items:
+            $ref: "#/components/schemas/TicketCreatorEntry"

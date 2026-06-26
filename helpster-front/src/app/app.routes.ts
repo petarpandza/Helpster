@@ -10,6 +10,7 @@ import { AnswerTemplatesTabComponent } from './pages/project-administration/answ
 import { TicketsPageComponent } from './pages/tickets/tickets.page';
 import { TicketsListTabComponent } from './pages/tickets/tickets-list-tab/tickets-list-tab.component';
 import { TicketsOverviewTabComponent } from './pages/tickets/tickets-overview-tab/tickets-overview-tab.component';
+import { StatisticsPageComponent } from './pages/statistics/statistics.page';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'tickets/list' },
@@ -61,6 +62,12 @@ export const routes: Routes = [
         title: 'Answer Templates',
       },
     ],
+  },
+
+  {
+    path: 'statistics',
+    component: StatisticsPageComponent,
+    title: 'Statistics',
   },
 
   {

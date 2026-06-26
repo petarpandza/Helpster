@@ -46,6 +46,16 @@ export class NavbarComponent implements OnInit {
         ),
     },
     {
+      label: 'Statistics',
+      icon: 'query_stats',
+      link: '/statistics',
+      visible: () =>
+        this.accessRightsService.hasAnyFunctionOnAnyProject(
+          HelpsterConstants.FUNCTION_MY_STATISTICS,
+          HelpsterConstants.FUNCTION_PROJECT_STATISTICS,
+        ),
+    },
+    {
       label: 'User Admin',
       icon: 'manage_accounts',
       link: '/admin/users',

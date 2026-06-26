@@ -54,6 +54,8 @@ export class HelpsterConstants {
   static readonly FUNCTION_FIELD_VALUE_ADMIN = 19;
   static readonly FUNCTION_TEMPLATE_ADMIN = 20;
   static readonly FUNCTION_USER_ADMIN = 21;
+  static readonly FUNCTION_MY_STATISTICS = 22;
+  static readonly FUNCTION_PROJECT_STATISTICS = 23;
 }
 
 

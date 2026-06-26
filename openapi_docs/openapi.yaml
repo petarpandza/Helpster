@@ -80,6 +80,18 @@ paths:
   /answerTemplate/deleteAnswerTemplate/{id}:
     $ref: "answer-template.yaml#/paths/deleteAnswerTemplate~1{id}"
 
+  # ── Statistics ──
+  /statistics/getTicketStatusDistribution:
+    $ref: "statistics.yaml#/paths/getTicketStatusDistribution"
+  /statistics/getTicketsCreatedOverTime:
+    $ref: "statistics.yaml#/paths/getTicketsCreatedOverTime"
+  /statistics/getTicketsByField:
+    $ref: "statistics.yaml#/paths/getTicketsByField"
+  /statistics/getAgentWorkload:
+    $ref: "statistics.yaml#/paths/getAgentWorkload"
+  /statistics/getTopTicketCreators:
+    $ref: "statistics.yaml#/paths/getTopTicketCreators"
+
   # ── User ──
   /user/checkUnique:
     $ref: "user.yaml#/paths/checkUnique"

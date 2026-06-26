@@ -49,6 +49,8 @@ public class HelpsterConstants {
     public static final long FUNCTION_FIELD_VALUE_ADMIN = 19L;
     public static final long FUNCTION_TEMPLATE_ADMIN = 20L;
     public static final long FUNCTION_USER_ADMIN = 21L;
+    public static final long FUNCTION_MY_STATISTICS = 22L;
+    public static final long FUNCTION_PROJECT_STATISTICS = 23L;
 
     // ---- Email Templates ----
     public static final long EMAIL_TEMPLATE_NEW_TICKET = 1L;
