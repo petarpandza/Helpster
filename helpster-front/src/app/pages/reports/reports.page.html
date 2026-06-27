@@ -4,6 +4,10 @@
     <p>Generate downloadable project reports for a selected date range.</p>
   </header>
 
+  <div class="status" *ngIf="isLoadingProjects">
+    <div class="status__muted">Loading projects...</div>
+  </div>
+
   <div class="status status--err" *ngIf="projectsLoadError">
     <div class="status__err">{{ projectsLoadError }}</div>
   </div>
@@ -19,7 +23,7 @@
     <div class="status__muted">No projects are available for report generation.</div>
   </div>
 
-  <form class="card" *ngIf="hasSelectedProject" (ngSubmit)="generateReport()">
+  <div class="card" *ngIf="hasSelectedProject">
     <label class="field field--full" *ngIf="showProjectDropdown">
       <span class="field__label">Project</span>
       <select
@@ -75,10 +79,10 @@
     <div class="field__error" *ngIf="formError">{{ formError }}</div>
 
     <div class="actions">
-      <button class="primary" type="submit" [disabled]="isGenerating">
+      <button class="primary" type="button" (click)="generateReport()" [disabled]="isGenerating">
         <span class="material-symbols-outlined">download</span>
         {{ isGenerating ? 'Generating...' : 'Generate Excel report' }}
       </button>
     </div>
-  </form>
+  </div>
 </section>

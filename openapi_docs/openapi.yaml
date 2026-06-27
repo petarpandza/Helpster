@@ -93,8 +93,6 @@ paths:
     $ref: "statistics.yaml#/paths/getTopTicketCreators"
 
   # ── Reports ──
-  /reports/getTicketRegister:
-    $ref: "reports.yaml#/paths/getTicketRegister"
   /reports/exportTicketRegister:
     $ref: "reports.yaml#/paths/exportTicketRegister"
 

@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { HttpResponse } from '@angular/common/http';
 import { finalize } from 'rxjs/operators';
 import { ProjectResponse, ReportRequest } from '../../core/api/v1';
 import { AccessRightsService } from '../../services/access-rights.service';
@@ -122,8 +123,8 @@ export class ReportsPageComponent implements OnInit {
         this.isGenerating = false;
       }))
       .subscribe({
-        next: (blob) => {
-          void this.handleExportResponse(blob);
+        next: (response) => {
+          void this.handleExportResponse(response);
         },
         error: (err: unknown) => {
           void this.handleExportError(err);
@@ -182,16 +183,24 @@ export class ReportsPageComponent implements OnInit {
     };
   }
 
-  private async handleExportResponse(blob: Blob): Promise<void> {
-    if (blob.type.includes('json')) {
+  private async handleExportResponse(response: HttpResponse<Blob>): Promise<void> {
+    const blob = response.body;
+    if (!blob) {
+      const message = 'Report file was empty.';
+      this.formError = message;
+      this.notificationService.error(message);
+      return;
+    }
+
+    if (this.isJsonBlob(blob)) {
       const message = await this.readBlobErrorMessage(blob);
       this.formError = message;
       this.notificationService.error(message);
       return;
     }
 
-    const projectCode = this.selectedProject?.shortName ?? 'project';
-    const filename = `ticket-register-${projectCode}-${this.startDateInput}-${this.endDateInput}.xlsx`;
+    const fallbackFilename = `ticket-register-${this.selectedProject?.shortName ?? 'project'}-${this.startDateInput}-${this.endDateInput}.xlsx`;
+    const filename = this.filenameFromDisposition(response.headers.get('Content-Disposition')) ?? fallbackFilename;
     this.downloadBlob(blob, filename);
     this.notificationService.success('Report downloaded.');
   }
@@ -207,6 +216,24 @@ export class ReportsPageComponent implements OnInit {
 
     this.formError = message;
     this.notificationService.error(message);
+  }
+
+  private isJsonBlob(blob: Blob): boolean {
+    return blob.type.includes('json') || blob.type.includes('problem+json');
+  }
+
+  private filenameFromDisposition(header: string | null): string | null {
+    if (!header) {
+      return null;
+    }
+
+    const utf8Match = /filename\*=UTF-8''([^;]+)/i.exec(header);
+    if (utf8Match?.[1]) {
+      return decodeURIComponent(utf8Match[1]);
+    }
+
+    const match = /filename="?([^";]+)"?/i.exec(header);
+    return match?.[1] ?? null;
   }
 
   private async readBlobErrorMessage(blob: Blob): Promise<string> {

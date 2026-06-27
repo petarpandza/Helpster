@@ -6,40 +6,6 @@ tags:
   - name: reports
 
 paths:
-  getTicketRegister:
-    post:
-      tags: [reports]
-      operationId: getTicketRegister
-      summary: Ticket register report data
-      description: >
-        Returns ticket register report metadata, executive summary, and one row per ticket
-        created within the requested date range. When userId is omitted, the report covers
-        the whole project; when set, it is limited to tickets the user created or is assigned to.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ReportRequest"
-      responses:
-        "200":
-          description: Ticket register report payload
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/GetTicketRegisterResponse"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
-        "403":
-          description: User lacks ticketRegisterReport permission on project
-          content:
-            application/json:
-              schema:
-                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
   exportTicketRegister:
     post:
@@ -128,9 +94,11 @@ components:
           type: string
         statusName:
           type: string
-        fieldValues:
-          type: string
-          description: Semicolon-separated field labels
+        fieldValuesByName:
+          type: object
+          additionalProperties:
+            type: string
+          description: Selected field value per project field name
         totalWorklogMinutes:
           type: integer
           format: int64
@@ -159,6 +127,13 @@ components:
         generatedAt:
           type: string
           format: date-time
+        generatedByUsername:
+          type: string
+        fieldColumns:
+          type: array
+          description: Project field names used as ticket table columns, in display order
+          items:
+            type: string
         totalTickets:
           type: integer
           format: int64
