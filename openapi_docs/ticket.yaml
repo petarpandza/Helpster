@@ -140,6 +140,54 @@ paths:
               schema:
                 $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
 
+  printTicket:
+    post:
+      tags: [ticket]
+      operationId: printTicket
+      summary: Export ticket as PDF
+      description: >
+        Generates a PDF document for the selected ticket. Requires the printTicket user
+        function on the ticket's project.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrintTicketRequest"
+      responses:
+        "200":
+          description: Ticket PDF document
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+              description: >
+                Inline filename, for example
+                inline; filename="ticket-SHOP-42.pdf"
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "403":
+          description: User lacks printTicket permission on project
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     CreateTicketRequest:
@@ -331,3 +379,12 @@ components:
           $ref: "#/components/schemas/TicketResponse"
         createdArticle:
           $ref: "./article.yaml#/components/schemas/ArticleResponse"
+
+    PrintTicketRequest:
+      type: object
+      required:
+        - ticketId
+      properties:
+        ticketId:
+          type: integer
+          format: int64

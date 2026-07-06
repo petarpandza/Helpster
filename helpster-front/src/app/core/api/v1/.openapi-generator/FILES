@@ -45,6 +45,7 @@ model/getTicketsRequest.ts
 model/getTicketsResponse.ts
 model/getTopTicketCreatorsResponse.ts
 model/models.ts
+model/printTicketRequest.ts
 model/projectFieldResponse.ts
 model/projectRequest.ts
 model/projectResponse.ts

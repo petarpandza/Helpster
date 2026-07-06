@@ -52,7 +52,8 @@ type TicketActionKey =
   | 'supplementTicket'
   | 'changeTicketInfo'
   | 'assignAgent'
-  | 'sendToDevelopment';
+  | 'sendToDevelopment'
+  | 'printTicket';
 
 interface TicketActionState {
   show: boolean;
@@ -107,6 +108,7 @@ export class TicketsPageComponent implements OnInit {
     'addWorklog',
     'addNote',
     'answerTicket',
+    'printTicket',
   ];
   readonly actionMeta: Record<TicketActionKey, { icon: string; label: string }> = {
     addNote: { icon: 'note_add', label: 'Add note' },
@@ -116,6 +118,7 @@ export class TicketsPageComponent implements OnInit {
     changeTicketInfo: { icon: 'edit_square', label: 'Change ticket info' },
     assignAgent: { icon: 'person_add', label: 'Assign agent' },
     sendToDevelopment: { icon: 'bug_report', label: 'Send to development' },
+    printTicket: { icon: 'print', label: 'Print ticket' },
   };
   actionStates: Record<TicketActionKey, TicketActionState> = this.createDefaultActionStates();
 
@@ -248,6 +251,10 @@ export class TicketsPageComponent implements OnInit {
     }
     if (action === 'changeTicketInfo') {
       this.openChangeFieldValuesModal();
+      return;
+    }
+    if (action === 'printTicket') {
+      this.openTicketPdf();
     }
   }
 
@@ -447,6 +454,7 @@ export class TicketsPageComponent implements OnInit {
       addWorklog: { show: false, disabled: true },
       assignAgent: { show: false, disabled: true },
       sendToDevelopment: { show: false, disabled: true },
+      printTicket: { show: false, disabled: true },
     };
   }
 
@@ -487,6 +495,10 @@ export class TicketsPageComponent implements OnInit {
       HelpsterConstants.FUNCTION_ADD_WORKLOG,
       ticket.projectId!,
     );
+    const canPrintTicket = this.accessRightsService.hasFunctionOnProject(
+      HelpsterConstants.FUNCTION_PRINT_TICKET,
+      ticket.projectId!,
+    );
     const isAssigned = ticket.agentId !== null && ticket.agentId !== undefined;
 
     this.actionStates = {
@@ -500,7 +512,68 @@ export class TicketsPageComponent implements OnInit {
         show: canSendToDevelopment,
         disabled: isClosedTicket || isNewTicket,
       },
+      printTicket: { show: canPrintTicket, disabled: false },
     };
+  }
+
+  private openTicketPdf(): void {
+    const ticket = this.selectedOverviewTicket;
+    if (!ticket?.id) {
+      return;
+    }
+
+    const target = window.open('', '_blank');
+    if (!target) {
+      this.notificationService.error('Please allow pop-ups to open the ticket PDF.');
+      return;
+    }
+    target.opener = null;
+
+    this.ticketService.printTicket({ ticketId: ticket.id }).subscribe({
+      next: async (response) => {
+        const blob = response.body;
+        if (!blob) {
+          target.close();
+          this.notificationService.error('Ticket PDF was empty.');
+          return;
+        }
+
+        if (this.isJsonBlob(blob)) {
+          target.close();
+          const message = await this.readBlobErrorMessage(blob);
+          this.notificationService.error(message);
+          return;
+        }
+
+        const pdfBlob = blob.type === 'application/pdf'
+          ? blob
+          : new Blob([blob], { type: 'application/pdf' });
+        const url = window.URL.createObjectURL(pdfBlob);
+        target.location.href = url;
+        window.setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
+      },
+      error: async (err: any) => {
+        target.close();
+        const message = err?.error instanceof Blob
+          ? await this.readBlobErrorMessage(err.error)
+          : err?.error?.message ?? err?.message ?? 'Failed to open ticket PDF.';
+        this.notificationService.error(message);
+      },
+    });
+  }
+
+  private isJsonBlob(blob: Blob): boolean {
+    return blob.type.includes('json') || blob.type.includes('problem+json');
+  }
+
+  private async readBlobErrorMessage(blob: Blob): Promise<string> {
+    try {
+      const text = await blob.text();
+      const parsed = JSON.parse(text) as { message?: string };
+      return parsed.message ?? 'Failed to open ticket PDF.';
+    } catch {
+      return 'Failed to open ticket PDF.';
+    }
   }
 
   private openChangeFieldValuesModal(): void {

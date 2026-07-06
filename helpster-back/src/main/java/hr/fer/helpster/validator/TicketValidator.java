@@ -5,6 +5,7 @@ import hr.fer.helpster.models.AssignAgentRequest;
 import hr.fer.helpster.models.AddWorklogRequest;
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.GetTicketsRequest;
+import hr.fer.helpster.models.PrintTicketRequest;
 import hr.fer.helpster.models.SendToDevelopmentRequest;
 import hr.fer.helpster.models.ChangeFieldValuesRequest;
 import hr.fer.helpster.models.SupplementTicketRequest;
@@ -91,6 +92,13 @@ public class TicketValidator {
             if (id == null || id <= 0)
                 throw new IllegalArgumentException("fieldValueIds contains an invalid id.");
         }
+    }
+
+    public static void validatePrintTicket(PrintTicketRequest request) {
+        if (request == null)
+            throw new IllegalArgumentException("Request is required.");
+        if (request.getTicketId() == null || request.getTicketId() <= 0)
+            throw new IllegalArgumentException("ticketId is required.");
     }
 
     public static void validateGetTickets(GetTicketsRequest request) {

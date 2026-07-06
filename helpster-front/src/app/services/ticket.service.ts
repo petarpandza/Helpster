@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import {
   AnswerTicketRequest,
@@ -8,6 +9,7 @@ import {
   CreateTicketRequest,
   GetTicketsRequest,
   GetTicketsResponse,
+  PrintTicketRequest,
   SendToDevelopmentRequest,
   SupplementTicketRequest,
   TicketClientService,
@@ -50,5 +52,12 @@ export class TicketService {
     request: ChangeFieldValuesRequest,
   ): Observable<ChangeFieldValuesResponse> {
     return this.api.changeFieldValues(request);
+  }
+
+  printTicket(request: PrintTicketRequest): Observable<HttpResponse<Blob>> {
+    return this.api.printTicket(request, 'response', false, {
+      httpHeaderAccept: 'application/pdf',
+      transferCache: false,
+    });
   }
 }

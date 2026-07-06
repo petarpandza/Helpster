@@ -41,6 +41,8 @@ paths:
     $ref: "ticket.yaml#/paths/supplementTicket"
   /ticket/changeFieldValues:
     $ref: "ticket.yaml#/paths/changeFieldValues"
+  /ticket/printTicket:
+    $ref: "ticket.yaml#/paths/printTicket"
 
   # ── Article ──
   /article/getArticlesForTicket/{ticketId}:

@@ -58,6 +58,13 @@ public class WorklogRepository extends AbstractRepository {
               AND w.active = 1
             """;
 
+    private static final String GET_TOTAL_MINUTES_BY_TICKET = """
+            SELECT COALESCE(SUM(w.minutes), 0)
+            FROM core.worklog w
+            WHERE w.ticket_id = :ticket_id
+              AND w.active = 1
+            """;
+
     public WorklogRepository(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedParameterJdbcTemplate) {
         super(jdbcTemplate, namedParameterJdbcTemplate);
     }
@@ -107,6 +114,15 @@ public class WorklogRepository extends AbstractRepository {
                 .addValue("user_id", userId);
         Integer minutes = getNamedParameterJdbcTemplate().queryForObject(
                 GET_TOTAL_MINUTES_BY_TICKET_AND_USER,
+                params,
+                Integer.class);
+        return minutes != null ? minutes : 0;
+    }
+
+    public int getTotalMinutesByTicket(long ticketId) {
+        var params = new MapSqlParameterSource("ticket_id", ticketId);
+        Integer minutes = getNamedParameterJdbcTemplate().queryForObject(
+                GET_TOTAL_MINUTES_BY_TICKET,
                 params,
                 Integer.class);
         return minutes != null ? minutes : 0;

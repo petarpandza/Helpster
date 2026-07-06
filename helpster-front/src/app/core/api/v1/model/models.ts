@@ -26,6 +26,7 @@ export * from './getTicketsCreatedOverTimeResponse';
 export * from './getTicketsRequest';
 export * from './getTicketsResponse';
 export * from './getTopTicketCreatorsResponse';
+export * from './printTicketRequest';
 export * from './projectFieldResponse';
 export * from './projectRequest';
 export * from './projectResponse';

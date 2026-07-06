@@ -82,6 +82,12 @@ public class UserRepository extends AbstractRepository {
             GROUP BY u.id, u.email, u.username, u.first_name, u.last_name, u.created_at, u.modified_at
             """;
 
+    private static final String GET_EMAILS_BY_USER_IDS = """
+            SELECT u.id AS user_id, u.email AS email
+            FROM core."user" u
+            WHERE u.id IN (:user_ids)
+            """;
+
     private static final String DELETE_USER = """
             DELETE FROM core."user"
             WHERE id = :user_id
@@ -246,6 +252,19 @@ public class UserRepository extends AbstractRepository {
     public UserResponse getUserById(long userId) {
         var params = new MapSqlParameterSource("user_id", userId);
         return getNamedParameterJdbcTemplate().queryForObject(GET_USER_BY_ID, params, new UserResponseMapper());
+    }
+
+    public Map<Long, String> getEmailsByUserIds(Collection<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            return Map.of();
+        }
+        var params = new MapSqlParameterSource("user_ids", userIds);
+        Map<Long, String> emails = new LinkedHashMap<>();
+        getNamedParameterJdbcTemplate().query(GET_EMAILS_BY_USER_IDS, params, (rs, _rowNum) -> {
+            emails.put(rs.getLong("user_id"), rs.getString("email"));
+            return null;
+        });
+        return emails;
     }
 
     public int deleteUser(long userId) {
