@@ -189,7 +189,7 @@ public class TicketService extends AbstractService {
 
         String previousAgentUsername = ticket.getAgentUsername();
 
-        ticketRepository.updateTicketAgent(request.getTicketId(), request.getAgentId());
+        ticketRepository.updateTicketAgent(request.getTicketId(), request.getAgentId(), currentUserId);
 
         if (ticket.getStatusId() == HelpsterConstants.STATUS_NEW_TICKET) {
             ticketRepository.updateTicketStatus(request.getTicketId(), HelpsterConstants.STATUS_IN_ANALYSIS);
@@ -344,6 +344,8 @@ public class TicketService extends AbstractService {
         if (updated == 0) {
             throw new IllegalStateException("Failed to update article.");
         }
+
+        ticketRepository.updateTicketAnswerDate(ticket.getId());
 
         TicketResponse updatedTicket = ticketRepository.getTicketById(ticket.getId());
 

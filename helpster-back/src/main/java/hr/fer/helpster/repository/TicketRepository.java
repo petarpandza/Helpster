@@ -67,13 +67,22 @@ public class TicketRepository extends AbstractRepository {
 
     private static final String UPDATE_TICKET_AGENT = """
             UPDATE core.ticket
-            SET agent_id = :agent_id, modified_at = NOW()
+            SET agent_id = :agent_id,
+                first_responder_id = COALESCE(first_responder_id, :first_responder_id),
+                first_response_date = COALESCE(first_response_date, NOW()),
+                modified_at = NOW()
             WHERE id = :ticket_id
             """;
 
     private static final String UPDATE_TICKET_STATUS = """
             UPDATE core.ticket
             SET status_id = :status_id, modified_at = NOW()
+            WHERE id = :ticket_id
+            """;
+
+    private static final String UPDATE_TICKET_ANSWER_DATE = """
+            UPDATE core.ticket
+            SET answer_date = NOW(), modified_at = NOW()
             WHERE id = :ticket_id
             """;
 
@@ -291,10 +300,15 @@ public class TicketRepository extends AbstractRepository {
         return getNamedParameterJdbcTemplate().queryForObject(GET_TICKET_BY_ID, params, TICKET_RESPONSE_MAPPER);
     }
 
-    public void updateTicketAgent(long ticketId, long agentId) {
+    /**
+     * Assigns an agent and, on the first assignment only, records who performed
+     * the assignment ({@code firstResponderId}) and when ({@code first_response_date}).
+     */
+    public void updateTicketAgent(long ticketId, long agentId, long firstResponderId) {
         var params = new MapSqlParameterSource()
                 .addValue("ticket_id", ticketId)
-                .addValue("agent_id", agentId);
+                .addValue("agent_id", agentId)
+                .addValue("first_responder_id", firstResponderId);
         getNamedParameterJdbcTemplate().update(UPDATE_TICKET_AGENT, params);
     }
 
@@ -303,6 +317,12 @@ public class TicketRepository extends AbstractRepository {
                 .addValue("ticket_id", ticketId)
                 .addValue("status_id", statusId);
         getNamedParameterJdbcTemplate().update(UPDATE_TICKET_STATUS, params);
+    }
+
+    public void updateTicketAnswerDate(long ticketId) {
+        getNamedParameterJdbcTemplate().update(
+                UPDATE_TICKET_ANSWER_DATE,
+                new MapSqlParameterSource("ticket_id", ticketId));
     }
 
     public List<Long> getTicketFieldValueIds(long ticketId) {

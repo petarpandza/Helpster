@@ -105,7 +105,7 @@ public class TicketAutoAssignJob {
     }
 
     private void assignTicket(long ticketId, long statusId, long agentId, String agentUsername) {
-        ticketRepository.updateTicketAgent(ticketId, agentId);
+        ticketRepository.updateTicketAgent(ticketId, agentId, HelpsterConstants.SYSTEM_USER_ID);
 
         if (statusId == HelpsterConstants.STATUS_NEW_TICKET) {
             ticketRepository.updateTicketStatus(ticketId, HelpsterConstants.STATUS_IN_ANALYSIS);
