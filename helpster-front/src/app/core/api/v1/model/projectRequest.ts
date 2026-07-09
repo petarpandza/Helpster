@@ -15,5 +15,9 @@ export interface ProjectRequest {
     fields?: Array<string>;
     autoAssignEnabled?: boolean;
     autoAssignDelayMinutes?: number;
+    /**
+     * Hours after which answered tickets are automatically closed. Null when auto-close is disabled.
+     */
+    autoCloseDelayHours?: number;
 }
 

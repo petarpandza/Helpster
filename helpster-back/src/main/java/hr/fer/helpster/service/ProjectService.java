@@ -46,7 +46,6 @@ public class ProjectService extends AbstractService {
     }
 
     public FieldValueResponse createFieldValue(FieldValueRequest request) {
-        validateCreateFieldValue(request);
         long id = projectRepository.insertFieldValue(request.getFieldId(), request.getName().trim());
         return projectRepository.getFieldValueById(id);
     }
@@ -65,7 +64,6 @@ public class ProjectService extends AbstractService {
     public FieldValueResponse updateFieldValue(long fieldValueId, FieldValueRequest request) {
         if (fieldValueId <= 0)
             throw new IllegalArgumentException("Invalid field value id.");
-        validateUpdateFieldValue(request);
         int updated = projectRepository.updateFieldValueName(fieldValueId, request.getName().trim());
         if (updated == 0)
             throw new IllegalArgumentException("Field value not found.");
@@ -82,14 +80,15 @@ public class ProjectService extends AbstractService {
 
     @Transactional
     public ProjectResponse createProject(ProjectRequest request) {
-        validateCreateProject(request);
         boolean autoAssignEnabled = isAutoAssignEnabled(request);
+        Integer autoCloseDelayHours = resolveAutoCloseDelayHours(request);
 
         long projectId = projectRepository.insertProject(
                 request.getShortName().trim(),
                 request.getLongName().trim(),
                 autoAssignEnabled,
-                autoAssignEnabled ? request.getAutoAssignDelayMinutes() : null);
+                autoAssignEnabled ? request.getAutoAssignDelayMinutes() : null,
+                autoCloseDelayHours);
 
         for (String f : request.getFields()) {
             projectRepository.insertProjectField(projectId, f.trim());
@@ -126,15 +125,16 @@ public class ProjectService extends AbstractService {
     public ProjectResponse updateProject(long projectId, ProjectRequest request) {
         if (projectId <= 0)
             throw new IllegalArgumentException("Invalid project id.");
-        validateCreateProject(request);
         boolean autoAssignEnabled = isAutoAssignEnabled(request);
+        Integer autoCloseDelayHours = resolveAutoCloseDelayHours(request);
 
         int updated = projectRepository.updateProject(
                 projectId,
                 request.getShortName().trim(),
                 request.getLongName().trim(),
                 autoAssignEnabled,
-                autoAssignEnabled ? request.getAutoAssignDelayMinutes() : null);
+                autoAssignEnabled ? request.getAutoAssignDelayMinutes() : null,
+                autoCloseDelayHours);
         if (updated == 0)
             throw new IllegalArgumentException("Project not found.");
 
@@ -163,54 +163,13 @@ public class ProjectService extends AbstractService {
         return attachFields(List.of(project)).getFirst();
     }
 
-    private void validateCreateProject(ProjectRequest r) {
-        if (r == null)
-            throw new IllegalArgumentException("Request is required");
-
-        if (isBlank(r.getShortName()) || r.getShortName().trim().length() > 15) {
-            throw new IllegalArgumentException("shortName is required (max 15)");
-        }
-        if (isBlank(r.getLongName()) || r.getLongName().trim().length() > 100) {
-            throw new IllegalArgumentException("longName is required (max 100)");
-        }
-        if (r.getFields() == null || r.getFields().isEmpty() || r.getFields().size() > 6) {
-            throw new IllegalArgumentException("fields must contain between 1 and 6 items");
-        }
-        if (isAutoAssignEnabled(r)
-                && (r.getAutoAssignDelayMinutes() == null || r.getAutoAssignDelayMinutes() <= 0)) {
-            throw new IllegalArgumentException("autoAssignDelayMinutes is required when auto assign is enabled");
-        }
-        for (String f : r.getFields()) {
-            if (isBlank(f) || f.trim().length() > 100) {
-                throw new IllegalArgumentException("field name is required (max 100)");
-            }
-        }
-    }
-
-    private boolean isBlank(String s) {
-        return s == null || s.isBlank();
-    }
-
     private boolean isAutoAssignEnabled(ProjectRequest r) {
         return Boolean.TRUE.equals(r.getAutoAssignEnabled());
     }
 
-    private void validateCreateFieldValue(FieldValueRequest r) {
-        if (r == null)
-            throw new IllegalArgumentException("Request is required");
-        if (r.getFieldId() <= 0)
-            throw new IllegalArgumentException("fieldId is required");
-        if (isBlank(r.getName()) || r.getName().trim().length() > 100) {
-            throw new IllegalArgumentException("name is required (max 100)");
-        }
-    }
-
-    private void validateUpdateFieldValue(FieldValueRequest r) {
-        if (r == null)
-            throw new IllegalArgumentException("Request is required");
-        if (isBlank(r.getName()) || r.getName().trim().length() > 100) {
-            throw new IllegalArgumentException("name is required (max 100)");
-        }
+    private Integer resolveAutoCloseDelayHours(ProjectRequest r) {
+        Integer hours = r.getAutoCloseDelayHours();
+        return hours != null && hours > 0 ? hours : null;
     }
 
     private void ensureCurrentUserAllocatedToProject(long projectId) {
@@ -235,6 +194,7 @@ public class ProjectService extends AbstractService {
                         .fields(byProject.getOrDefault(p.getId(), List.of()))
                         .autoAssignEnabled(p.getAutoAssignEnabled())
                         .autoAssignDelayMinutes(p.getAutoAssignDelayMinutes())
+                        .autoCloseDelayHours(p.getAutoCloseDelayHours())
                         .createdAt(p.getCreatedAt())
                         .modifiedAt(p.getModifiedAt()))
                 .toList();

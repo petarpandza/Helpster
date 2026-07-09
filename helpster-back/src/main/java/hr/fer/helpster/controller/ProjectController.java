@@ -3,6 +3,7 @@ package hr.fer.helpster.controller;
 import hr.fer.helpster.api.ProjectApi;
 import hr.fer.helpster.models.*;
 import hr.fer.helpster.service.ProjectService;
+import hr.fer.helpster.validator.ProjectValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +35,7 @@ public class ProjectController implements ProjectApi {
     @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     @Override
     public ResponseEntity<ProjectResponse> createProject(@RequestBody ProjectRequest request) {
+        ProjectValidator.validateCreate(request);
         return ResponseEntity.ok(projectService.createProject(request));
     }
 
@@ -45,6 +47,7 @@ public class ProjectController implements ProjectApi {
     @Override
     @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     public ResponseEntity<FieldValueResponse> createFieldValue(@RequestBody FieldValueRequest request) {
+        ProjectValidator.validateCreateFieldValue(request);
         return ResponseEntity.ok(projectService.createFieldValue(request));
     }
 
@@ -67,11 +70,13 @@ public class ProjectController implements ProjectApi {
 
     @Override
     public ResponseEntity<FieldValueResponse> updateFieldValue(Long id, FieldValueRequest request) {
+        ProjectValidator.validateUpdateFieldValue(request);
         return ResponseEntity.ok(projectService.updateFieldValue(id, request));
     }
 
     @Override
     public ResponseEntity<ProjectResponse> updateProject(Long id, ProjectRequest request) {
+        ProjectValidator.validateCreate(request);
         return ResponseEntity.ok(projectService.updateProject(id, request));
     }
 }

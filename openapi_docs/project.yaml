@@ -252,6 +252,10 @@ components:
         autoAssignDelayMinutes:
           type: integer
           format: int32
+        autoCloseDelayHours:
+          type: integer
+          format: int32
+          description: Hours after which answered tickets are automatically closed. Null when auto-close is disabled.
 
     ProjectResponse:
       type: object
@@ -272,6 +276,10 @@ components:
         autoAssignDelayMinutes:
           type: integer
           format: int32
+        autoCloseDelayHours:
+          type: integer
+          format: int32
+          description: Hours after which answered tickets are automatically closed. Null when auto-close is disabled.
         createdAt:
           type: string
           format: date-time

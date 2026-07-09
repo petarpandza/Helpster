@@ -39,8 +39,8 @@ public class ProjectRepository extends AbstractRepository {
                         """;
 
         private static final String INSERT_PROJECT = """
-                        INSERT INTO core.project(short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes)
-                        VALUES (:short_name, :long_name, :auto_assign_enabled, :auto_assign_delay_minutes)
+                        INSERT INTO core.project(short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, auto_close_delay_hours)
+                        VALUES (:short_name, :long_name, :auto_assign_enabled, :auto_assign_delay_minutes, :auto_close_delay_hours)
                         RETURNING id
                         """;
 
@@ -88,6 +88,7 @@ public class ProjectRepository extends AbstractRepository {
                             long_name  = :long_name,
                             auto_assign_enabled = :auto_assign_enabled,
                             auto_assign_delay_minutes = :auto_assign_delay_minutes,
+                            auto_close_delay_hours = :auto_close_delay_hours,
                             modified_at = NOW()
                         WHERE id = :id
                         """;
@@ -189,13 +190,13 @@ public class ProjectRepository extends AbstractRepository {
                         """;
 
         private static final String GET_PROJECT_BY_ID = """
-                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, created_at, modified_at
+                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, auto_close_delay_hours, created_at, modified_at
                         FROM core.project
                         WHERE id = :id
                         """;
 
         private static final String GET_AUTO_ASSIGN_PROJECTS = """
-                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, created_at, modified_at
+                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, auto_close_delay_hours, created_at, modified_at
                         FROM core.project
                         WHERE auto_assign_enabled = TRUE
                           AND auto_assign_delay_minutes IS NOT NULL
@@ -233,12 +234,13 @@ public class ProjectRepository extends AbstractRepository {
         }
 
         public long insertProject(String shortName, String longName, boolean autoAssignEnabled,
-                        Integer autoAssignDelayMinutes) {
+                        Integer autoAssignDelayMinutes, Integer autoCloseDelayHours) {
                 var params = new MapSqlParameterSource()
                                 .addValue("short_name", shortName)
                                 .addValue("long_name", longName)
                                 .addValue("auto_assign_enabled", autoAssignEnabled)
-                                .addValue("auto_assign_delay_minutes", autoAssignDelayMinutes);
+                                .addValue("auto_assign_delay_minutes", autoAssignDelayMinutes)
+                                .addValue("auto_close_delay_hours", autoCloseDelayHours);
                 Long id = getNamedParameterJdbcTemplate().queryForObject(INSERT_PROJECT, params, Long.class);
                 return Objects.requireNonNull(id);
         }
@@ -288,13 +290,14 @@ public class ProjectRepository extends AbstractRepository {
         }
 
         public int updateProject(long projectId, String shortName, String longName, boolean autoAssignEnabled,
-                        Integer autoAssignDelayMinutes) {
+                        Integer autoAssignDelayMinutes, Integer autoCloseDelayHours) {
                 var params = new MapSqlParameterSource()
                                 .addValue("id", projectId)
                                 .addValue("short_name", shortName)
                                 .addValue("long_name", longName)
                                 .addValue("auto_assign_enabled", autoAssignEnabled)
-                                .addValue("auto_assign_delay_minutes", autoAssignDelayMinutes);
+                                .addValue("auto_assign_delay_minutes", autoAssignDelayMinutes)
+                                .addValue("auto_close_delay_hours", autoCloseDelayHours);
                 return getNamedParameterJdbcTemplate().update(UPDATE_PROJECT, params);
         }
 

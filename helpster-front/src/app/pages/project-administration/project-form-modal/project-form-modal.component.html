@@ -94,6 +94,40 @@
       </label>
     </section>
 
+    <section class="modal-section">
+      <h3 class="modal-section__title">Automatic close</h3>
+
+      <label class="checkbox-field">
+        <input type="checkbox" formControlName="autoCloseEnabled" />
+        <span>
+          <span class="field__label">Automatically close answered tickets</span>
+          <span class="field__hint">
+            Answered tickets will be closed after the configured delay.
+          </span>
+        </span>
+      </label>
+
+      <label class="field field--delay" *ngIf="autoCloseEnabled">
+        <span class="field__label">Delay before close (hours)</span>
+        <input
+          class="field__control"
+          type="number"
+          formControlName="autoCloseDelayHours"
+          min="1"
+          placeholder="E.g. 24"
+        />
+        <span
+          class="field__error"
+          *ngIf="
+            projectForm.controls.autoCloseDelayHours.touched &&
+            projectForm.controls.autoCloseDelayHours.invalid
+          "
+        >
+          Delay is required and must be greater than 0 hours.
+        </span>
+      </label>
+    </section>
+
     <section class="modal-section" formArrayName="fields">
       <div class="modal-section__header">
         <h3 class="modal-section__title">Project fields</h3>

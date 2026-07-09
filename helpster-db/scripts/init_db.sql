@@ -20,6 +20,7 @@ CREATE TABLE project (
     long_name VARCHAR(100) NOT NULL,
     auto_assign_enabled BOOLEAN DEFAULT FALSE,
     auto_assign_delay_minutes INTEGER NULL,
+    auto_close_delay_hours INTEGER NULL,
     active INTEGER DEFAULT 1,
     created_at TIMESTAMP DEFAULT NOW(),
     modified_at TIMESTAMP DEFAULT NOW()
