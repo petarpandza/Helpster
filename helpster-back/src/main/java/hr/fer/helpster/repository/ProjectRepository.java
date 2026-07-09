@@ -203,6 +203,14 @@ public class ProjectRepository extends AbstractRepository {
                         ORDER BY id
                         """;
 
+        private static final String GET_AUTO_CLOSE_PROJECTS = """
+                        SELECT id, short_name, long_name, auto_assign_enabled, auto_assign_delay_minutes, auto_close_delay_hours, created_at, modified_at
+                        FROM core.project
+                        WHERE auto_close_delay_hours IS NOT NULL
+                          AND auto_close_delay_hours > 0
+                        ORDER BY id
+                        """;
+
         private static final String COUNT_PROJECTS_BY_IDS = """
                         SELECT COUNT(*)
                         FROM core.project
@@ -219,6 +227,10 @@ public class ProjectRepository extends AbstractRepository {
 
         public List<ProjectResponse> getAutoAssignProjects() {
                 return getNamedParameterJdbcTemplate().query(GET_AUTO_ASSIGN_PROJECTS, new ProjectResponseMapper());
+        }
+
+        public List<ProjectResponse> getAutoCloseProjects() {
+                return getNamedParameterJdbcTemplate().query(GET_AUTO_CLOSE_PROJECTS, new ProjectResponseMapper());
         }
 
         public ProjectResponse getProjectById(long projectId) {

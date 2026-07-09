@@ -1,5 +1,6 @@
 package hr.fer.helpster.repository;
 
+import hr.fer.helpster.constant.HelpsterConstants;
 import hr.fer.helpster.models.CreateTicketRequest;
 import hr.fer.helpster.models.FieldValueResponse;
 import hr.fer.helpster.models.TicketPageResult;
@@ -132,6 +133,16 @@ public class TicketRepository extends AbstractRepository {
               AND t.agent_id IS NULL
               AND t.created_at <= NOW() - (:delay_minutes * INTERVAL '1 minute')
             ORDER BY t.created_at, t.id
+            """;
+
+    private static final String GET_ANSWERED_TICKETS_READY_TO_CLOSE = """
+            SELECT t.id AS id
+            FROM core.ticket t
+            WHERE t.project_id = :project_id
+              AND t.status_id = :status_id
+              AND t.answer_date IS NOT NULL
+              AND t.answer_date <= NOW() - (:delay_hours * INTERVAL '1 hour')
+            ORDER BY t.answer_date, t.id
             """;
 
     private static final String GET_OPEN_TICKET_COUNTS_BY_AGENT = """
@@ -359,6 +370,21 @@ public class TicketRepository extends AbstractRepository {
                 .addValue("project_id", projectId)
                 .addValue("delay_minutes", delayMinutes);
         return getNamedParameterJdbcTemplate().queryForList(GET_UNASSIGNED_TICKETS_OLDER_THAN, params);
+    }
+
+    /**
+     * Returns ticket ids for answered tickets on the project whose answer date is at
+     * least {@code delayHours} hours ago.
+     */
+    public List<Long> getAnsweredTicketsReadyToClose(long projectId, int delayHours) {
+        var params = new MapSqlParameterSource()
+                .addValue("project_id", projectId)
+                .addValue("status_id", HelpsterConstants.STATUS_ANSWERED)
+                .addValue("delay_hours", delayHours);
+        return getNamedParameterJdbcTemplate().query(
+                GET_ANSWERED_TICKETS_READY_TO_CLOSE,
+                params,
+                (rs, _rowNum) -> rs.getLong("id"));
     }
 
     public Map<Long, Long> getOpenTicketCountsByAgent(
