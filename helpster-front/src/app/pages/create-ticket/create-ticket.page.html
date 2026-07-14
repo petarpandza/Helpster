@@ -30,7 +30,6 @@
       </div>
     </div>
 
-    <div class="field__error" *ngIf="loadError">{{ loadError }}</div>
     <div
       class="field__error"
       *ngIf="!isLoadingProjects && projects.length === 0"
@@ -134,12 +133,6 @@
         </button>
       </div>
 
-      <!-- <div class="status" *ngIf="createdTicketId || submitError">
-        <div class="status__ok" *ngIf="createdTicketId">
-          Created ticket: {{ createdTicketId }}
-        </div>
-        <div class="status__err" *ngIf="submitError">{{ submitError }}</div>
-      </div> -->
     </ng-container>
   </form>
 </section>

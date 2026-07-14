@@ -3,10 +3,11 @@ import { Component, inject, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import { UserResponse } from '../../../core/api/v1';
 import { HelpsterConstants } from '../../../helpster.constants';
 import { AccessRightsService } from '../../../services/access-rights.service';
+import { NotificationService } from '../../../services/notification.service';
 import { UserService } from '../../../services/user.service';
 import {
   AssignUserProjectsModalComponent,
@@ -25,13 +26,12 @@ export class UsersTableComponent implements OnInit {
   private readonly userService = inject(UserService);
   private readonly dialog = inject(MatDialog);
   private readonly accessRightsService = inject(AccessRightsService);
+  private readonly notification = inject(NotificationService);
 
   private readonly usersSubject = new BehaviorSubject<UserResponse[]>([]);
   users$: Observable<UserResponse[]> = this.usersSubject.asObservable();
 
   isLoading = true;
-  loadError: string | null = null;
-  lastActionMsg: string | null = null;
   deletingIds = new Set<number>();
 
   readonly canManageProjectAssignments = this.accessRightsService.hasFunctionOnAnyProject(
@@ -47,11 +47,8 @@ export class UsersTableComponent implements OnInit {
     this.userService
       .getAllUsers()
       .pipe(
-        tap(() => {
-          this.loadError = null;
-        }),
         catchError(() => {
-          this.loadError = 'Failed to load users.';
+          this.notification.error('Failed to load users.');
           return of([]);
         }),
         finalize(() => {
@@ -96,14 +93,14 @@ export class UsersTableComponent implements OnInit {
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.updatedUser) {
         this.updateUserInTable(result.updatedUser);
-        this.lastActionMsg = `Updated project assignments for user #${result.updatedUser.id}.`;
+        this.notification.success(
+          `Updated project assignments for user #${result.updatedUser.id}.`,
+        );
       }
     });
   }
 
   deleteUser(u: UserResponse): void {
-    this.lastActionMsg = null;
-
     const ok = window.confirm(
       `Delete user "${u.username}" (db id: ${u.id})?\n\nThis will delete the user from Keycloak and the database.`,
     );
@@ -119,11 +116,11 @@ export class UsersTableComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.lastActionMsg = `Deleted user #${u.id}.`;
+          this.notification.success(`Deleted user #${u.id}.`);
           this.reload();
         },
         error: () => {
-          this.lastActionMsg = `Failed to delete user #${u.id}.`;
+          this.notification.error(`Failed to delete user #${u.id}.`);
         },
       });
   }

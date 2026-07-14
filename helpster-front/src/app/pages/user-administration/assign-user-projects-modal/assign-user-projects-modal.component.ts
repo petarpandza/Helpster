@@ -102,7 +102,6 @@ export class AssignUserProjectsModalComponent implements OnInit {
       .subscribe({
         next: (updatedUser) => {
           this.isSubmitting = false;
-          this.notification.success('Project assignments updated.');
           this.dialogRef.close({ updatedUser });
         },
         error: (err: unknown) => {

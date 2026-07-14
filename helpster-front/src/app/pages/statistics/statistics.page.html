@@ -69,14 +69,6 @@
     </label>
   </div>
 
-  <div class="status status--err" *ngIf="projectsLoadError">
-    <div class="status__err">{{ projectsLoadError }}</div>
-  </div>
-
-  <div class="status status--err" *ngIf="statisticsLoadError">
-    <div class="status__err">{{ statisticsLoadError }}</div>
-  </div>
-
   <div class="status" *ngIf="isLoadingProjects || isLoadingStatistics">
     <div class="status__muted">
       {{ isLoadingProjects ? 'Loading projects...' : 'Loading statistics...' }}

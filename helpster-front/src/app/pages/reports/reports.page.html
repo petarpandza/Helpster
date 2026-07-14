@@ -8,10 +8,6 @@
     <div class="status__muted">Loading projects...</div>
   </div>
 
-  <div class="status status--err" *ngIf="projectsLoadError">
-    <div class="status__err">{{ projectsLoadError }}</div>
-  </div>
-
   <div class="status" *ngIf="!isLoadingProjects && !canCreateReports">
     <div class="status__muted">You do not have permission to create reports on any project.</div>
   </div>
@@ -61,7 +57,7 @@
           class="field__control"
           type="date"
           [value]="startDateInput"
-          (change)="startDateInput = $any($event.target).value; formError = null"
+          (change)="startDateInput = $any($event.target).value"
         />
       </label>
 
@@ -71,12 +67,10 @@
           class="field__control"
           type="date"
           [value]="endDateInput"
-          (change)="endDateInput = $any($event.target).value; formError = null"
+          (change)="endDateInput = $any($event.target).value"
         />
       </label>
     </div>
-
-    <div class="field__error" *ngIf="formError">{{ formError }}</div>
 
     <div class="actions">
       <button class="primary" type="button" (click)="generateReport()" [disabled]="isGenerating">

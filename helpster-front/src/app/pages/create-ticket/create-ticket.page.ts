@@ -50,7 +50,7 @@ export class CreateTicketPageComponent implements OnInit {
   showProjectDropdown = false;
   isLoadingProjects = false;
   isLoadingProjectConfig = false;
-  loadError: string | null = null;
+  hasLoadFailure = false;
 
   fieldDefs: TicketFieldDef[] = [];
 
@@ -71,8 +71,6 @@ export class CreateTicketPageComponent implements OnInit {
   });
 
   isSubmitting = false;
-  submitError?: string;
-  createdTicketId?: string;
 
   get titleCount(): number {
     return this.form.controls.title.value.length;
@@ -84,7 +82,7 @@ export class CreateTicketPageComponent implements OnInit {
 
   private loadProjects(): void {
     this.isLoadingProjects = true;
-    this.loadError = null;
+    this.hasLoadFailure = false;
 
     this.projectService.getAllocatedProjects().subscribe({
       next: (projects) => {
@@ -108,7 +106,10 @@ export class CreateTicketPageComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.loadError = err?.message ?? 'Failed to load projects.';
+        this.notificationService.error(
+          err?.message ?? 'Failed to load projects.',
+        );
+        this.hasLoadFailure = true;
         this.isLoadingProjects = false;
       },
     });
@@ -125,8 +126,7 @@ export class CreateTicketPageComponent implements OnInit {
     this.selectedProject =
       this.projects.find((p) => p.id === projectId) ?? undefined;
 
-    this.createdTicketId = undefined;
-    this.submitError = undefined;
+    this.hasLoadFailure = false;
     this.isLoadingProjectConfig = true;
 
     // Clear current dynamic fields while we load the new project config
@@ -135,8 +135,10 @@ export class CreateTicketPageComponent implements OnInit {
     const fields = this.selectedProject?.fields ?? [];
     const fieldsWithoutValues = fields.filter((f) => !f.hasValues);
     if (fieldsWithoutValues.length > 0) {
-      this.submitError =
-        'This project has fields without configured values. Ask an admin to add field values before creating tickets.';
+      this.notificationService.error(
+        'This project has fields without configured values. Ask an admin to add field values before creating tickets.',
+      );
+      this.hasLoadFailure = true;
       this.isLoadingProjectConfig = false;
       return;
     }
@@ -159,8 +161,10 @@ export class CreateTicketPageComponent implements OnInit {
         this.isLoadingProjectConfig = false;
       },
       error: (err) => {
-        this.submitError =
-          err?.message ?? 'Failed to load project configuration.';
+        this.notificationService.error(
+          err?.message ?? 'Failed to load project configuration.',
+        );
+        this.hasLoadFailure = true;
         this.isLoadingProjectConfig = false;
       },
     });
@@ -184,8 +188,6 @@ export class CreateTicketPageComponent implements OnInit {
   }
 
   resetForm(): void {
-    this.createdTicketId = undefined;
-    this.submitError = undefined;
     this.form.controls.title.setValue('');
     this.form.controls.description.setValue('');
     for (const f of this.fieldDefs) {
@@ -197,13 +199,11 @@ export class CreateTicketPageComponent implements OnInit {
   }
 
   createTicket(): void {
-    this.submitError = undefined;
-
     if (!this.selectedProjectId) {
-      this.submitError = 'Please select a project.';
+      this.notificationService.warn('Please select a project.');
       return;
     }
-    if (this.isLoadingProjectConfig) {
+    if (this.isLoadingProjectConfig || this.hasLoadFailure) {
       return;
     }
 
@@ -229,7 +229,9 @@ export class CreateTicketPageComponent implements OnInit {
         this.resetForm();
       },
       error: (err) => {
-        this.submitError = err?.message ?? 'Failed to create ticket.';
+        this.notificationService.error(
+          err?.message ?? 'Failed to create ticket.',
+        );
         this.isSubmitting = false;
       },
     });

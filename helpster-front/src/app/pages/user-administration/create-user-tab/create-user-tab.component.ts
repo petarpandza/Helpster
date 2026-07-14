@@ -8,6 +8,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged, startWith } from 'rxjs/operators';
+import { NotificationService } from '../../../services/notification.service';
 import { UserService } from '../../../services/user.service';
 
 @Component({
@@ -21,10 +22,9 @@ export class CreateUserTabComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly userService = inject(UserService);
+  private readonly notification = inject(NotificationService);
 
   isSubmitting = false;
-  submitError: string | null = null;
-  submitOk: string | null = null;
   isCheckingUnique = false;
 
   readonly createUserForm = this.fb.group({
@@ -52,8 +52,6 @@ export class CreateUserTabComponent {
   }
 
   submitCreateUser(): void {
-    this.submitError = null;
-    this.submitOk = null;
     if (this.createUserForm.invalid) {
       this.createUserForm.markAllAsTouched();
       return;
@@ -63,7 +61,7 @@ export class CreateUserTabComponent {
     const payload = this.createUserForm.getRawValue();
     this.userService.createUser(payload).subscribe({
       next: (res) => {
-        this.submitOk = `Created user (db id: ${res.id})`;
+        this.notification.success(`Created user (db id: ${res.id})`);
         this.isSubmitting = false;
       },
       error: (err) => {
@@ -71,11 +69,11 @@ export class CreateUserTabComponent {
         if (body?.error === 'USER_ALREADY_EXISTS') {
           if (body.emailTaken) this.addControlError('email', 'taken');
           if (body.usernameTaken) this.addControlError('username', 'taken');
-          this.submitError = 'Email and/or username already exists.';
+          this.notification.error('Email and/or username already exists.');
         } else if (body?.error === 'VALIDATION_ERROR') {
-          this.submitError = body.message ?? 'Validation error.';
+          this.notification.error(body.message ?? 'Validation error.');
         } else {
-          this.submitError = 'Failed to create user.';
+          this.notification.error('Failed to create user.');
         }
         this.isSubmitting = false;
       },

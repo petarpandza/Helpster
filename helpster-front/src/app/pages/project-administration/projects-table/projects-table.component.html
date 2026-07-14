@@ -20,12 +20,8 @@
     (submitted)="saveProject($event)"
   ></app-project-form-modal>
 
-  <div class="projects__status" *ngIf="isLoading || loadError || lastActionMsg">
-    <div class="status status--muted" *ngIf="isLoading">Loading projects…</div>
-    <div class="status status--err" *ngIf="loadError">{{ loadError }}</div>
-    <div class="status status--ok" *ngIf="lastActionMsg">
-      {{ lastActionMsg }}
-    </div>
+  <div class="projects__status" *ngIf="isLoading">
+    <div class="status status--muted">Loading projects…</div>
   </div>
 
   <div class="table-wrap">
@@ -77,11 +73,7 @@
           </td>
         </tr>
 
-        <tr
-          *ngIf="
-            !isLoading && !loadError && ((projects$ | async)?.length ?? 0) === 0
-          "
-        >
+        <tr *ngIf="!isLoading && ((projects$ | async)?.length ?? 0) === 0">
           <td class="empty" colspan="5">No projects found.</td>
         </tr>
       </tbody>

@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import {
   ProjectService,
 } from '../../../services/project.service';
+import { NotificationService } from '../../../services/notification.service';
 import { ProjectResponse } from '../../../core/api/v1';
 import {
   ProjectFormModalComponent,
@@ -20,18 +21,17 @@ import {
   styleUrl: './projects-table.component.scss',
 })
 export class ProjectsTableComponent implements OnInit {
+  private readonly projectService = inject(ProjectService);
+  private readonly notification = inject(NotificationService);
+
   projects$: Observable<ProjectResponse[]> = of([]);
   isLoading = true;
-  loadError: string | null = null;
-  lastActionMsg: string | null = null;
   deletingIds = new Set<number>();
 
   isCreateModalOpen = false;
   modalMode: ProjectModalMode = 'create';
   editingProject: ProjectResponse | null = null;
   isCreating = false;
-
-  constructor(private projectService: ProjectService) {}
 
   ngOnInit(): void {
     this.reload();
@@ -40,11 +40,8 @@ export class ProjectsTableComponent implements OnInit {
   reload(): void {
     this.isLoading = true;
     this.projects$ = this.projectService.getAllProjects().pipe(
-      tap(() => {
-        this.loadError = null;
-      }),
       catchError(() => {
-        this.loadError = 'Failed to load projects.';
+        this.notification.error('Failed to load projects.');
         return of([]);
       }),
       finalize(() => {
@@ -93,14 +90,14 @@ export class ProjectsTableComponent implements OnInit {
         )
         .subscribe({
           next: () => {
-            this.lastActionMsg = `Updated project #${event.projectId}.`;
+            this.notification.success(`Updated project #${event.projectId}.`);
             this.closeCreateModal();
             this.reload();
           },
           error: (err: any) => {
-            const msg =
-              err?.error?.message ?? err?.message ?? 'Failed to save project.';
-            this.lastActionMsg = msg;
+            this.notification.error(
+              err?.error?.message ?? err?.message ?? 'Failed to save project.'
+            );
           },
         });
       return;
@@ -115,21 +112,19 @@ export class ProjectsTableComponent implements OnInit {
       )
       .subscribe({
         next: (res) => {
-          this.lastActionMsg = `Created project #${res.id}.`;
+          this.notification.success(`Created project #${res.id}.`);
           this.closeCreateModal();
           this.reload();
         },
         error: (err: any) => {
-          const msg =
-            err?.error?.message ?? err?.message ?? 'Failed to save project.';
-          this.lastActionMsg = msg;
+          this.notification.error(
+            err?.error?.message ?? err?.message ?? 'Failed to save project.'
+          );
         },
       });
   }
 
   deleteProject(p: ProjectResponse): void {
-    this.lastActionMsg = null;
-
     const ok = window.confirm(
       `Delete project "${p.shortName}" (id: ${p.id})?\n\nThis will permanently delete the project.`
     );
@@ -145,11 +140,11 @@ export class ProjectsTableComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.lastActionMsg = `Deleted project #${p.id}.`;
+          this.notification.success(`Deleted project #${p.id}.`);
           this.reload();
         },
         error: () => {
-          this.lastActionMsg = `Failed to delete project #${p.id}.`;
+          this.notification.error(`Failed to delete project #${p.id}.`);
         },
       });
   }

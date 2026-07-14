@@ -4,10 +4,8 @@
     <p class="users__subtitle">Overview of available users and their allocated projects.</p>
   </header>
 
-  <div class="users__status" *ngIf="isLoading || loadError || lastActionMsg">
-    <div class="status status--muted" *ngIf="isLoading">Loading users…</div>
-    <div class="status status--err" *ngIf="loadError">{{ loadError }}</div>
-    <div class="status status--ok" *ngIf="lastActionMsg">{{ lastActionMsg }}</div>
+  <div class="users__status" *ngIf="isLoading">
+    <div class="status status--muted">Loading users…</div>
   </div>
 
   <div class="table-wrap">
@@ -56,7 +54,7 @@
           </td>
         </tr>
 
-        <tr *ngIf="!isLoading && !loadError && ((users$ | async)?.length ?? 0) === 0">
+        <tr *ngIf="!isLoading && ((users$ | async)?.length ?? 0) === 0">
           <td class="empty" colspan="6">No users found.</td>
         </tr>
       </tbody>

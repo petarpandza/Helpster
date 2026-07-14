@@ -48,8 +48,6 @@ export class ReportsPageComponent implements OnInit {
 
   isLoadingProjects = false;
   isGenerating = false;
-  projectsLoadError: string | null = null;
-  formError: string | null = null;
 
   ngOnInit(): void {
     this.initializeDateRange();
@@ -105,7 +103,6 @@ export class ReportsPageComponent implements OnInit {
       return;
     }
     this.selectedReportType = value;
-    this.formError = null;
   }
 
   generateReport(): void {
@@ -115,7 +112,6 @@ export class ReportsPageComponent implements OnInit {
     }
 
     this.isGenerating = true;
-    this.formError = null;
 
     this.reportsService
       .exportTicketRegister(request)
@@ -134,7 +130,6 @@ export class ReportsPageComponent implements OnInit {
 
   private loadProjects(): void {
     this.isLoadingProjects = true;
-    this.projectsLoadError = null;
 
     this.projectService.getAllocatedProjects().subscribe({
       next: (projects) => {
@@ -143,7 +138,9 @@ export class ReportsPageComponent implements OnInit {
         this.selectFirstAvailableProject();
       },
       error: (err: any) => {
-        this.projectsLoadError = err?.error?.message ?? err?.message ?? 'Failed to load projects.';
+        this.notificationService.error(
+          err?.error?.message ?? err?.message ?? 'Failed to load projects.',
+        );
         this.isLoadingProjects = false;
       },
     });
@@ -162,17 +159,16 @@ export class ReportsPageComponent implements OnInit {
   private selectProject(projectId: number): void {
     this.selectedProjectId = projectId;
     this.selectedProject = this.projects.find((project) => project.id === projectId);
-    this.formError = null;
   }
 
   private buildRequest(): ReportRequest | null {
     if (!this.selectedProjectId || !this.startDateInput || !this.endDateInput) {
-      this.formError = 'Project and date range are required.';
+      this.notificationService.warn('Project and date range are required.');
       return null;
     }
 
     if (this.startDateInput > this.endDateInput) {
-      this.formError = 'Start date must be before end date.';
+      this.notificationService.warn('Start date must be before end date.');
       return null;
     }
 
@@ -186,15 +182,12 @@ export class ReportsPageComponent implements OnInit {
   private async handleExportResponse(response: HttpResponse<Blob>): Promise<void> {
     const blob = response.body;
     if (!blob) {
-      const message = 'Report file was empty.';
-      this.formError = message;
-      this.notificationService.error(message);
+      this.notificationService.error('Report file was empty.');
       return;
     }
 
     if (this.isJsonBlob(blob)) {
       const message = await this.readBlobErrorMessage(blob);
-      this.formError = message;
       this.notificationService.error(message);
       return;
     }
@@ -214,7 +207,6 @@ export class ReportsPageComponent implements OnInit {
       message = err?.error?.message ?? err?.message ?? message;
     }
 
-    this.formError = message;
     this.notificationService.error(message);
   }
 

@@ -84,7 +84,6 @@ export class TicketsPageComponent implements OnInit {
   selectedOverviewTicket: TicketResponse | null = null;
   isLoadingTickets = false;
   isLoadingProjects = false;
-  projectsLoadError: string | null = null;
   projects: ProjectResponse[] = [];
   selectedProjectId: number | null = null;
   selectedProject?: ProjectResponse;
@@ -370,7 +369,6 @@ export class TicketsPageComponent implements OnInit {
 
   private loadProjects(): void {
     this.isLoadingProjects = true;
-    this.projectsLoadError = null;
 
     this.projectService.getAllocatedProjects().subscribe({
       next: (projects) => {
@@ -391,8 +389,9 @@ export class TicketsPageComponent implements OnInit {
         this.actionStates = this.createDefaultActionStates();
       },
       error: (err: any) => {
-        this.projectsLoadError =
-          err?.error?.message ?? err?.message ?? 'Failed to load projects.';
+        this.notificationService.error(
+          err?.error?.message ?? err?.message ?? 'Failed to load projects.',
+        );
         this.isLoadingProjects = false;
       },
     });

@@ -42,10 +42,6 @@
     </div>
   </div>
 
-  <div class="status status--err" *ngIf="projectsLoadError">
-    <div class="status__err">{{ projectsLoadError }}</div>
-  </div>
-
   <div class="status" *ngIf="!isLoadingProjects && projects.length === 0">
     <div class="status__muted">You don't have any projects allocated, so you can't browse tickets.</div>
   </div>

@@ -58,8 +58,6 @@ export class StatisticsPageComponent implements OnInit {
   selectedProject?: ProjectResponse;
   isLoadingProjects = false;
   isLoadingStatistics = false;
-  projectsLoadError: string | null = null;
-  statisticsLoadError: string | null = null;
 
   startDateInput = '';
   endDateInput = '';
@@ -175,7 +173,6 @@ export class StatisticsPageComponent implements OnInit {
 
   private loadProjects(): void {
     this.isLoadingProjects = true;
-    this.projectsLoadError = null;
 
     this.projectService.getAllocatedProjects().subscribe({
       next: (projects) => {
@@ -188,7 +185,9 @@ export class StatisticsPageComponent implements OnInit {
         this.selectFirstAvailableProject();
       },
       error: (err: any) => {
-        this.projectsLoadError = err?.error?.message ?? err?.message ?? 'Failed to load projects.';
+        this.notificationService.error(
+          err?.error?.message ?? err?.message ?? 'Failed to load projects.',
+        );
         this.isLoadingProjects = false;
       },
     });
@@ -222,7 +221,6 @@ export class StatisticsPageComponent implements OnInit {
     }
 
     this.isLoadingStatistics = true;
-    this.statisticsLoadError = null;
 
     forkJoin({
       statusDistribution: this.statisticsService.getTicketStatusDistribution(request),
@@ -248,9 +246,9 @@ export class StatisticsPageComponent implements OnInit {
       },
       error: (err: any) => {
         this.clearChartData();
-        this.statisticsLoadError =
-          err?.error?.message ?? err?.message ?? 'Failed to load statistics.';
-        this.notificationService.error(this.statisticsLoadError ?? 'Failed to load statistics.');
+        this.notificationService.error(
+          err?.error?.message ?? err?.message ?? 'Failed to load statistics.',
+        );
       },
     });
   }
@@ -261,7 +259,7 @@ export class StatisticsPageComponent implements OnInit {
     }
 
     if (this.startDateInput > this.endDateInput) {
-      this.statisticsLoadError = 'Start date must be before end date.';
+      this.notificationService.warn('Start date must be before end date.');
       return null;
     }
 
@@ -274,7 +272,7 @@ export class StatisticsPageComponent implements OnInit {
     if (this.activeView === 'my') {
       const userId = this.accessRightsService.getCurrentUserId();
       if (!userId) {
-        this.statisticsLoadError = 'Current user is not loaded.';
+        this.notificationService.error('Current user is not loaded.');
         return null;
       }
       request.userId = userId;

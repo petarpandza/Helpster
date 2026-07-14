@@ -171,10 +171,8 @@
     </form>
   </app-modal>
 
-  <div class="values__status" *ngIf="isLoading || loadError || lastActionMsg">
-    <div class="status status--muted" *ngIf="isLoading">Loading values…</div>
-    <div class="status status--err" *ngIf="loadError">{{ loadError }}</div>
-    <div class="status status--ok" *ngIf="lastActionMsg">{{ lastActionMsg }}</div>
+  <div class="values__status" *ngIf="isLoading">
+    <div class="status status--muted">Loading values…</div>
   </div>
 
   <div class="table-wrap">
@@ -215,7 +213,7 @@
         </tr>
 
         <tr
-          *ngIf="!isLoading && !loadError && ((fieldValues$ | async)?.length ?? 0) === 0"
+          *ngIf="!isLoading && ((fieldValues$ | async)?.length ?? 0) === 0"
         >
           <td class="empty" colspan="5">No values found.</td>
         </tr>

@@ -16,9 +16,8 @@
     <p class="modal__hint">Update the field values for ticket #{{ data.ticket.id }}.</p>
 
     <div class="state-text" *ngIf="isLoadingConfig">Loading fields…</div>
-    <div class="field__error" *ngIf="loadError">{{ loadError }}</div>
 
-    <form [formGroup]="fieldsForm" *ngIf="!isLoadingConfig && !loadError && fieldDefs.length">
+    <form [formGroup]="fieldsForm" *ngIf="!isLoadingConfig && !hasLoadFailure && fieldDefs.length">
       <div class="fields-grid">
         <label class="field" *ngFor="let f of fieldDefs; trackBy: trackByKey">
           <span class="field__label">{{ f.label }}</span>
@@ -47,7 +46,7 @@
       type="button"
       class="primary"
       (click)="onSubmit()"
-      [disabled]="isSubmitting || isLoadingConfig || !!loadError || !hasChanges"
+      [disabled]="isSubmitting || isLoadingConfig || hasLoadFailure || !hasChanges"
     >
       <span class="material-symbols-outlined">edit_square</span>
       {{ isSubmitting ? 'Saving…' : 'Save changes' }}

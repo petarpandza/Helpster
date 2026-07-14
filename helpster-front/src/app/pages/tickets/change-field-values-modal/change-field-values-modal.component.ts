@@ -49,7 +49,7 @@ export class ChangeFieldValuesModalComponent implements OnInit {
   );
 
   isLoadingConfig = false;
-  loadError: string | null = null;
+  hasLoadFailure = false;
   isSubmitting = false;
   private initialFieldValueIds: number[] = [];
 
@@ -122,24 +122,28 @@ export class ChangeFieldValuesModalComponent implements OnInit {
   private loadFieldConfig(): void {
     const projectId = this.data.ticket.projectId;
     if (projectId == null) {
-      this.loadError = 'Ticket has no project.';
+      this.hasLoadFailure = true;
+      this.notification.error('Ticket has no project.');
       return;
     }
 
     const fields = this.data.project.fields ?? [];
     const fieldsWithoutValues = fields.filter((f) => !f.hasValues);
     if (fieldsWithoutValues.length > 0) {
-      this.loadError =
-        'This project has fields without configured values. Ask an admin to add field values first.';
+      this.hasLoadFailure = true;
+      this.notification.error(
+        'This project has fields without configured values. Ask an admin to add field values first.',
+      );
       return;
     }
     if (!fields.length) {
-      this.loadError = 'This project has no fields configured.';
+      this.hasLoadFailure = true;
+      this.notification.error('This project has no fields configured.');
       return;
     }
 
     this.isLoadingConfig = true;
-    this.loadError = null;
+    this.hasLoadFailure = false;
 
     this.projectService.getFieldValues(projectId).subscribe({
       next: (values) => {
@@ -170,8 +174,10 @@ export class ChangeFieldValuesModalComponent implements OnInit {
       },
       error: (err: any) => {
         this.isLoadingConfig = false;
-        this.loadError =
-          err?.error?.message ?? err?.message ?? 'Failed to load project field values.';
+        this.hasLoadFailure = true;
+        this.notification.error(
+          err?.error?.message ?? err?.message ?? 'Failed to load project field values.',
+        );
       },
     });
   }

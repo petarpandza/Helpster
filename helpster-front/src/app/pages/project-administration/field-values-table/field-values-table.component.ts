@@ -6,11 +6,12 @@ import {
   Validators,
 } from '@angular/forms';
 import { Observable, of } from 'rxjs';
-import { catchError, finalize, tap } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import {
   AllocatedProjectResponse,
   ProjectService,
 } from '../../../services/project.service';
+import { NotificationService } from '../../../services/notification.service';
 import { ModalComponent } from '../../../ui/modal/modal.component';
 import { FieldValueResponse, ProjectFieldResponse } from '../../../core/api/v1';
 
@@ -27,10 +28,9 @@ type ModalMode = 'create' | 'edit';
 export class FieldValuesTableComponent implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly projectService = inject(ProjectService);
+  private readonly notification = inject(NotificationService);
 
   isLoading = true;
-  loadError: string | null = null;
-  lastActionMsg: string | null = null;
 
   projects: AllocatedProjectResponse[] = [];
   filter: ProjectFilter = { kind: 'all' };
@@ -92,11 +92,8 @@ export class FieldValuesTableComponent implements OnInit {
         this.filter.kind === 'project' ? this.filter.projectId : undefined
       )
       .pipe(
-        tap(() => {
-          this.loadError = null;
-        }),
         catchError(() => {
-          this.loadError = 'Failed to load field values.';
+          this.notification.error('Failed to load field values.');
           return of([]);
         }),
         finalize(() => {
@@ -112,7 +109,6 @@ export class FieldValuesTableComponent implements OnInit {
   openCreateModal(): void {
     this.modalMode = 'create';
     this.isModalOpen = true;
-    this.lastActionMsg = null;
     this.editingValueId = null;
     this.editingProjectShortName = null;
     this.editingFieldName = null;
@@ -138,7 +134,6 @@ export class FieldValuesTableComponent implements OnInit {
   openEditModal(v: FieldValueResponse): void {
     this.modalMode = 'edit';
     this.isModalOpen = true;
-    this.lastActionMsg = null;
 
     this.editingValueId = v.id!;
     this.editingProjectShortName = v.projectShortName!;
@@ -188,13 +183,14 @@ export class FieldValuesTableComponent implements OnInit {
       )
       .subscribe({
         next: (res) => {
-          this.lastActionMsg = `Created value #${res.id}.`;
+          this.notification.success(`Created value #${res.id}.`);
           this.closeModal();
           this.reload();
         },
         error: (err: any) => {
-          this.lastActionMsg =
-            err?.error?.message ?? err?.message ?? 'Failed to create value.';
+          this.notification.error(
+            err?.error?.message ?? err?.message ?? 'Failed to create value.',
+          );
         },
       });
   }
@@ -217,19 +213,19 @@ export class FieldValuesTableComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.lastActionMsg = `Updated value #${this.editingValueId}.`;
+          this.notification.success(`Updated value #${this.editingValueId}.`);
           this.closeModal();
           this.reload();
         },
         error: (err: any) => {
-          this.lastActionMsg =
-            err?.error?.message ?? err?.message ?? 'Failed to update value.';
+          this.notification.error(
+            err?.error?.message ?? err?.message ?? 'Failed to update value.',
+          );
         },
       });
   }
 
   deleteValue(v: FieldValueResponse): void {
-    this.lastActionMsg = null;
     const ok = window.confirm(`Delete value "${v.name}" (id: ${v.id})?`);
     if (!ok) return;
 
@@ -243,12 +239,13 @@ export class FieldValuesTableComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.lastActionMsg = `Deleted value #${v.id}.`;
+          this.notification.success(`Deleted value #${v.id}.`);
           this.reload();
         },
         error: (err: any) => {
-          this.lastActionMsg =
-            err?.error?.message ?? err?.message ?? `Failed to delete value #${v.id}.`;
+          this.notification.error(
+            err?.error?.message ?? err?.message ?? `Failed to delete value #${v.id}.`,
+          );
         },
       });
   }
@@ -272,8 +269,9 @@ export class FieldValuesTableComponent implements OnInit {
         this.reload();
       },
       error: (err: any) => {
-        this.loadError =
-          err?.error?.message ?? err?.message ?? 'Failed to load projects.';
+        this.notification.error(
+          err?.error?.message ?? err?.message ?? 'Failed to load projects.',
+        );
         this.isLoading = false;
       },
     });

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, DestroyRef, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectResponse } from '../../../core/api/v1/model/projectResponse';
@@ -8,6 +8,7 @@ import { UserFunctionResponse } from '../../../core/api/v1/model/userFunctionRes
 import { UserFunctionOnProjectResponse } from '../../../core/api/v1/model/userFunctionOnProjectResponse';
 import { UserFunctionOnProjectRequest } from '../../../core/api/v1/model/userFunctionOnProjectRequest';
 import { CodebookService } from '../../../services/codebook.service';
+import { NotificationService } from '../../../services/notification.service';
 import { UserService } from '../../../services/user.service';
 
 export interface FunctionCheckbox {
@@ -23,12 +24,10 @@ export interface FunctionCheckbox {
   styleUrl: './user-functions-tab.component.scss',
 })
 export class UserFunctionsTabComponent implements OnInit, OnChanges {
-
-  constructor(
-    private readonly codebookService: CodebookService,
-    private readonly userService: UserService,
-    private readonly destroyRef: DestroyRef,
-  ) {}
+  private readonly codebookService = inject(CodebookService);
+  private readonly userService = inject(UserService);
+  private readonly notification = inject(NotificationService);
+  private readonly destroyRef = inject(DestroyRef);
 
   @Input() projects: ProjectResponse[] = [];
 
@@ -42,8 +41,6 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
   functionCheckboxes: FunctionCheckbox[] = [];
 
   isSaving = false;
-  saveOk: string | null = null;
-  saveError: string | null = null;
 
   get singleProject(): boolean {
     return this.projects.length === 1;
@@ -64,7 +61,6 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
     this.selectedUserId = null;
     this.userFunctionsOnProject = [];
     this.functionCheckboxes = this.allFunctions.map(f => ({ function: f, checked: false }));
-    this.clearStatus();
     if (this.selectedProjectId) {
       this.loadUsersOnProject(this.selectedProjectId);
     } else {
@@ -73,7 +69,6 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
   }
 
   onUserChange(): void {
-    this.clearStatus();
     if (this.selectedUserId) {
       this.loadUserFunctions(this.selectedUserId);
     } else {
@@ -86,7 +81,6 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
     if (!this.selectedUserId || !this.selectedProjectId) return;
 
     this.isSaving = true;
-    this.clearStatus();
 
     const requests: UserFunctionOnProjectRequest[] = this.functionCheckboxes.map(item => ({
       userId: this.selectedUserId!,
@@ -103,11 +97,11 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
           this.userFunctionsOnProject = updated;
           this.refreshCheckboxes();
           this.isSaving = false;
-          this.saveOk = 'User functions saved successfully.';
+          this.notification.success('User functions saved successfully.');
         },
         error: () => {
           this.isSaving = false;
-          this.saveError = 'Failed to save user functions.';
+          this.notification.error('Failed to save user functions.');
         },
       });
   }
@@ -157,10 +151,5 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
       function: f,
       checked: activeIds.has(f.id),
     }));
-  }
-
-  private clearStatus(): void {
-    this.saveOk = null;
-    this.saveError = null;
   }
 }
