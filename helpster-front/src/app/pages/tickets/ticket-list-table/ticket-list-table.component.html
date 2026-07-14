@@ -21,7 +21,13 @@
               <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.Title) }}</span>
             </button>
           </th>
-          <th class="sortable">
+          <th class="col-status sortable">
+            <button type="button" class="sort-btn" (click)="toggleSort(sortField.Status)">
+              Status
+              <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.Status) }}</span>
+            </button>
+          </th>
+          <th *ngIf="showProjectColumn" class="sortable">
             <button type="button" class="sort-btn" (click)="toggleSort(sortField.ProjectShortName)">
               Project
               <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.ProjectShortName) }}</span>
@@ -39,7 +45,6 @@
               <span class="material-symbols-outlined sort-btn__icon">{{ sortIndicator(sortField.CreatedAt) }}</span>
             </button>
           </th>
-          <th class="col-actions">Actions</th>
         </tr>
       </thead>
 
@@ -49,14 +54,19 @@
           <td class="truncate" [title]="t.title">
             {{ shortTitle(t.title!) }}
           </td>
-          <td class="mono">{{ t.projectShortName }}</td>
+          <td class="col-status">
+            <span class="status-cell" [title]="t.status || 'Unknown'">
+              <span class="material-symbols-outlined status-cell__icon">{{ t.statusIcon || 'help' }}</span>
+              <span>{{ t.status || 'Unknown' }}</span>
+            </span>
+          </td>
+          <td *ngIf="showProjectColumn" class="mono">{{ t.projectShortName }}</td>
           <td class="mono">{{ t.clientUsername }}</td>
           <td class="mono">{{ formatCreatedAt(t.createdAt) }}</td>
-          <td class="col-actions"></td>
         </tr>
 
         <tr *ngIf="tickets.length === 0">
-          <td class="empty" colspan="6">No tickets found.</td>
+          <td class="empty" [attr.colspan]="emptyColspan">No tickets found.</td>
         </tr>
       </tbody>
     </table>

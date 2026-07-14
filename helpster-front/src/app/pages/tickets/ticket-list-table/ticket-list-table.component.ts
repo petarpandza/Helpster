@@ -19,6 +19,7 @@ export class TicketListTableComponent {
   @Input() totalCount = 0;
   @Input() pageIndex = 0;
   @Input() pageSize = 25;
+  @Input() showProjectColumn = true;
   @Input() sort: TicketSort = {
     field: TicketSort.FieldEnum.CreatedAt,
     direction: TicketSort.DirectionEnum.Desc,
@@ -26,6 +27,10 @@ export class TicketListTableComponent {
 
   @Output() pageChange = new EventEmitter<number>();
   @Output() sortChange = new EventEmitter<TicketSort>();
+
+  get emptyColspan(): number {
+    return this.showProjectColumn ? 6 : 5;
+  }
 
   onPage(e: PageEvent): void {
     this.pageChange.emit(e.pageIndex);

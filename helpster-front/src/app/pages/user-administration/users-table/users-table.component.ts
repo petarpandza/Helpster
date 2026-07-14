@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { UserResponse } from '../../../core/api/v1';
@@ -18,7 +17,7 @@ import {
 @Component({
   selector: 'app-users-table',
   standalone: true,
-  imports: [CommonModule, MatTooltipModule],
+  imports: [CommonModule],
   templateUrl: './users-table.component.html',
   styleUrl: './users-table.component.scss',
 })

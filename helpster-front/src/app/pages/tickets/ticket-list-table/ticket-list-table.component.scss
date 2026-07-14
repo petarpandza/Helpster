@@ -26,7 +26,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 980px;
+  min-width: 860px;
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -62,14 +62,20 @@
   width: 90px;
 }
 
-.col-actions {
-  width: 140px;
-  text-align: right;
-  white-space: nowrap;
+.col-status {
+  width: 180px;
 }
 
-.table td.col-actions {
-  text-align: right;
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.status-cell__icon {
+  font-size: 18px;
+  line-height: 1;
+  opacity: 0.9;
 }
 
 .empty {

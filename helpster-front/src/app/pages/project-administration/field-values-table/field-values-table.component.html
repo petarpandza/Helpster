@@ -195,18 +195,24 @@
           <td>{{ v.fieldName }}</td>
           <td class="col-actions">
             <div class="actions">
-              <button type="button" class="secondary" (click)="editValue(v)">
+              <button
+                type="button"
+                class="icon-btn icon-btn--secondary"
+                title="Edit"
+                aria-label="Edit"
+                (click)="editValue(v)"
+              >
                 <span class="material-symbols-outlined">edit</span>
-                Edit
               </button>
               <button
                 type="button"
-                class="danger"
+                class="icon-btn icon-btn--danger"
                 [disabled]="deletingIds.has(v.id!) || v.inUse"
+                [title]="v.inUse ? 'Value is in use' : deletingIds.has(v.id!) ? 'Deleting…' : 'Delete'"
+                [attr.aria-label]="v.inUse ? 'Value is in use' : 'Delete'"
                 (click)="deleteValue(v)"
               >
                 <span class="material-symbols-outlined">delete</span>
-                {{ deletingIds.has(v.id!) ? 'Deleting…' : 'Delete' }}
               </button>
             </div>
           </td>

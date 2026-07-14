@@ -33,19 +33,19 @@
               <button
                 *ngIf="canManageProjectAssignments"
                 type="button"
-                class="icon-action"
+                class="icon-btn icon-btn--secondary"
                 (click)="openAssignProjects(u)"
-                matTooltip="Assign projects"
+                title="Assign projects"
                 aria-label="Assign projects"
               >
                 <span class="material-symbols-outlined">folder_shared</span>
               </button>
               <button
                 type="button"
-                class="icon-action icon-action--danger"
+                class="icon-btn icon-btn--danger"
                 [disabled]="deletingIds.has(u.id!)"
                 (click)="deleteUser(u)"
-                [matTooltip]="deletingIds.has(u.id!) ? 'Deleting…' : 'Delete user'"
+                [title]="deletingIds.has(u.id!) ? 'Deleting…' : 'Delete user'"
                 aria-label="Delete user"
               >
                 <span class="material-symbols-outlined">delete</span>

@@ -15,6 +15,7 @@ export class TicketsListTabComponent {
   @Input() totalCount = 0;
   @Input() pageIndex = 0;
   @Input() pageSize = 25;
+  @Input() showProjectColumn = true;
   @Input() sort: TicketSort = {
     field: TicketSort.FieldEnum.CreatedAt,
     direction: TicketSort.DirectionEnum.Desc,
