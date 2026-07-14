@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProjectResponse } from '../../../core/api/v1/model/projectResponse';
@@ -9,6 +9,7 @@ import { UserFunctionOnProjectResponse } from '../../../core/api/v1/model/userFu
 import { UserFunctionOnProjectRequest } from '../../../core/api/v1/model/userFunctionOnProjectRequest';
 import { CodebookService } from '../../../services/codebook.service';
 import { NotificationService } from '../../../services/notification.service';
+import { ProjectService } from '../../../services/project.service';
 import { UserService } from '../../../services/user.service';
 
 export interface FunctionCheckbox {
@@ -23,13 +24,14 @@ export interface FunctionCheckbox {
   templateUrl: './user-functions-tab.component.html',
   styleUrl: './user-functions-tab.component.scss',
 })
-export class UserFunctionsTabComponent implements OnInit, OnChanges {
+export class UserFunctionsTabComponent implements OnInit {
   private readonly codebookService = inject(CodebookService);
+  private readonly projectService = inject(ProjectService);
   private readonly userService = inject(UserService);
   private readonly notification = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
 
-  @Input() projects: ProjectResponse[] = [];
+  projects: ProjectResponse[] = [];
 
   selectedProjectId: number | null = null;
 
@@ -48,13 +50,17 @@ export class UserFunctionsTabComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.loadAllFunctions();
-    this.autoSelectSingleProject();
+    this.loadProjects();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['projects']) {
-      this.autoSelectSingleProject();
-    }
+  private loadProjects(): void {
+    this.projectService
+      .getAllocatedProjects()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((projects) => {
+        this.projects = projects;
+        this.autoSelectSingleProject();
+      });
   }
 
   onProjectChange(): void {

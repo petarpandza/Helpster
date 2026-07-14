@@ -5,36 +5,34 @@
   </header>
 
   <div class="tabs">
-    <button
+    <a
       class="tab"
-      [class.active]="activeTab === 'createUser'"
-      (click)="activeTab = 'createUser'"
+      routerLink="create"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
     >
       <span class="material-symbols-outlined tab__icon">person_add</span>
       Create user
-    </button>
-    <button
+    </a>
+    <a
       class="tab"
-      [class.active]="activeTab === 'userList'"
-      (click)="activeTab = 'userList'"
+      routerLink="list"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
     >
       <span class="material-symbols-outlined tab__icon">group</span>
       User list
-    </button>
-    <button
+    </a>
+    <a
       class="tab"
-      [class.active]="activeTab === 'userFunctions'"
-      (click)="activeTab = 'userFunctions'"
+      routerLink="userFunctions"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
     >
       <span class="material-symbols-outlined tab__icon">admin_panel_settings</span>
       User functions
-    </button>
+    </a>
   </div>
 
-  <app-create-user-tab *ngIf="activeTab === 'createUser'"></app-create-user-tab>
-  <app-user-list-tab *ngIf="activeTab === 'userList'"></app-user-list-tab>
-  <app-user-functions-tab
-    *ngIf="activeTab === 'userFunctions'"
-    [projects]="projects"
-  ></app-user-functions-tab>
+  <router-outlet></router-outlet>
 </section>
