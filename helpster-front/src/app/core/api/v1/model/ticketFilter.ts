@@ -10,6 +10,10 @@
 
 
 export interface TicketFilter { 
+    /**
+     * Free-text string for filtering tickets
+     */
+    search?: string;
     statusIds?: Array<number>;
     createdAtStart?: string;
     createdAtEnd?: string;

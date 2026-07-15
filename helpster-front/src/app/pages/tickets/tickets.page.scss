@@ -56,7 +56,30 @@
 .filters__actions {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
   margin-left: auto;
+}
+
+.ticket-search {
+  display: flex;
+  align-items: center;
+}
+
+.ticket-search__control {
+  width: 220px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+}
+
+.ticket-search__control::placeholder {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.ticket-search__control::-webkit-search-cancel-button {
+  cursor: pointer;
 }
 
 .filter-project {

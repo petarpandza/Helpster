@@ -26,6 +26,19 @@
     </div>
 
     <div class="filters__actions" *ngIf="selectedProjectId && ticketStatuses.length">
+      <form class="ticket-search" (ngSubmit)="applySearch()">
+        <input
+          type="search"
+          class="ticket-search__control"
+          name="ticketSearch"
+          [(ngModel)]="searchTerm"
+          [disabled]="isLoadingTickets"
+          placeholder="Search tickets"
+          aria-label="Search tickets by title"
+          (input)="onSearchInput()"
+        />
+      </form>
+
       <button
         type="button"
         class="action-btn"

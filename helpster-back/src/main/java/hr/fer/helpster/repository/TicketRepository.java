@@ -225,6 +225,7 @@ public class TicketRepository extends AbstractRepository {
             int offset,
             int limit,
             TicketSort sort,
+            String search,
             List<Long> statusIds,
             OffsetDateTime createdAtStart,
             OffsetDateTime createdAtEnd,
@@ -237,6 +238,10 @@ public class TicketRepository extends AbstractRepository {
                 .addValue("limit", limit);
 
         StringBuilder whereClause = new StringBuilder(" WHERE t.project_id = :project_id ");
+        if (search != null && !search.isBlank()) {
+            whereClause.append(" AND t.title ILIKE :search ");
+            params.addValue("search", "%" + search.trim() + "%");
+        }
         if (statusIds != null && !statusIds.isEmpty()) {
             whereClause.append(" AND t.status_id IN (:status_ids) ");
             params.addValue("status_ids", statusIds);

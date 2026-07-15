@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TicketResponse, TicketFilter, TicketSort, TicketStatusResponse, ProjectResponse, UserResponse } from '../../core/api/v1';
@@ -63,7 +64,13 @@ interface TicketActionState {
 @Component({
   selector: 'app-tickets-page',
   standalone: true,
-  imports: [CommonModule, MatTooltipModule, TicketsListTabComponent, TicketsOverviewTabComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatTooltipModule,
+    TicketsListTabComponent,
+    TicketsOverviewTabComponent,
+  ],
   templateUrl: './tickets.page.html',
   styleUrl: './tickets.page.scss',
 })
@@ -96,6 +103,7 @@ export class TicketsPageComponent implements OnInit {
     direction: TicketSort.DirectionEnum.Desc,
   };
   filter: TicketFilter = {};
+  searchTerm = '';
   ticketStatuses: TicketStatusResponse[] = [];
   ticketCreators: UserResponse[] = [];
   ticketAgents: UserResponse[] = [];
@@ -197,6 +205,26 @@ export class TicketsPageComponent implements OnInit {
     this.sort = sort;
     this.pageIndex = 0;
     this.loadTickets();
+  }
+
+  applySearch(): void {
+    const search = this.searchTerm.trim();
+    this.filter = { ...this.filter };
+
+    if (search) {
+      this.filter.search = search;
+    } else {
+      delete this.filter.search;
+    }
+
+    this.pageIndex = 0;
+    this.loadTickets();
+  }
+
+  onSearchInput(): void {
+    if (!this.searchTerm.trim() && this.filter.search?.trim()) {
+      this.applySearch();
+    }
   }
 
   onOverviewTicketSelected(ticket: TicketResponse | null): void {
@@ -328,6 +356,11 @@ export class TicketsPageComponent implements OnInit {
 
   private buildTicketFilter(result: TicketFiltersModalResult): TicketFilter {
     const filter: TicketFilter = {};
+    const search = this.searchTerm.trim();
+
+    if (search) {
+      filter.search = search;
+    }
 
     if (result.statusIds.length) {
       filter.statusIds = result.statusIds;
@@ -354,7 +387,8 @@ export class TicketsPageComponent implements OnInit {
       !!filter.createdAtStart ||
       !!filter.createdAtEnd ||
       (filter.clientIds?.length ?? 0) > 0 ||
-      (filter.agentIds?.length ?? 0) > 0
+      (filter.agentIds?.length ?? 0) > 0 ||
+      !!filter.search?.trim()
     );
   }
 
@@ -404,6 +438,7 @@ export class TicketsPageComponent implements OnInit {
     this.pageIndex = 0;
     if (projectChanged) {
       this.filter = {};
+      this.searchTerm = '';
       this.ticketCreators = [];
       this.ticketAgents = [];
     }

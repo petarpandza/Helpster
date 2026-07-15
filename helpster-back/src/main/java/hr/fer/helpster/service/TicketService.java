@@ -121,11 +121,15 @@ public class TicketService extends AbstractService {
 
         TicketFilter filter = request.getFilter();
         List<Long> statusIds = null;
+        String search = null;
         OffsetDateTime createdAtStart = null;
         OffsetDateTime createdAtEnd = null;
         List<Long> clientIds = null;
         List<Long> agentIds = null;
         if (filter != null) {
+            if (filter.getSearch() != null && !filter.getSearch().isBlank()) {
+                search = filter.getSearch().trim();
+            }
             if (filter.getStatusIds() != null && !filter.getStatusIds().isEmpty()) {
                 statusIds = filter.getStatusIds();
             }
@@ -144,6 +148,7 @@ public class TicketService extends AbstractService {
                 offset,
                 limit,
                 request.getSort(),
+                search,
                 statusIds,
                 createdAtStart,
                 createdAtEnd,

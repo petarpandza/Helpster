@@ -245,6 +245,9 @@ components:
     TicketFilter:
       type: object
       properties:
+        search:
+          type: string
+          description: Free-text string for filtering tickets
         statusIds:
           type: array
           items:
