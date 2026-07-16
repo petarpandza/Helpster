@@ -163,10 +163,10 @@ public class UserService extends AbstractService {
 
         long currentUserId = getAuthUser().getId();
         for (Long projectId : toAssign) {
-            ensureUserAdminOnProject(currentUserId, projectId, true);
+            ensureUserAdminOnProject(currentUserId, projectId, "assign users to");
         }
         for (Long projectId : toUnassign) {
-            ensureUserAdminOnProject(currentUserId, projectId, false);
+            ensureUserAdminOnProject(currentUserId, projectId, "unassign users from");
         }
 
         userRepository.assignUserToProjects(targetUserId, toAssign);
@@ -179,6 +179,25 @@ public class UserService extends AbstractService {
     public List<UserFunctionOnProjectResponse> setUserFunctionsForUser(long userId, List<UserFunctionOnProjectRequest> requests) {
         if (requests == null || requests.isEmpty()) {
             return getUserFunctionsForUser(userId);
+        }
+
+        try {
+            userRepository.getUserById(userId);
+        } catch (EmptyResultDataAccessException e) {
+            throw new IllegalArgumentException("User not found");
+        }
+
+        long currentUserId = getAuthUser().getId();
+        Set<Long> projectIds = new HashSet<>();
+        for (UserFunctionOnProjectRequest req : requests) {
+            if (req.getProjectId() == null || req.getProjectId() <= 0) {
+                throw new IllegalArgumentException("projectId is required.");
+            }
+            projectIds.add(req.getProjectId());
+        }
+        projectRepository.ensureAllProjectsExist(projectIds);
+        for (Long projectId : projectIds) {
+            ensureUserAdminOnProject(currentUserId, projectId, "manage user functions on");
         }
 
         List<SqlParameterSource> batchParams = requests.stream()
@@ -194,14 +213,13 @@ public class UserService extends AbstractService {
         return getUserFunctionsForUser(userId);
     }
 
-    private void ensureUserAdminOnProject(long currentUserId, long projectId, boolean assign) {
+    private void ensureUserAdminOnProject(long currentUserId, long projectId, String action) {
         boolean hasUserAdmin = hasFunctionOnProject(
                 currentUserId,
                 HelpsterConstants.FUNCTION_USER_ADMIN,
                 projectId
         );
         if (!hasUserAdmin) {
-            String action = assign ? "assign users to" : "unassign users from";
             throw new IllegalArgumentException(
                     "You do not have permission to " + action + " project " + projectId + ".");
         }
