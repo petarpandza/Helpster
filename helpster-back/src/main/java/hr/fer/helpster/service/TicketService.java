@@ -164,6 +164,19 @@ public class TicketService extends AbstractService {
                 .totalCount(page.totalCount());
     }
 
+    public TicketResponse getTicket(Long ticketId) {
+        long userId = getAuthUser().getId();
+        TicketResponse ticket;
+        try {
+            ticket = ticketRepository.getTicketById(ticketId);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Ticket not found.");
+        }
+
+        ensureCurrentUserAllocatedToProject(userId, ticket.getProjectId());
+        return withFieldValues(ticket);
+    }
+
     @Transactional
     public TicketResponse assignAgent(AssignAgentRequest request) {
         long currentUserId = getAuthUser().getId();

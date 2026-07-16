@@ -34,6 +34,12 @@ public class TicketController implements TicketApi {
     }
 
     @Override
+    public ResponseEntity<TicketResponse> getTicket(Long ticketId) {
+        TicketValidator.validateTicketId(ticketId);
+        return ResponseEntity.ok(ticketService.getTicket(ticketId));
+    }
+
+    @Override
     public ResponseEntity<TicketResponse> assignAgent(AssignAgentRequest assignAgentRequest) {
         TicketValidator.validateAssignAgent(assignAgentRequest);
         return ResponseEntity.ok(ticketService.assignAgent(assignAgentRequest));

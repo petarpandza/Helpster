@@ -101,6 +101,11 @@ public class TicketValidator {
             throw new IllegalArgumentException("ticketId is required.");
     }
 
+    public static void validateTicketId(Long ticketId) {
+        if (ticketId == null || ticketId <= 0)
+            throw new IllegalArgumentException("ticketId is required.");
+    }
+
     public static void validateGetTickets(GetTicketsRequest request) {
         if (request == null)
             throw new IllegalArgumentException("Request is required.");

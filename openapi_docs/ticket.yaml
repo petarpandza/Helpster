@@ -38,6 +38,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/GetTicketsResponse"
 
+  getTicket/{ticketId}:
+    get:
+      tags: [ticket]
+      operationId: getTicket
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Ticket by id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+        "404":
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: "./openapi.yaml#/components/schemas/ErrorResponse"
+
   assignAgent:
     post:
       tags: [ticket]

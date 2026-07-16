@@ -1,8 +1,10 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TicketResponse, TicketFilter, TicketSort, TicketStatusResponse, ProjectResponse, UserResponse } from '../../core/api/v1';
 import { TicketService } from '../../services/ticket.service';
 import { NotificationService } from '../../services/notification.service';
@@ -83,6 +85,9 @@ export class TicketsPageComponent implements OnInit {
   private readonly projectService = inject(ProjectService);
   private readonly userService = inject(UserService);
   private readonly dialog = inject(MatDialog);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   @ViewChild(TicketsOverviewTabComponent)
   private readonly overviewTabComponent?: TicketsOverviewTabComponent;
 
@@ -128,8 +133,12 @@ export class TicketsPageComponent implements OnInit {
     printTicket: { icon: 'print', label: 'Print ticket' },
   };
   actionStates: Record<TicketActionKey, TicketActionState> = this.createDefaultActionStates();
+  private pendingRouteTicketId: number | null = null;
+  private loadedRouteTicketId: number | null = null;
+  private routeSelectionTicketId: number | null = null;
 
   ngOnInit(): void {
+    this.watchRoute();
     this.loadTicketStatuses();
     this.loadProjects();
   }
@@ -140,6 +149,62 @@ export class TicketsPageComponent implements OnInit {
 
   get hasActiveFilters(): boolean {
     return this.hasAnyFilter(this.filter);
+  }
+
+  private watchRoute(): void {
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const view = this.parseViewParam(params.get('view'));
+        if (!view) {
+          void this.router.navigate(['/tickets', 'list'], { replaceUrl: true });
+          return;
+        }
+        this.activeView = view;
+      });
+
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const ticketId = this.parseTicketIdParam(params.get('ticketId'));
+        this.pendingRouteTicketId = ticketId;
+
+        if (ticketId === null) {
+          this.loadedRouteTicketId = null;
+          this.routeSelectionTicketId = null;
+          return;
+        }
+
+        if (this.route.snapshot.paramMap.get('view') !== 'overview') {
+          void this.router.navigate(['/tickets', 'overview'], {
+            queryParams: { ticketId },
+            replaceUrl: true,
+          });
+        }
+
+        this.activeView = 'overview';
+        if (ticketId === this.selectedOverviewTicket?.id) {
+          this.loadedRouteTicketId = ticketId;
+          this.routeSelectionTicketId = null;
+          return;
+        }
+        this.routeSelectionTicketId = ticketId;
+        if (this.projects.length && this.loadedRouteTicketId !== ticketId) {
+          this.loadTicketFromRoute(ticketId);
+        }
+      });
+  }
+
+  private parseViewParam(view: string | null): TicketsView | null {
+    return view === 'list' || view === 'overview' ? view : null;
+  }
+
+  private parseTicketIdParam(value: string | null): number | null {
+    if (!value) {
+      return null;
+    }
+    const ticketId = Number(value);
+    return Number.isInteger(ticketId) && ticketId > 0 ? ticketId : null;
   }
 
   openFiltersModal(): void {
@@ -194,6 +259,11 @@ export class TicketsPageComponent implements OnInit {
 
   setActiveView(view: TicketsView): void {
     this.activeView = view;
+    const queryParams =
+      view === 'overview' && this.selectedOverviewTicket?.id
+        ? { ticketId: this.selectedOverviewTicket.id }
+        : {};
+    void this.router.navigate(['/tickets', view], { queryParams });
   }
 
   onPageChange(pageIndex: number): void {
@@ -228,8 +298,20 @@ export class TicketsPageComponent implements OnInit {
   }
 
   onOverviewTicketSelected(ticket: TicketResponse | null): void {
+    if (
+      this.routeSelectionTicketId !== null &&
+      ticket?.id !== this.routeSelectionTicketId
+    ) {
+      return;
+    }
+
+    if (ticket?.id === this.routeSelectionTicketId) {
+      this.routeSelectionTicketId = null;
+    }
+
     this.selectedOverviewTicket = ticket;
     this.updateActionStates(ticket);
+    this.updateOverviewTicketUrl(ticket);
   }
 
   onOverviewTicketUpdated(updated: TicketResponse): void {
@@ -410,17 +492,17 @@ export class TicketsPageComponent implements OnInit {
         this.isLoadingProjects = false;
         this.showProjectDropdown = this.projects.length >= 2;
 
+        if (this.pendingRouteTicketId !== null) {
+          this.loadTicketFromRoute(this.pendingRouteTicketId);
+          return;
+        }
+
         if (this.projects.length === 1) {
           this.selectProject(this.projects[0].id!);
           return;
         }
 
-        this.selectedProjectId = null;
-        this.selectedProject = undefined;
-        this.tickets = [];
-        this.totalCount = 0;
-        this.selectedOverviewTicket = null;
-        this.actionStates = this.createDefaultActionStates();
+        this.clearProjectSelection();
       },
       error: (err: any) => {
         this.notificationService.error(
@@ -431,7 +513,7 @@ export class TicketsPageComponent implements OnInit {
     });
   }
 
-  private selectProject(projectId: number): void {
+  private selectProject(projectId: number, keepSelectedTicket = false): void {
     const projectChanged = this.selectedProjectId !== projectId;
     this.selectedProjectId = projectId;
     this.selectedProject = this.projects.find((project) => project.id === projectId);
@@ -441,6 +523,14 @@ export class TicketsPageComponent implements OnInit {
       this.searchTerm = '';
       this.ticketCreators = [];
       this.ticketAgents = [];
+      if (!keepSelectedTicket) {
+        this.pendingRouteTicketId = null;
+        this.loadedRouteTicketId = null;
+        this.routeSelectionTicketId = null;
+        this.selectedOverviewTicket = null;
+        this.actionStates = this.createDefaultActionStates();
+        this.updateOverviewTicketUrl(null);
+      }
     }
     this.loadFilterUsers(projectId);
     this.loadTickets();
@@ -465,7 +555,17 @@ export class TicketsPageComponent implements OnInit {
         this.tickets = response.tickets ?? [];
         this.totalCount = response.totalCount ?? this.tickets.length;
         this.isLoadingTickets = false;
-        if (!this.tickets.length) {
+
+        const selectedId = this.selectedOverviewTicket?.id;
+        if (selectedId !== null && selectedId !== undefined) {
+          const selectedTicketOnPage = this.tickets.find((ticket) => ticket.id === selectedId);
+          if (selectedTicketOnPage) {
+            this.selectedOverviewTicket = selectedTicketOnPage;
+            this.updateActionStates(selectedTicketOnPage);
+          }
+        }
+
+        if (!this.tickets.length && !this.selectedOverviewTicket) {
           this.selectedOverviewTicket = null;
           this.actionStates = this.createDefaultActionStates();
         }
@@ -476,6 +576,89 @@ export class TicketsPageComponent implements OnInit {
         this.notificationService.error(errorMessage);
         this.isLoadingTickets = false;
       },
+    });
+  }
+
+  private loadTicketFromRoute(ticketId: number): void {
+    this.loadedRouteTicketId = ticketId;
+    this.routeSelectionTicketId = ticketId;
+    this.isLoadingTickets = true;
+
+    this.ticketService.getTicket(ticketId).subscribe({
+      next: (ticket) => {
+        if (this.pendingRouteTicketId !== ticketId) {
+          return;
+        }
+
+        const projectId = ticket.projectId;
+        if (projectId === null || projectId === undefined) {
+          this.isLoadingTickets = false;
+          this.routeSelectionTicketId = null;
+          this.notificationService.error('Ticket link is missing project information.');
+          this.selectDefaultProject();
+          return;
+        }
+
+        const project = this.projects.find((p) => p.id === projectId);
+        if (!project) {
+          this.isLoadingTickets = false;
+          this.routeSelectionTicketId = null;
+          this.notificationService.error('Ticket is not available in your allocated projects.');
+          this.selectDefaultProject();
+          return;
+        }
+
+        this.selectedOverviewTicket = ticket;
+        this.updateActionStates(ticket);
+        this.isLoadingTickets = false;
+        this.selectProject(projectId, true);
+      },
+      error: (err: any) => {
+        if (this.pendingRouteTicketId !== ticketId) {
+          return;
+        }
+
+        this.loadedRouteTicketId = null;
+        this.routeSelectionTicketId = null;
+        this.isLoadingTickets = false;
+        const errorMessage =
+          err?.error?.message ?? err?.message ?? 'Failed to load ticket from link.';
+        this.notificationService.error(errorMessage);
+        this.selectDefaultProject();
+      },
+    });
+  }
+
+  private selectDefaultProject(): void {
+    if (this.projects.length === 1 && this.projects[0].id) {
+      this.selectProject(this.projects[0].id);
+      return;
+    }
+
+    this.clearProjectSelection();
+  }
+
+  private clearProjectSelection(): void {
+    this.selectedProjectId = null;
+    this.selectedProject = undefined;
+    this.tickets = [];
+    this.totalCount = 0;
+    this.selectedOverviewTicket = null;
+    this.ticketCreators = [];
+    this.ticketAgents = [];
+    this.actionStates = this.createDefaultActionStates();
+  }
+
+  private updateOverviewTicketUrl(ticket: TicketResponse | null): void {
+    if (this.activeView !== 'overview') {
+      return;
+    }
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { ticketId: ticket?.id ?? null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 

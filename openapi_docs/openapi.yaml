@@ -31,6 +31,8 @@ paths:
     $ref: "ticket.yaml#/paths/createTicket"
   /ticket/getTickets:
     $ref: "ticket.yaml#/paths/getTickets"
+  /ticket/getTicket/{ticketId}:
+    $ref: "ticket.yaml#/paths/getTicket~1{ticketId}"
   /ticket/assignAgent:
     $ref: "ticket.yaml#/paths/assignAgent"
   /ticket/sendToDevelopment:

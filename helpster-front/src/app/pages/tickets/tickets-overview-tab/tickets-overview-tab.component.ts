@@ -35,6 +35,7 @@ export class TicketsOverviewTabComponent implements OnChanges {
   @Input() totalCount = 0;
   @Input() pageIndex = 0;
   @Input() pageSize = 25;
+  @Input() focusedTicket: TicketResponse | null = null;
   @Output() pageChange = new EventEmitter<number>();
   @Output() selectedTicketChange = new EventEmitter<TicketResponse | null>();
   @Output() ticketUpdated = new EventEmitter<TicketResponse>();
@@ -47,9 +48,11 @@ export class TicketsOverviewTabComponent implements OnChanges {
     if (this.selectedTicketId === null) {
       return null;
     }
-    return (
-      this.tickets.find((ticket) => ticket.id === this.selectedTicketId) ?? null
-    );
+    const pageTicket = this.tickets.find((ticket) => ticket.id === this.selectedTicketId);
+    if (pageTicket) {
+      return pageTicket;
+    }
+    return this.focusedTicket?.id === this.selectedTicketId ? this.focusedTicket : null;
   }
 
   private updateProjectForSelectedTicket(): void {
@@ -68,11 +71,23 @@ export class TicketsOverviewTabComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (this.selectFocusedTicket()) {
+      return;
+    }
+
     if (!changes['tickets']) {
       return;
     }
 
     if (!this.tickets.length) {
+      if (this.focusedTicket?.id !== null && this.focusedTicket?.id !== undefined) {
+        this.selectedTicketId = this.focusedTicket.id;
+        this.updateProjectForSelectedTicket();
+        this.selectedTicketChange.emit(this.selectedTicket);
+        this.loadArticlesForSelectedTicket();
+        return;
+      }
+
       this.selectedTicketId = null;
       this.articles = [];
       this.isLoadingArticles = false;
@@ -86,6 +101,13 @@ export class TicketsOverviewTabComponent implements OnChanges {
     );
 
     if (!selectedTicketStillExists) {
+      if (this.focusedTicket?.id === this.selectedTicketId) {
+        this.updateProjectForSelectedTicket();
+        this.selectedTicketChange.emit(this.selectedTicket);
+        this.loadArticlesForSelectedTicket();
+        return;
+      }
+
       this.selectedTicketId = this.tickets[0].id ?? null;
       this.updateProjectForSelectedTicket();
       this.selectedTicketChange.emit(this.selectedTicket);
@@ -96,6 +118,22 @@ export class TicketsOverviewTabComponent implements OnChanges {
     this.updateProjectForSelectedTicket();
     this.selectedTicketChange.emit(this.selectedTicket);
     this.loadArticlesForSelectedTicket();
+  }
+
+  private selectFocusedTicket(): boolean {
+    if (this.focusedTicket?.id === null || this.focusedTicket?.id === undefined) {
+      return false;
+    }
+
+    if (this.focusedTicket.id === this.selectedTicketId) {
+      return false;
+    }
+
+    this.selectedTicketId = this.focusedTicket.id;
+    this.updateProjectForSelectedTicket();
+    this.selectedTicketChange.emit(this.selectedTicket);
+    this.loadArticlesForSelectedTicket();
+    return true;
   }
 
   selectTicket(ticket: TicketResponse): void {

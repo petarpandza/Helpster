@@ -11,8 +11,6 @@ import { ProjectListTabComponent } from './pages/project-administration/project-
 import { ProjectFieldValuesTabComponent } from './pages/project-administration/project-field-values-tab/project-field-values-tab.component';
 import { AnswerTemplatesTabComponent } from './pages/project-administration/answer-templates-tab/answer-templates-tab.component';
 import { TicketsPageComponent } from './pages/tickets/tickets.page';
-import { TicketsListTabComponent } from './pages/tickets/tickets-list-tab/tickets-list-tab.component';
-import { TicketsOverviewTabComponent } from './pages/tickets/tickets-overview-tab/tickets-overview-tab.component';
 import { StatisticsPageComponent } from './pages/statistics/statistics.page';
 import { ReportsPageComponent } from './pages/reports/reports.page';
 
@@ -26,21 +24,13 @@ export const routes: Routes = [
   },
   {
     path: 'tickets',
+    pathMatch: 'full',
+    redirectTo: '/tickets/list',
+  },
+  {
+    path: 'tickets/:view',
     component: TicketsPageComponent,
     title: 'Tickets',
-    children: [
-      { path: '', pathMatch: 'full', redirectTo: 'list' },
-      {
-        path: 'list',
-        component: TicketsListTabComponent,
-        title: 'Ticket List',
-      },
-      {
-        path: 'overview',
-        component: TicketsOverviewTabComponent,
-        title: 'Ticket Overview',
-      },
-    ],
   },
 
   {

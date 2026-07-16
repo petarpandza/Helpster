@@ -28,6 +28,10 @@ export class TicketService {
     return this.api.getTickets(query);
   }
 
+  getTicket(ticketId: number): Observable<TicketResponse> {
+    return this.api.getTicket(ticketId);
+  }
+
   assignAgent(request: AssignAgentRequest): Observable<TicketResponse> {
     return this.api.assignAgent(request);
   }
