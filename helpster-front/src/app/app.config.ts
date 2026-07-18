@@ -22,6 +22,7 @@ export const authCodeFlowConfig: AuthConfig = {
   responseType: 'code',
   scope: 'openid profile email',
   showDebugInformation: true,
+  preserveRequestedRoute: true,
 };
 
 function initializeOAuth(oauthService: OAuthService): Promise<void> {
