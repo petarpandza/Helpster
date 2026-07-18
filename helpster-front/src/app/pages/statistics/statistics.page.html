@@ -43,11 +43,6 @@
       </select>
     </label>
 
-    <div class="filter-control filter-control--readonly" *ngIf="!showProjectDropdown && selectedProject">
-      <span class="filter-control__label">Project</span>
-      <span>{{ selectedProject.shortName }} - {{ selectedProject.longName }}</span>
-    </div>
-
     <label class="filter-control">
       <span class="filter-control__label">Start date</span>
       <input
@@ -81,10 +76,6 @@
 
   <div class="status" *ngIf="!isLoadingProjects && visibleProjects.length === 0 && (canViewMyStatistics || canViewProjectStatistics)">
     <div class="status__muted">No projects are available for this statistics view.</div>
-  </div>
-
-  <div class="status" *ngIf="hiddenAgentGraphsMessage">
-    <div class="status__muted">{{ hiddenAgentGraphsMessage }}</div>
   </div>
 
   <div class="summary" *ngIf="hasSelectedProject">

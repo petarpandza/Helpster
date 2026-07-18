@@ -129,13 +129,6 @@ export class StatisticsPageComponent implements OnInit {
     return this.activeView === 'project' && this.isAgentOnSelectedProject;
   }
 
-  get hiddenAgentGraphsMessage(): string | null {
-    if (!this.hasSelectedProject || this.isAgentOnSelectedProject) {
-      return null;
-    }
-    return 'Agent workload and creator rankings are hidden for non-agent project roles.';
-  }
-
   get totalWorklogLabel(): string {
     return this.formatWorklogDuration(this.totalWorklogMinutes);
   }
