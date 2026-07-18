@@ -99,6 +99,8 @@ paths:
   # ── Reports ──
   /reports/exportTicketRegister:
     $ref: "reports.yaml#/paths/exportTicketRegister"
+  /reports/exportAgentWorkload:
+    $ref: "reports.yaml#/paths/exportAgentWorkload"
 
   # ── User ──
   /user/checkUnique:

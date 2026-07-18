@@ -4,7 +4,7 @@ import hr.fer.helpster.models.ReportRequest;
 
 public class ReportsValidator {
 
-    public static void validateTicketRegisterRequest(ReportRequest request) {
+    public static void validateReportRequest(ReportRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Request is required.");
         }
@@ -12,7 +12,7 @@ public class ReportsValidator {
             throw new IllegalArgumentException("projectId is required.");
         }
         if (request.getUserId() != null) {
-            throw new IllegalArgumentException("Ticket register reports are project based.");
+            throw new IllegalArgumentException("Reports are project based.");
         }
         if (request.getStartDate() == null) {
             throw new IllegalArgumentException("startDate is required.");
@@ -23,5 +23,9 @@ public class ReportsValidator {
         if (request.getStartDate().isAfter(request.getEndDate())) {
             throw new IllegalArgumentException("startDate must be before endDate.");
         }
+    }
+
+    public static void validateTicketRegisterRequest(ReportRequest request) {
+        validateReportRequest(request);
     }
 }

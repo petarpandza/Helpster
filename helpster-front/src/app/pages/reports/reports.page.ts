@@ -1,6 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import { ProjectResponse, ReportRequest } from '../../core/api/v1';
 import { AccessRightsService } from '../../services/access-rights.service';
@@ -9,12 +10,14 @@ import { NotificationService } from '../../services/notification.service';
 import { ProjectService } from '../../services/project.service';
 import { ReportsService } from '../../services/reports.service';
 
-type ReportType = 'ticketRegister';
+type ReportType = 'ticketRegister' | 'agentWorkload';
 
 interface ReportTypeOption {
   value: ReportType;
   label: string;
   description: string;
+  functionId: number;
+  filenamePrefix: string;
 }
 
 @Component({
@@ -30,11 +33,21 @@ export class ReportsPageComponent implements OnInit {
   private readonly projectService = inject(ProjectService);
   private readonly reportsService = inject(ReportsService);
 
-  readonly reportTypes: ReportTypeOption[] = [
+  private readonly allReportTypes: ReportTypeOption[] = [
     {
       value: 'ticketRegister',
       label: 'Ticket register',
       description: 'Excel report listing tickets created in the selected date range.',
+      functionId: HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
+      filenamePrefix: 'ticket-register',
+    },
+    {
+      value: 'agentWorkload',
+      label: 'Agent workload detail',
+      description:
+        'Excel report of assigned tickets by agent: tickets handled, worklog minutes (including zero), averages, and status breakdown.',
+      functionId: HelpsterConstants.FUNCTION_AGENT_WORKLOAD_REPORT,
+      filenamePrefix: 'agent-workload',
     },
   ];
 
@@ -54,6 +67,18 @@ export class ReportsPageComponent implements OnInit {
     this.loadProjects();
   }
 
+  get reportTypes(): ReportTypeOption[] {
+    if (this.selectedProjectId == null) {
+      return this.allReportTypes.filter((type) =>
+        this.accessRightsService.hasFunctionOnAnyProject(type.functionId),
+      );
+    }
+
+    return this.allReportTypes.filter((type) =>
+      this.accessRightsService.hasFunctionOnProject(type.functionId, this.selectedProjectId!),
+    );
+  }
+
   get projectSelectValue(): string {
     return this.selectedProjectId != null ? String(this.selectedProjectId) : '';
   }
@@ -62,16 +87,15 @@ export class ReportsPageComponent implements OnInit {
     return this.projects.filter(
       (project) =>
         project.id != null &&
-        this.accessRightsService.hasFunctionOnProject(
-          HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
-          project.id,
+        this.allReportTypes.some((type) =>
+          this.accessRightsService.hasFunctionOnProject(type.functionId, project.id!),
         ),
     );
   }
 
   get canCreateReports(): boolean {
-    return this.accessRightsService.hasFunctionOnAnyProject(
-      HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
+    return this.allReportTypes.some((type) =>
+      this.accessRightsService.hasFunctionOnAnyProject(type.functionId),
     );
   }
 
@@ -99,7 +123,7 @@ export class ReportsPageComponent implements OnInit {
 
   onReportTypeChange(event: Event): void {
     const value = (event.target as HTMLSelectElement | null)?.value as ReportType;
-    if (value !== 'ticketRegister') {
+    if (!this.reportTypes.some((type) => type.value === value)) {
       return;
     }
     this.selectedReportType = value;
@@ -111,21 +135,36 @@ export class ReportsPageComponent implements OnInit {
       return;
     }
 
+    const reportType = this.reportTypes.find((type) => type.value === this.selectedReportType);
+    if (!reportType) {
+      this.notificationService.warn('Selected report type is not available.');
+      return;
+    }
+
     this.isGenerating = true;
 
-    this.reportsService
-      .exportTicketRegister(request)
+    this.exportForType(reportType.value, request)
       .pipe(finalize(() => {
         this.isGenerating = false;
       }))
       .subscribe({
         next: (response) => {
-          void this.handleExportResponse(response);
+          void this.handleExportResponse(response, reportType.filenamePrefix);
         },
         error: (err: unknown) => {
           void this.handleExportError(err);
         },
       });
+  }
+
+  private exportForType(
+    type: ReportType,
+    request: ReportRequest,
+  ): Observable<HttpResponse<Blob>> {
+    if (type === 'agentWorkload') {
+      return this.reportsService.exportAgentWorkload(request);
+    }
+    return this.reportsService.exportTicketRegister(request);
   }
 
   private loadProjects(): void {
@@ -159,6 +198,17 @@ export class ReportsPageComponent implements OnInit {
   private selectProject(projectId: number): void {
     this.selectedProjectId = projectId;
     this.selectedProject = this.projects.find((project) => project.id === projectId);
+    this.ensureSelectedReportTypeIsAvailable();
+  }
+
+  private ensureSelectedReportTypeIsAvailable(): void {
+    const available = this.reportTypes;
+    if (!available.length) {
+      return;
+    }
+    if (!available.some((type) => type.value === this.selectedReportType)) {
+      this.selectedReportType = available[0].value;
+    }
   }
 
   private buildRequest(): ReportRequest | null {
@@ -179,7 +229,10 @@ export class ReportsPageComponent implements OnInit {
     };
   }
 
-  private async handleExportResponse(response: HttpResponse<Blob>): Promise<void> {
+  private async handleExportResponse(
+    response: HttpResponse<Blob>,
+    filenamePrefix: string,
+  ): Promise<void> {
     const blob = response.body;
     if (!blob) {
       this.notificationService.error('Report file was empty.');
@@ -192,7 +245,7 @@ export class ReportsPageComponent implements OnInit {
       return;
     }
 
-    const fallbackFilename = `ticket-register-${this.selectedProject?.shortName ?? 'project'}-${this.startDateInput}-${this.endDateInput}.xlsx`;
+    const fallbackFilename = `${filenamePrefix}-${this.selectedProject?.shortName ?? 'project'}-${this.startDateInput}-${this.endDateInput}.xlsx`;
     const filename = this.filenameFromDisposition(response.headers.get('Content-Disposition')) ?? fallbackFilename;
     this.downloadBlob(blob, filename);
     this.notificationService.success('Report downloaded.');

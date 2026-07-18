@@ -60,8 +60,9 @@ export class NavbarComponent implements OnInit {
       icon: 'description',
       link: '/reports',
       visible: () =>
-        this.accessRightsService.hasFunctionOnAnyProject(
+        this.accessRightsService.hasAnyFunctionOnAnyProject(
           HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
+          HelpsterConstants.FUNCTION_AGENT_WORKLOAD_REPORT,
         ),
     },
     {

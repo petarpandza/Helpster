@@ -22,10 +22,18 @@ public class ReportsController implements ReportsApi {
 
     @Override
     public ResponseEntity<Resource> exportTicketRegister(ReportRequest request) {
-        ReportsValidator.validateTicketRegisterRequest(request);
-        ReportsService.ReportExport export = reportsService.exportTicketRegister(request);
-        ByteArrayResource resource = new ByteArrayResource(export.content());
+        ReportsValidator.validateReportRequest(request);
+        return toExcelResponse(reportsService.exportTicketRegister(request));
+    }
 
+    @Override
+    public ResponseEntity<Resource> exportAgentWorkload(ReportRequest request) {
+        ReportsValidator.validateReportRequest(request);
+        return toExcelResponse(reportsService.exportAgentWorkload(request));
+    }
+
+    private ResponseEntity<Resource> toExcelResponse(ReportsService.ReportExport export) {
+        ByteArrayResource resource = new ByteArrayResource(export.content());
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(export.contentType()))
                 .contentLength(export.content().length)

@@ -5,6 +5,9 @@ import hr.fer.helpster.models.ProjectFieldResponse;
 import hr.fer.helpster.models.ProjectResponse;
 import hr.fer.helpster.models.ReportRequest;
 import hr.fer.helpster.models.TicketStatusCount;
+import hr.fer.helpster.models.report.AgentWorkloadEntry;
+import hr.fer.helpster.models.report.AgentWorkloadReport;
+import hr.fer.helpster.models.report.AgentWorkloadStatusCount;
 import hr.fer.helpster.models.report.TicketRegisterEntry;
 import hr.fer.helpster.models.report.TicketRegisterReport;
 import hr.fer.helpster.repository.ProjectRepository;
@@ -47,7 +50,7 @@ public class ReportsService extends AbstractService {
 
     public ReportExport exportTicketRegister(ReportRequest request) {
         TicketRegisterReport report = buildTicketRegisterReport(request);
-        byte[] content = buildTicketRegisterWorkbook(report);
+        byte[] content = buildWorkbook("Ticket Register", ticketRegisterSheetXml(report));
 
         String filename = "ticket-register-%s-%s-%s.xlsx".formatted(
                 sanitizeFilename(report.getProjectShortName()),
@@ -58,9 +61,26 @@ public class ReportsService extends AbstractService {
         return new ReportExport(filename, EXCEL_CONTENT_TYPE, content);
     }
 
+    public ReportExport exportAgentWorkload(ReportRequest request) {
+        AgentWorkloadReport report = buildAgentWorkloadReport(request);
+        byte[] content = buildWorkbook("Agent Workload", agentWorkloadSheetXml(report));
+
+        String filename = "agent-workload-%s-%s-%s.xlsx".formatted(
+                sanitizeFilename(report.getProjectShortName()),
+                formatReportDate(report.getStartDate()),
+                formatReportDate(report.getEndDate())
+        );
+
+        return new ReportExport(filename, EXCEL_CONTENT_TYPE, content);
+    }
+
     private TicketRegisterReport buildTicketRegisterReport(ReportRequest request) {
-        ReportsValidator.validateTicketRegisterRequest(request);
-        ensureCanCreateTicketRegisterReport(request.getProjectId());
+        ReportsValidator.validateReportRequest(request);
+        ensureCanCreateReport(
+                request.getProjectId(),
+                HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
+                "You do not have permission to create ticket register reports on this project."
+        );
 
         long projectId = request.getProjectId();
         ProjectResponse project = projectRepository.getProjectById(projectId);
@@ -105,6 +125,50 @@ public class ReportsService extends AbstractService {
         return report;
     }
 
+    private AgentWorkloadReport buildAgentWorkloadReport(ReportRequest request) {
+        ReportsValidator.validateReportRequest(request);
+        ensureCanCreateReport(
+                request.getProjectId(),
+                HelpsterConstants.FUNCTION_AGENT_WORKLOAD_REPORT,
+                "You do not have permission to create agent workload reports on this project."
+        );
+
+        long projectId = request.getProjectId();
+        ProjectResponse project = projectRepository.getProjectById(projectId);
+        List<AgentWorkloadEntry> agents = reportsRepository.getAgentWorkloadDetail(
+                projectId,
+                request.getStartDate(),
+                request.getEndDate()
+        );
+        List<AgentWorkloadStatusCount> statusBreakdown = reportsRepository.getAgentWorkloadStatusBreakdown(
+                projectId,
+                request.getStartDate(),
+                request.getEndDate()
+        );
+
+        long totalTicketsHandled = agents.stream()
+                .mapToLong(agent -> agent.getTicketsHandled() != null ? agent.getTicketsHandled() : 0)
+                .sum();
+        long totalWorklogMinutes = agents.stream()
+                .mapToLong(agent -> agent.getTotalWorklogMinutes() != null ? agent.getTotalWorklogMinutes() : 0)
+                .sum();
+
+        AgentWorkloadReport report = new AgentWorkloadReport();
+        report.setProjectId(project.getId());
+        report.setProjectShortName(project.getShortName());
+        report.setProjectLongName(project.getLongName());
+        report.setStartDate(request.getStartDate());
+        report.setEndDate(request.getEndDate());
+        report.setGeneratedAt(OffsetDateTime.now(ZoneOffset.UTC).withNano(0));
+        report.setGeneratedByUsername(resolveGeneratedByUsername());
+        report.setTotalAgents((long) agents.size());
+        report.setTotalTicketsHandled(totalTicketsHandled);
+        report.setTotalWorklogMinutes(totalWorklogMinutes);
+        report.setAgents(agents);
+        report.setStatusBreakdown(statusBreakdown);
+        return report;
+    }
+
     private List<String> getFieldColumns(long projectId) {
         return projectRepository.getProjectFields(projectId).stream()
                 .map(ProjectFieldResponse::getName)
@@ -137,32 +201,28 @@ public class ReportsService extends AbstractService {
         return Objects.toString(getAuthUser().getName(), "");
     }
 
-    private void ensureCanCreateTicketRegisterReport(long projectId) {
+    private void ensureCanCreateReport(long projectId, long functionId, String message) {
         long currentUserId = getAuthUser().getId();
-        boolean hasFunction = userService.hasFunctionOnProject(
-                currentUserId,
-                HelpsterConstants.FUNCTION_TICKET_REGISTER_REPORT,
-                projectId
-        );
+        boolean hasFunction = userService.hasFunctionOnProject(currentUserId, functionId, projectId);
         if (!hasFunction) {
-            throw new AccessDeniedException("You do not have permission to create ticket register reports on this project.");
+            throw new AccessDeniedException(message);
         }
     }
 
-    private byte[] buildTicketRegisterWorkbook(TicketRegisterReport report) {
+    private byte[] buildWorkbook(String sheetName, String sheetXml) {
         try (ByteArrayOutputStream output = new ByteArrayOutputStream();
              ZipOutputStream zip = new ZipOutputStream(output, StandardCharsets.UTF_8)) {
 
             writeZipEntry(zip, "[Content_Types].xml", contentTypesXml());
             writeZipEntry(zip, "_rels/.rels", rootRelationshipsXml());
-            writeZipEntry(zip, "xl/workbook.xml", workbookXml());
+            writeZipEntry(zip, "xl/workbook.xml", workbookXml(sheetName));
             writeZipEntry(zip, "xl/_rels/workbook.xml.rels", workbookRelationshipsXml());
-            writeZipEntry(zip, "xl/worksheets/sheet1.xml", ticketRegisterSheetXml(report));
+            writeZipEntry(zip, "xl/worksheets/sheet1.xml", sheetXml);
 
             zip.finish();
             return output.toByteArray();
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to generate ticket register workbook.", e);
+            throw new IllegalStateException("Failed to generate report workbook.", e);
         }
     }
 
@@ -232,6 +292,67 @@ public class ReportsService extends AbstractService {
             appendRow(sheetData, row++, ticketRow.toArray(String[]::new));
         }
 
+        return worksheetXml(sheetData);
+    }
+
+    private String agentWorkloadSheetXml(AgentWorkloadReport report) {
+        StringBuilder sheetData = new StringBuilder();
+        int row = 1;
+        List<AgentWorkloadEntry> agents = report.getAgents() != null ? report.getAgents() : List.of();
+        List<AgentWorkloadStatusCount> statusBreakdown =
+                report.getStatusBreakdown() != null ? report.getStatusBreakdown() : List.of();
+
+        appendRow(sheetData, row++, "Agent Workload Detail");
+        appendRow(sheetData, row++, "Project", "%s - %s".formatted(
+                value(report.getProjectShortName()),
+                value(report.getProjectLongName())
+        ));
+        appendRow(sheetData, row++, "Generated by", value(report.getGeneratedByUsername()));
+        appendRow(sheetData, row++, "Start date", formatReportDate(report.getStartDate()));
+        appendRow(sheetData, row++, "End date", formatReportDate(report.getEndDate()));
+        appendRow(sheetData, row++, "Generated at", formatGeneratedAt(report.getGeneratedAt()));
+        appendRow(sheetData, row++, "Assigned agents", value(report.getTotalAgents()));
+        appendRow(sheetData, row++, "Tickets handled", value(report.getTotalTicketsHandled()));
+        appendRow(sheetData, row++, "Total worklog minutes", value(report.getTotalWorklogMinutes()));
+        appendRow(sheetData, row++);
+
+        appendRow(sheetData, row++, "Agent Summary");
+        appendRow(
+                sheetData,
+                row++,
+                "Agent",
+                "Tickets handled",
+                "Total worklog minutes",
+                "Avg minutes per ticket"
+        );
+        for (AgentWorkloadEntry agent : agents) {
+            appendRow(
+                    sheetData,
+                    row++,
+                    value(agent.getUsername()),
+                    value(agent.getTicketsHandled()),
+                    value(agent.getTotalWorklogMinutes()),
+                    value(agent.getAvgMinutesPerTicket())
+            );
+        }
+        appendRow(sheetData, row++);
+
+        appendRow(sheetData, row++, "Tickets by Status");
+        appendRow(sheetData, row++, "Agent", "Status", "Tickets");
+        for (AgentWorkloadStatusCount statusCount : statusBreakdown) {
+            appendRow(
+                    sheetData,
+                    row++,
+                    value(statusCount.getUsername()),
+                    value(statusCount.getStatusName()),
+                    value(statusCount.getTicketCount())
+            );
+        }
+
+        return worksheetXml(sheetData);
+    }
+
+    private String worksheetXml(StringBuilder sheetData) {
         return """
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
@@ -287,15 +408,15 @@ public class ReportsService extends AbstractService {
                 """;
     }
 
-    private String workbookXml() {
+    private String workbookXml(String sheetName) {
         return """
                 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
                 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
                   <sheets>
-                    <sheet name="Ticket Register" sheetId="1" r:id="rId1"/>
+                    <sheet name="%s" sheetId="1" r:id="rId1"/>
                   </sheets>
                 </workbook>
-                """;
+                """.formatted(escapeXml(sheetName));
     }
 
     private String workbookRelationshipsXml() {

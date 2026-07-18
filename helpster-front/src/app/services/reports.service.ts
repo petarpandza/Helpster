@@ -12,4 +12,10 @@ export class ReportsService {
       transferCache: false,
     });
   }
+
+  exportAgentWorkload(request: ReportRequest): Observable<HttpResponse<Blob>> {
+    return this.api.exportAgentWorkload(request, 'response', false, {
+      transferCache: false,
+    });
+  }
 }

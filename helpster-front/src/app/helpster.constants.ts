@@ -57,6 +57,7 @@ export class HelpsterConstants {
   static readonly FUNCTION_MY_STATISTICS = 22;
   static readonly FUNCTION_PROJECT_STATISTICS = 23;
   static readonly FUNCTION_TICKET_REGISTER_REPORT = 24;
+  static readonly FUNCTION_AGENT_WORKLOAD_REPORT = 25;
 }
 
 

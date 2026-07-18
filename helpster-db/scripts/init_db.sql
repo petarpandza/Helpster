@@ -349,7 +349,8 @@ INSERT INTO user_function (id, name, description) VALUES
 (21, 'userAdmin',          'Administer users'),
 (22, 'myStatistics',       'View personal statistics on a project'),
 (23, 'projectStatistics',  'View project-wide statistics on a project'),
-(24, 'ticketRegisterReport', 'Create ticket register report on a project');
+(24, 'ticketRegisterReport', 'Create ticket register report on a project'),
+(25, 'agentWorkloadReport', 'Create agent workload detail report on a project');
 
 -- 12. User Functions on Project
 -- Marko (user 1): Agent + all functions except createTicket and supplementTicket
@@ -373,6 +374,7 @@ INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VAL
 (1, 22, 1),
 (1, 23, 1),
 (1, 24, 1),
+(1, 25, 1),
 -- Pero (user 2): Client + createTicket, supplementTicket, ticketList, ticketOverview, printTicket
 (1, 4,  2),
 (1, 5,  2),
