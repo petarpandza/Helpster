@@ -6,7 +6,6 @@ import hr.fer.helpster.models.AnswerTemplateResponse;
 import hr.fer.helpster.service.AnswerTemplateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,8 +17,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AnswerTemplateController implements AnswerTemplateApi {
 
-    private static final String PROJECT_MANAGEMENT_AUTHORITY = "hasAuthority('role_project_admin')";
-
     private final AnswerTemplateService answerTemplateService;
 
     @Override
@@ -27,13 +24,11 @@ public class AnswerTemplateController implements AnswerTemplateApi {
         return ResponseEntity.ok(answerTemplateService.getTemplatesForProject(projectId));
     }
 
-    @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     @Override
     public ResponseEntity<List<AnswerTemplateResponse>> getTemplatesForProjectAdmin(Long projectId) {
         return ResponseEntity.ok(answerTemplateService.getTemplatesForProjectAdmin(projectId));
     }
 
-    @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     @Override
     public ResponseEntity<AnswerTemplateResponse> toggleAnswerTemplateStatus(Long id) {
         return ResponseEntity.ok(answerTemplateService.toggleAnswerTemplateStatus(id));

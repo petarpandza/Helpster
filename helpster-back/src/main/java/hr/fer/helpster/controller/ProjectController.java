@@ -6,7 +6,6 @@ import hr.fer.helpster.service.ProjectService;
 import hr.fer.helpster.validator.ProjectValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,7 +19,6 @@ import java.util.List;
 public class ProjectController implements ProjectApi {
 
     private final ProjectService projectService;
-    private static final String PROJECT_MANAGEMENT_AUTHORITY = "hasAuthority('role_project_admin')";
 
     @Override
     public ResponseEntity<List<ProjectResponse>> getAllProjects() {
@@ -32,7 +30,6 @@ public class ProjectController implements ProjectApi {
         return ResponseEntity.ok(projectService.getAllocatedProjectsForCurrentUser());
     }
 
-    @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     @Override
     public ResponseEntity<ProjectResponse> createProject(@RequestBody ProjectRequest request) {
         ProjectValidator.validateCreate(request);
@@ -45,7 +42,6 @@ public class ProjectController implements ProjectApi {
     }
 
     @Override
-    @PreAuthorize(PROJECT_MANAGEMENT_AUTHORITY)
     public ResponseEntity<FieldValueResponse> createFieldValue(@RequestBody FieldValueRequest request) {
         ProjectValidator.validateCreateFieldValue(request);
         return ResponseEntity.ok(projectService.createFieldValue(request));
