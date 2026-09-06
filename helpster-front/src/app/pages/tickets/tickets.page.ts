@@ -497,12 +497,12 @@ export class TicketsPageComponent implements OnInit {
           return;
         }
 
-        if (this.projects.length === 1) {
-          this.selectProject(this.projects[0].id!);
+        if (this.projects.length === 0) {
+          this.clearProjectSelection();
           return;
         }
 
-        this.clearProjectSelection();
+        this.selectProject(this.projects[0].id!);
       },
       error: (err: any) => {
         this.notificationService.error(
@@ -630,7 +630,7 @@ export class TicketsPageComponent implements OnInit {
   }
 
   private selectDefaultProject(): void {
-    if (this.projects.length === 1 && this.projects[0].id) {
+    if (this.projects[0]?.id) {
       this.selectProject(this.projects[0].id);
       return;
     }

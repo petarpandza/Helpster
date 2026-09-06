@@ -13,7 +13,6 @@
         (change)="onProjectChange($event)"
         aria-label="Project"
       >
-        <option value="" disabled>Select project</option>
         <option *ngFor="let project of projects" [value]="project.id">
           {{ project.shortName }} — {{ project.longName }}
         </option>
@@ -57,10 +56,6 @@
 
   <div class="status" *ngIf="!isLoadingProjects && projects.length === 0">
     <div class="status__muted">You don't have any projects allocated, so you can't browse tickets.</div>
-  </div>
-
-  <div class="status" *ngIf="showProjectDropdown && !selectedProjectId && projects.length > 1">
-    <div class="status__muted">Select a project to browse tickets.</div>
   </div>
 
   <div class="status" *ngIf="isLoadingProjects || isLoadingTickets">
