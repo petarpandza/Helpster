@@ -49,7 +49,6 @@ export class FieldValuesTableComponent implements OnInit {
   editingFieldName: string | null = null;
 
   readonly createValueForm = this.fb.group({
-    projectId: this.fb.control<number | null>(null, [Validators.required]),
     fieldId: this.fb.control<number | null>(null, [Validators.required]),
     name: this.fb.control('', [Validators.required, Validators.maxLength(100)]),
   });
@@ -64,6 +63,21 @@ export class FieldValuesTableComponent implements OnInit {
 
   get showProjectDropdown(): boolean {
     return this.projects.length >= 2;
+  }
+
+  get selectedProjectShortName(): string {
+    return (
+      this.projects.find((p) => p.id === this.selectedProjectId)?.shortName ?? ''
+    );
+  }
+
+  get modalTitle(): string {
+    const action = this.modalMode === 'edit' ? 'Edit field value' : 'Create field value';
+    const projectName =
+      this.modalMode === 'edit'
+        ? this.editingProjectShortName
+        : this.selectedProjectShortName;
+    return projectName ? `${action} — ${projectName}` : action;
   }
 
   setProject(value: string): void {
@@ -98,25 +112,19 @@ export class FieldValuesTableComponent implements OnInit {
   }
 
   openCreateModal(): void {
-    if (this.selectedProjectId == null) return;
+    const projectId = this.selectedProjectId;
+    if (projectId == null) return;
     this.modalMode = 'create';
     this.isModalOpen = true;
     this.editingValueId = null;
     this.editingProjectShortName = null;
     this.editingFieldName = null;
 
-    const defaultProjectId = this.selectedProjectId ?? this.projects[0]?.id ?? null;
-    this.createValueForm.controls.projectId.setValue(defaultProjectId);
     this.createValueForm.controls.fieldId.setValue(null);
     this.createValueForm.controls.name.setValue('');
     this.createValueForm.markAsPristine();
     this.createValueForm.markAsUntouched();
-
-    if (defaultProjectId != null) {
-      this.loadFieldsForProject(defaultProjectId);
-    } else {
-      this.fields = [];
-    }
+    this.loadFieldsForProject(projectId);
   }
 
   openEditModal(v: FieldValueResponse): void {
@@ -140,16 +148,6 @@ export class FieldValuesTableComponent implements OnInit {
     this.editingValueId = null;
     this.editingProjectShortName = null;
     this.editingFieldName = null;
-  }
-
-  onModalProjectChange(projectIdRaw: string): void {
-    const projectId = projectIdRaw ? Number(projectIdRaw) : null;
-    this.createValueForm.controls.projectId.setValue(projectId);
-    this.createValueForm.controls.fieldId.setValue(null);
-    this.fields = [];
-    if (projectId != null) {
-      this.loadFieldsForProject(projectId);
-    }
   }
 
   submitCreateValue(): void {

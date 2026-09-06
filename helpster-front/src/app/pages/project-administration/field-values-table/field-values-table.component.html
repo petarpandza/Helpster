@@ -32,7 +32,7 @@
 
   <app-modal
     *ngIf="isModalOpen"
-    [title]="modalMode === 'edit' ? 'Edit field value' : 'Create field value'"
+    [title]="modalTitle"
     (closed)="closeModal()"
   >
     <!-- Create -->
@@ -46,21 +46,6 @@
         <h3 class="modal-section__title">Value details</h3>
 
         <div class="fields-grid">
-          <label class="field">
-            <span class="field__label">Project</span>
-            <select
-              class="field__control"
-              [disabled]="projects.length === 1"
-              [value]="createValueForm.controls.projectId.value ?? ''"
-              (change)="onModalProjectChange(($any($event.target)).value)"
-            >
-              <option value="" disabled>Select project</option>
-              <option *ngFor="let p of projects" [value]="p.id">
-                {{ p.shortName }}
-              </option>
-            </select>
-          </label>
-
           <label class="field">
             <span class="field__label">Field</span>
             <select
@@ -77,7 +62,7 @@
             </select>
           </label>
 
-          <label class="field field--full">
+          <label class="field">
             <span class="field__header">
               <span class="field__label">Value name</span>
               <span class="field__counter">
@@ -128,15 +113,11 @@
 
         <div class="fields-grid">
           <div class="field">
-            <span class="field__label">Project</span>
-            <div class="readonly">{{ editingProjectShortName }}</div>
-          </div>
-          <div class="field">
             <span class="field__label">Field</span>
             <div class="readonly">{{ editingFieldName }}</div>
           </div>
 
-          <label class="field field--full">
+          <label class="field">
             <span class="field__header">
               <span class="field__label">Value name</span>
               <span class="field__counter">

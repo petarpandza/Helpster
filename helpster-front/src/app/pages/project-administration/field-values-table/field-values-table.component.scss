@@ -243,6 +243,7 @@ button.secondary .material-symbols-outlined {
 
 .field--full {
   width: 100%;
+  grid-column: 1 / -1;
 }
 
 .field__header {
