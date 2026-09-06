@@ -625,8 +625,11 @@ public class TicketService extends AbstractService {
                 List<UserResponse> agents = userRepository.getAgentsForProject(ticket.getProjectId());
                 List<String> agentEmails = agents.stream().map(UserResponse::getEmail).toList();
 
-                String subject = replacePlaceholders(template.get("subject"), placeholders);
-                String body = replacePlaceholders(template.get("body"), placeholders);
+                Map<String, String> agentPlaceholders = new java.util.HashMap<>(placeholders);
+                agentPlaceholders.put("{{agentName}}", "agent");
+
+                String subject = replacePlaceholders(template.get("subject"), agentPlaceholders);
+                String body = replacePlaceholders(template.get("body"), agentPlaceholders);
                 emailService.sendEmail(agentEmails, subject, body);
             }
         } catch (Exception e) {
