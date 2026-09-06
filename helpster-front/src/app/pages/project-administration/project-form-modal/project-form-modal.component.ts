@@ -53,18 +53,16 @@ export class ProjectFormModalComponent implements OnInit {
     ),
     autoAssignEnabled: this.fb.control(false),
     autoAssignDelayMinutes: this.fb.control(60),
-    autoCloseEnabled: this.fb.control(false),
-    autoCloseDelayHours: this.fb.control(24),
+    autoCloseDelayHours: this.fb.control(24, [
+      Validators.required,
+      Validators.min(1),
+    ]),
   });
 
   ngOnInit(): void {
     this.syncAutoAssignDelayValidators();
-    this.syncAutoCloseDelayValidators();
     this.projectForm.controls.autoAssignEnabled.valueChanges.subscribe(() => {
       this.syncAutoAssignDelayValidators();
-    });
-    this.projectForm.controls.autoCloseEnabled.valueChanges.subscribe(() => {
-      this.syncAutoCloseDelayValidators();
     });
     this.initializeForm();
   }
@@ -87,10 +85,6 @@ export class ProjectFormModalComponent implements OnInit {
 
   get autoAssignEnabled(): boolean {
     return this.projectForm.controls.autoAssignEnabled.value;
-  }
-
-  get autoCloseEnabled(): boolean {
-    return this.projectForm.controls.autoCloseEnabled.value;
   }
 
   get hasLockedFields(): boolean {
@@ -127,7 +121,6 @@ export class ProjectFormModalComponent implements OnInit {
     }
 
     const autoAssignEnabled = this.projectForm.controls.autoAssignEnabled.value;
-    const autoCloseEnabled = this.projectForm.controls.autoCloseEnabled.value;
     this.submitted.emit({
       projectId: this.mode === 'edit' ? this.project?.id ?? null : null,
       request: {
@@ -138,9 +131,7 @@ export class ProjectFormModalComponent implements OnInit {
         autoAssignDelayMinutes: autoAssignEnabled
           ? this.projectForm.controls.autoAssignDelayMinutes.value
           : undefined,
-        autoCloseDelayHours: autoCloseEnabled
-          ? this.projectForm.controls.autoCloseDelayHours.value
-          : undefined,
+        autoCloseDelayHours: this.projectForm.controls.autoCloseDelayHours.value,
       },
     });
   }
@@ -154,11 +145,10 @@ export class ProjectFormModalComponent implements OnInit {
     this.projectForm.controls.autoAssignDelayMinutes.setValue(
       this.project?.autoAssignDelayMinutes ?? 60
     );
-    const autoCloseDelayHours = this.project?.autoCloseDelayHours ?? null;
-    this.projectForm.controls.autoCloseEnabled.setValue(autoCloseDelayHours != null);
-    this.projectForm.controls.autoCloseDelayHours.setValue(autoCloseDelayHours ?? 24);
+    this.projectForm.controls.autoCloseDelayHours.setValue(
+      this.project?.autoCloseDelayHours ?? 24
+    );
     this.syncAutoAssignDelayValidators();
-    this.syncAutoCloseDelayValidators();
 
     if (this.mode === 'edit' && this.project?.id != null) {
       this.loadProjectFields(this.project.id);
@@ -208,16 +198,6 @@ export class ProjectFormModalComponent implements OnInit {
   private syncAutoAssignDelayValidators(): void {
     const delayControl = this.projectForm.controls.autoAssignDelayMinutes;
     if (this.autoAssignEnabled) {
-      delayControl.setValidators([Validators.required, Validators.min(1)]);
-    } else {
-      delayControl.clearValidators();
-    }
-    delayControl.updateValueAndValidity({ emitEvent: false });
-  }
-
-  private syncAutoCloseDelayValidators(): void {
-    const delayControl = this.projectForm.controls.autoCloseDelayHours;
-    if (this.autoCloseEnabled) {
       delayControl.setValidators([Validators.required, Validators.min(1)]);
     } else {
       delayControl.clearValidators();

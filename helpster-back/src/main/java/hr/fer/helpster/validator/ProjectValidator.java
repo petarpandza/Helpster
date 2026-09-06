@@ -22,8 +22,8 @@ public class ProjectValidator {
                 && (request.getAutoAssignDelayMinutes() == null || request.getAutoAssignDelayMinutes() <= 0)) {
             throw new IllegalArgumentException("autoAssignDelayMinutes is required when auto assign is enabled");
         }
-        if (request.getAutoCloseDelayHours() != null && request.getAutoCloseDelayHours() <= 0) {
-            throw new IllegalArgumentException("autoCloseDelayHours must be greater than 0 when auto-close is enabled");
+        if (request.getAutoCloseDelayHours() == null || request.getAutoCloseDelayHours() <= 0) {
+            throw new IllegalArgumentException("autoCloseDelayHours is required and must be greater than 0");
         }
         for (String f : request.getFields()) {
             if (isBlank(f) || f.trim().length() > 100) {

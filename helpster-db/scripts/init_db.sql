@@ -20,7 +20,7 @@ CREATE TABLE project (
     long_name VARCHAR(100) NOT NULL,
     auto_assign_enabled BOOLEAN DEFAULT FALSE,
     auto_assign_delay_minutes INTEGER NULL,
-    auto_close_delay_hours INTEGER NULL,
+    auto_close_delay_hours INTEGER NOT NULL DEFAULT 24,
     active INTEGER DEFAULT 1,
     created_at TIMESTAMP DEFAULT NOW(),
     modified_at TIMESTAMP DEFAULT NOW()
@@ -246,9 +246,9 @@ OVERRIDING SYSTEM VALUE VALUES
 (4, 'ivana@mail.com',     'shoppy_client2','Ivana', 'Ivic');
 
 -- 2. Project
-INSERT INTO project (id, short_name, long_name)
+INSERT INTO project (id, short_name, long_name, auto_close_delay_hours)
 OVERRIDING SYSTEM VALUE VALUES
-(1, 'SHOP', 'Shoppy Webshop');
+(1, 'SHOP', 'Shoppy Webshop', 24);
 
 -- 3. Link Users to Project
 INSERT INTO user_x_project (user_id, project_id) VALUES

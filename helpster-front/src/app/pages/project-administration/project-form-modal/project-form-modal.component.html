@@ -97,18 +97,11 @@
     <section class="modal-section">
       <h3 class="modal-section__title">Automatic close</h3>
 
-      <label class="checkbox-field">
-        <input type="checkbox" formControlName="autoCloseEnabled" />
-        <span>
-          <span class="field__label">Automatically close answered tickets</span>
-          <span class="field__hint">
-            Answered tickets will be closed after the configured delay.
-          </span>
-        </span>
-      </label>
-
-      <label class="field field--delay" *ngIf="autoCloseEnabled">
+      <label class="field field--delay">
         <span class="field__label">Delay before close (hours)</span>
+        <span class="field__hint">
+          Answered tickets will be closed after this delay.
+        </span>
         <input
           class="field__control"
           type="number"

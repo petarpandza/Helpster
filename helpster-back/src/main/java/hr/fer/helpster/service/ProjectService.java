@@ -81,7 +81,7 @@ public class ProjectService extends AbstractService {
     @Transactional
     public ProjectResponse createProject(ProjectRequest request) {
         boolean autoAssignEnabled = isAutoAssignEnabled(request);
-        Integer autoCloseDelayHours = resolveAutoCloseDelayHours(request);
+        Integer autoCloseDelayHours = request.getAutoCloseDelayHours();
 
         long projectId = projectRepository.insertProject(
                 request.getShortName().trim(),
@@ -126,7 +126,7 @@ public class ProjectService extends AbstractService {
         if (projectId <= 0)
             throw new IllegalArgumentException("Invalid project id.");
         boolean autoAssignEnabled = isAutoAssignEnabled(request);
-        Integer autoCloseDelayHours = resolveAutoCloseDelayHours(request);
+        Integer autoCloseDelayHours = request.getAutoCloseDelayHours();
 
         int updated = projectRepository.updateProject(
                 projectId,
@@ -165,11 +165,6 @@ public class ProjectService extends AbstractService {
 
     private boolean isAutoAssignEnabled(ProjectRequest r) {
         return Boolean.TRUE.equals(r.getAutoAssignEnabled());
-    }
-
-    private Integer resolveAutoCloseDelayHours(ProjectRequest r) {
-        Integer hours = r.getAutoCloseDelayHours();
-        return hours != null && hours > 0 ? hours : null;
     }
 
     private void ensureCurrentUserAllocatedToProject(long projectId) {
