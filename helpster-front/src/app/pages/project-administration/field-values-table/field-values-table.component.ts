@@ -15,7 +15,6 @@ import { NotificationService } from '../../../services/notification.service';
 import { ModalComponent } from '../../../ui/modal/modal.component';
 import { FieldValueResponse, ProjectFieldResponse } from '../../../core/api/v1';
 
-type ProjectFilter = { kind: 'all' } | { kind: 'project'; projectId: number };
 type ModalMode = 'create' | 'edit';
 
 @Component({
@@ -33,7 +32,7 @@ export class FieldValuesTableComponent implements OnInit {
   isLoading = true;
 
   projects: AllocatedProjectResponse[] = [];
-  filter: ProjectFilter = { kind: 'all' };
+  selectedProjectId: number | null = null;
 
   fieldValues$: Observable<FieldValueResponse[]> = of([]);
 
@@ -67,30 +66,22 @@ export class FieldValuesTableComponent implements OnInit {
     return this.projects.length >= 2;
   }
 
-  get selectedProjectId(): number | null {
-    return this.filter.kind === 'project' ? this.filter.projectId : null;
-  }
-
-  get filterSelectValue(): string {
-    return this.filter.kind === 'project' ? String(this.filter.projectId) : 'all';
-  }
-
-  setFilter(value: string): void {
-    if (value === 'all') {
-      this.filter = { kind: 'all' };
-    } else {
-      const projectId = Number(value);
-      this.filter = { kind: 'project', projectId };
-    }
+  setProject(value: string): void {
+    const projectId = Number(value);
+    if (!Number.isFinite(projectId) || projectId <= 0) return;
+    this.selectedProjectId = projectId;
     this.reload();
   }
 
   reload(): void {
+    if (this.selectedProjectId == null) {
+      this.fieldValues$ = of([]);
+      this.isLoading = false;
+      return;
+    }
     this.isLoading = true;
     this.fieldValues$ = this.projectService
-      .getFieldValues(
-        this.filter.kind === 'project' ? this.filter.projectId : undefined
-      )
+      .getFieldValues(this.selectedProjectId)
       .pipe(
         catchError(() => {
           this.notification.error('Failed to load field values.');
@@ -107,17 +98,14 @@ export class FieldValuesTableComponent implements OnInit {
   }
 
   openCreateModal(): void {
+    if (this.selectedProjectId == null) return;
     this.modalMode = 'create';
     this.isModalOpen = true;
     this.editingValueId = null;
     this.editingProjectShortName = null;
     this.editingFieldName = null;
 
-    // default project in modal
-    const defaultProjectId =
-      this.filter.kind === 'project'
-        ? this.filter.projectId
-        : this.projects[0]?.id ?? null;
+    const defaultProjectId = this.selectedProjectId ?? this.projects[0]?.id ?? null;
     this.createValueForm.controls.projectId.setValue(defaultProjectId);
     this.createValueForm.controls.fieldId.setValue(null);
     this.createValueForm.controls.name.setValue('');
@@ -259,13 +247,13 @@ export class FieldValuesTableComponent implements OnInit {
     this.projectService.getAllocatedProjects().subscribe({
       next: (projects) => {
         this.projects = projects ?? [];
-
-        // decide initial filter
-        if (this.projects.length === 1) {
-          this.filter = { kind: 'project', projectId: this.projects[0].id! };
-        } else {
-          this.filter = { kind: 'all' };
+        if (this.projects.length === 0) {
+          this.selectedProjectId = null;
+          this.isLoading = false;
+          this.notification.warn('No projects available.');
+          return;
         }
+        this.selectedProjectId = this.projects[0].id!;
         this.reload();
       },
       error: (err: any) => {

@@ -9,17 +9,21 @@
       <select
         *ngIf="showProjectDropdown"
         class="select"
-        [value]="filterSelectValue"
-        (change)="setFilter(($any($event.target)).value)"
+        [value]="selectedProjectId ?? ''"
+        (change)="setProject(($any($event.target)).value)"
         aria-label="Project filter"
       >
-        <option value="all">All projects</option>
         <option *ngFor="let p of projects" [value]="p.id">
           {{ p.shortName }}
         </option>
       </select>
 
-      <button type="button" class="primary" (click)="openCreateModal()">
+      <button
+        type="button"
+        class="primary"
+        [disabled]="selectedProjectId == null"
+        (click)="openCreateModal()"
+      >
         <span class="material-symbols-outlined">add</span>
         Create value
       </button>
