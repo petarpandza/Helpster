@@ -236,14 +236,15 @@ $$;
 -- SEED DATA
 -- ============================================================
 
--- 1. Users (2 agents + 2 clients on Shoppy)
+-- 1. Users (3 agents + 2 clients on Shoppy)
 INSERT INTO "user" (id, email, username, first_name, last_name)
 OVERRIDING SYSTEM VALUE VALUES
 (-100000, 'system@helpster.com', 'system', 'Helpster', 'System'),
-(1, 'marko@helpster.com', 'shoppy_agent',  'Marko', 'Marulic'),
-(2, 'pero@mail.com',      'shoppy_client', 'Pero',  'Peric'),
-(3, 'ana@helpster.com',   'shoppy_agent2', 'Ana',   'Anic'),
-(4, 'ivana@mail.com',     'shoppy_client2','Ivana', 'Ivic');
+(1, 'marko@helpster.com',           'marko.marulic', 'Marko', 'Marulic'),
+(2, 'pero@mail.com',                'pero.peric',    'Pero',  'Peric'),
+(3, 'ana@helpster.com',             'ana.anic',      'Ana',   'Anic'),
+(4, 'ivana@mail.com',               'ivana.ivic',    'Ivana', 'Ivic'),
+(5, 'petar.pandza28@gmail.com',     'petar.pandza',  'Petar', 'Pandza');
 
 -- 2. Project
 INSERT INTO project (id, short_name, long_name, auto_close_delay_hours)
@@ -255,7 +256,8 @@ INSERT INTO user_x_project (user_id, project_id) VALUES
 (1, 1),
 (2, 1),
 (3, 1),
-(4, 1);
+(4, 1),
+(5, 1);
 
 -- 4. Fields
 INSERT INTO field (id, name, project_id)
@@ -297,7 +299,7 @@ INSERT INTO article_type (id, name) VALUES
 
 -- 8. Tickets (20 realistic tickets over the last ~15 days)
 -- status: 1 New, 2 Analysis, 3 Development, 4 Add.Info, 5 Answered, 6 Cancelled, 7 Closed
--- users: 1 Marko (agent), 2 Pero (client), 3 Ana (agent), 4 Ivana (client)
+-- users: 1 Marko (agent), 2 Pero (client), 3 Ana (agent), 4 Ivana (client), 5 Petar (agent)
 INSERT INTO ticket (
     id, title, description, project_id, author_id, agent_id,
     first_responder_id, first_response_date, answer_date,
@@ -409,7 +411,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Clicking the trash icon on a cart line does nothing. The item stays in the cart.',
      2, 1, 2, NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day'),
 (3,  'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      2, 2, 1, NOW() - INTERVAL '1 day' + INTERVAL '3 hours', NOW() - INTERVAL '1 day' + INTERVAL '3 hours'),
 (4,  'Internal note',
      'Confirmed on staging with Firefox 128. DELETE /api/cart/items/{id} returns 204 but UI does not refresh.',
@@ -422,7 +424,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Product prices show USD instead of EUR on the catalog and product detail pages.',
      3, 1, 4, NOW() - INTERVAL '3 days', NOW() - INTERVAL '3 days'),
 (7,  'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      3, 2, 3, NOW() - INTERVAL '3 days' + INTERVAL '2 hours', NOW() - INTERVAL '3 days' + INTERVAL '2 hours'),
 (8,  'Development',
      E'Ticket sent to development.\n\nLocale resolution ignores Accept-Language and always falls back to en-US. Fix required in pricing service.',
@@ -435,7 +437,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'After confirming payment the spinner keeps loading forever and the order is not created.',
      4, 1, 2, NOW() - INTERVAL '5 days', NOW() - INTERVAL '5 days'),
 (11, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      4, 2, 1, NOW() - INTERVAL '5 days' + INTERVAL '4 hours', NOW() - INTERVAL '5 days' + INTERVAL '4 hours'),
 (12, 'Answer draft',
      'Please provide the exact payment method used and whether the amount was reserved on your card.',
@@ -451,7 +453,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'The reset link in the forgot-password email opens an error page.',
      5, 1, 4, NOW() - INTERVAL '7 days', NOW() - INTERVAL '7 days'),
 (16, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      5, 2, 3, NOW() - INTERVAL '7 days' + INTERVAL '1 hour', NOW() - INTERVAL '7 days' + INTERVAL '1 hour'),
 (17, 'Internal note',
      'Reset tokens were signed with a 15-minute TTL but email template used an older base URL.',
@@ -467,7 +469,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'I placed order #A-88421 yesterday but never received a confirmation email.',
      6, 1, 2, NOW() - INTERVAL '4 days', NOW() - INTERVAL '4 days'),
 (21, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      6, 2, 1, NOW() - INTERVAL '4 days' + INTERVAL '2 hours', NOW() - INTERVAL '4 days' + INTERVAL '2 hours'),
 (22, 'Answer draft',
      'Order #A-88421 confirmation was stuck in the mail queue. We resent it to your address and confirmed delivery.',
@@ -483,7 +485,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Searching for "wireless mouse" also lists kitchen appliances and clothing.',
      7, 1, 4, NOW() - INTERVAL '6 days', NOW() - INTERVAL '6 days'),
 (26, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      7, 2, 3, NOW() - INTERVAL '6 days' + INTERVAL '5 hours', NOW() - INTERVAL '6 days' + INTERVAL '5 hours'),
 (27, 'Internal note',
      'Synonym expansion is too aggressive for short queries. Checking search analyzer config.',
@@ -496,7 +498,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Valid promo code SPRING15 is rejected with "code expired" even though it should still be active.',
      8, 1, 2, NOW() - INTERVAL '8 days', NOW() - INTERVAL '8 days'),
 (30, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      8, 2, 1, NOW() - INTERVAL '8 days' + INTERVAL '3 hours', NOW() - INTERVAL '8 days' + INTERVAL '3 hours'),
 (31, 'Answer draft',
      'SPRING15 had an incorrect end date (timezone UTC vs Europe/Zagreb). Validity has been extended through the end of the campaign. Please try again.',
@@ -509,7 +511,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'On Android Chrome, product gallery images stay blank. Desktop works fine.',
      9, 1, 4, NOW() - INTERVAL '9 days', NOW() - INTERVAL '9 days'),
 (34, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      9, 2, 3, NOW() - INTERVAL '9 days' + INTERVAL '2 hours', NOW() - INTERVAL '9 days' + INTERVAL '2 hours'),
 (35, 'Development',
      E'Ticket sent to development.\n\nLazy-load observer fails on Android when images use data-src. Patch in CDN image component.',
@@ -525,7 +527,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'I was charged twice for the same order #B-12009. Please refund the duplicate payment.',
      10, 1, 2, NOW() - INTERVAL '10 days', NOW() - INTERVAL '10 days'),
 (39, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      10, 2, 1, NOW() - INTERVAL '10 days' + INTERVAL '1 hour', NOW() - INTERVAL '10 days' + INTERVAL '1 hour'),
 (40, 'Answer draft',
      'Duplicate authorization for order #B-12009 has been refunded. Funds should appear within 3–5 business days.',
@@ -545,7 +547,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Please delete my Shoppy account and all associated personal data.',
      12, 1, 2, NOW() - INTERVAL '11 days', NOW() - INTERVAL '11 days'),
 (45, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      12, 2, 3, NOW() - INTERVAL '11 days' + INTERVAL '4 hours', NOW() - INTERVAL '11 days' + INTERVAL '4 hours'),
 (46, 'Answer draft',
      'Customer confirmed they no longer want the account deleted after reviewing order history retention. Ticket cancelled.',
@@ -555,7 +557,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Downloading the VAT invoice for order #C-33102 produces a blank PDF.',
      13, 1, 4, NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days'),
 (48, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      13, 2, 1, NOW() - INTERVAL '12 days' + INTERVAL '2 hours', NOW() - INTERVAL '12 days' + INTERVAL '2 hours'),
 (49, 'Internal note',
      'Invoice template fails when company VAT ID is missing on the order snapshot.',
@@ -568,7 +570,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'The unsubscribe link in the weekly newsletter returns HTTP 500.',
      14, 1, 2, NOW() - INTERVAL '13 days', NOW() - INTERVAL '13 days'),
 (52, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      14, 2, 3, NOW() - INTERVAL '13 days' + INTERVAL '3 hours', NOW() - INTERVAL '13 days' + INTERVAL '3 hours'),
 (53, 'Answer draft',
      'The unsubscribe endpoint failed on expired signed tokens. Links are regenerated correctly now. You can use the latest newsletter link.',
@@ -581,7 +583,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'When browsing shoes filtered by size 42, going to page 2 clears the size filter.',
      15, 1, 4, NOW() - INTERVAL '14 days', NOW() - INTERVAL '14 days'),
 (56, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      15, 2, 1, NOW() - INTERVAL '14 days' + INTERVAL '5 hours', NOW() - INTERVAL '14 days' + INTERVAL '5 hours'),
 (57, 'Development',
      E'Ticket sent to development.\n\nPagination drops query params for multi-select filters. Fix in catalog listing router.',
@@ -594,7 +596,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Product detail pages take 8–12 seconds to load during peak hours.',
      16, 1, 2, NOW() - INTERVAL '15 days', NOW() - INTERVAL '15 days'),
 (60, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      16, 2, 3, NOW() - INTERVAL '15 days' + INTERVAL '2 hours', NOW() - INTERVAL '15 days' + INTERVAL '2 hours'),
 (61, 'Answer draft',
      'We added CDN caching for product media and optimized related-products queries. Median load time is now under 2 seconds.',
@@ -613,7 +615,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Gift wrap is available for clothing but not for books even though the FAQ says it should be.',
      17, 1, 4, NOW() - INTERVAL '2 days', NOW() - INTERVAL '2 days'),
 (66, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      17, 2, 1, NOW() - INTERVAL '2 days' + INTERVAL '1 hour', NOW() - INTERVAL '2 days' + INTERVAL '1 hour'),
 (67, 'Answer draft',
      'Can you confirm whether this is for physical books only, or also e-books?',
@@ -623,7 +625,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'The QR code on the return shipping label cannot be scanned at the post office.',
      18, 1, 2, NOW() - INTERVAL '6 days' + INTERVAL '4 hours', NOW() - INTERVAL '6 days' + INTERVAL '4 hours'),
 (69, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      18, 2, 3, NOW() - INTERVAL '6 days' + INTERVAL '6 hours', NOW() - INTERVAL '6 days' + INTERVAL '6 hours'),
 (70, 'Internal note',
      'PDF renderer compresses QR modules too aggressively. Checking DPI settings.',
@@ -636,7 +638,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Login SMS codes arrive 5–10 minutes late, so the code often expires before I can use it.',
      19, 1, 4, NOW() - INTERVAL '8 days' + INTERVAL '2 hours', NOW() - INTERVAL '8 days' + INTERVAL '2 hours'),
 (73, 'Agent Change',
-     'Agent assigned: shoppy_agent',
+     'Agent assigned: marko_marulic',
      19, 2, 1, NOW() - INTERVAL '8 days' + INTERVAL '6 hours', NOW() - INTERVAL '8 days' + INTERVAL '6 hours'),
 (74, 'Answer draft',
      'We switched SMS routing to a lower-latency provider for Croatia. Codes should arrive within about 30 seconds now.',
@@ -649,7 +651,7 @@ OVERRIDING SYSTEM VALUE VALUES
      'Product "Ceramic Mug Blue" shows 12 in stock but checkout says item is unavailable.',
      20, 1, 2, NOW() - INTERVAL '1 day' + INTERVAL '2 hours', NOW() - INTERVAL '1 day' + INTERVAL '2 hours'),
 (77, 'Agent Change',
-     'Agent assigned: shoppy_agent2',
+     'Agent assigned: ana_anic',
      20, 2, 3, NOW() - INTERVAL '1 day' + INTERVAL '6 hours', NOW() - INTERVAL '1 day' + INTERVAL '6 hours'),
 (78, 'Internal note',
      'Catalog stock count is cached for 30 minutes while reservation service is real-time. Aligning TTLs.',
@@ -728,7 +730,7 @@ INSERT INTO user_function (id, name, description) VALUES
 (25, 'agentWorkloadReport', 'Create agent workload detail report on a project');
 
 -- 13. User Functions on Project
--- Agents Marko (1) and Ana (3): all agent functions
+-- Agents Marko (1), Ana (3) and Petar (5): all agent functions
 INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VALUES
 (1, 6,  1), (1, 7,  1), (1, 8,  1), (1, 9,  1), (1, 10, 1),
 (1, 11, 1), (1, 12, 1), (1, 13, 1), (1, 14, 1), (1, 15, 1),
@@ -738,6 +740,10 @@ INSERT INTO user_function_on_project (project_id, user_function_id, user_id) VAL
 (1, 11, 3), (1, 12, 3), (1, 13, 3), (1, 14, 3), (1, 15, 3),
 (1, 16, 3), (1, 17, 3), (1, 18, 3), (1, 19, 3), (1, 20, 3),
 (1, 21, 3), (1, 22, 3), (1, 23, 3), (1, 24, 3), (1, 25, 3),
+(1, 6,  5), (1, 7,  5), (1, 8,  5), (1, 9,  5), (1, 10, 5),
+(1, 11, 5), (1, 12, 5), (1, 13, 5), (1, 14, 5), (1, 15, 5),
+(1, 16, 5), (1, 17, 5), (1, 18, 5), (1, 19, 5), (1, 20, 5),
+(1, 21, 5), (1, 22, 5), (1, 23, 5), (1, 24, 5), (1, 25, 5),
 -- Clients Pero (2) and Ivana (4)
 (1, 4,  2), (1, 5,  2), (1, 6,  2), (1, 7,  2), (1, 14, 2),
 (1, 22, 2), (1, 24, 2),
