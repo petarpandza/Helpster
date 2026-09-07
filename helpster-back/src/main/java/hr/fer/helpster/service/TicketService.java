@@ -355,7 +355,7 @@ public class TicketService extends AbstractService {
         ticketRepository.updateTicketStatus(ticket.getId(), newStatusId);
 
         ArticleRequest updateRequest = new ArticleRequest()
-                .title(article.getTitle())
+                .title("Answer")
                 .description(article.getDescription())
                 .articleTypeId(HelpsterConstants.ARTICLE_ANSWER);
         int updated = articleRepository.updateArticle(articleId, updateRequest);
@@ -421,7 +421,7 @@ public class TicketService extends AbstractService {
         }
 
         ArticleRequest updateRequest = new ArticleRequest()
-                .title(article.getTitle())
+                .title("Additional info")
                 .description(article.getDescription())
                 .articleTypeId(HelpsterConstants.ARTICLE_ADDITIONAL_INFO);
         int updated = articleRepository.updateArticle(articleId, updateRequest);
