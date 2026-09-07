@@ -86,6 +86,10 @@ public class UserService extends AbstractService {
 
     @Transactional
     public void deleteUser(long userId) {
+        if (userId == HelpsterConstants.SYSTEM_USER_ID) {
+            throw new IllegalArgumentException("The system user cannot be deleted.");
+        }
+
         UserResponse foundUser;
         try {
             foundUser = userRepository.getUserById(userId);

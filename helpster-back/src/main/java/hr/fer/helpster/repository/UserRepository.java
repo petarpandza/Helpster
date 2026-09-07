@@ -59,6 +59,7 @@ public class UserRepository extends AbstractRepository {
                 ) AS project_ids
             FROM core."user" u
             LEFT JOIN core.user_x_project uxp ON uxp.user_id = u.id
+            WHERE u.id <> :system_user_id
             GROUP BY u.id, u.email, u.username, u.first_name, u.last_name, u.created_at, u.modified_at
             ORDER BY u.id
             """;
@@ -241,7 +242,8 @@ public class UserRepository extends AbstractRepository {
     }
 
     public List<UserResponse> getAllUsers() {
-        return getJdbcTemplate().query(GET_ALL_USERS, new UserResponseMapper());
+        var params = new MapSqlParameterSource("system_user_id", HelpsterConstants.SYSTEM_USER_ID);
+        return getNamedParameterJdbcTemplate().query(GET_ALL_USERS, params, new UserResponseMapper());
     }
 
     public List<UserResponse> getUsersByProjectId(long projectId) {
